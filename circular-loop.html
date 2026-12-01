@@ -217,24 +217,24 @@
       }
 
       if (mode === 'loop') {
-        // Biot-Savart field of a circular loop in the Y-Z plane.
-        // At the top of the loop current is out of the page; at the bottom it is in.
-        // The right-hand rule gives the magnetic moment toward +X (right).
-        const R = 30;
-        const Y = -dy; // convert canvas-down coordinate to physical up coordinate
+        // Side-oblique view of a horizontal circular loop: its magnetic axis is vertical on screen.
+        // polarity=+1 means anticlockwise current viewed from above, so the TOP end is North.
+        const R = 48;
+        const Y = -dy;
         let bx = 0, byPhysical = 0;
-        const segments = 64;
+        const segments = 96;
         for (let i = 0; i < segments; i++) {
           const a = (2 * Math.PI * i) / segments;
           const ca = Math.cos(a), sa = Math.sin(a);
-          const dlY = -R * sa, dlZ = R * ca;
-          const rx = dx, ry = Y - R * ca, rz = -R * sa;
+          // Loop lies in the physical X-Z plane; Y is its magnetic axis.
+          const dlX = -R * sa, dlZ = R * ca;
+          const rx = dx - R * ca, ry = Y, rz = -R * sa;
           const d2 = Math.max(100, rx * rx + ry * ry + rz * rz);
           const invD3 = 1 / (d2 * Math.sqrt(d2));
-          bx += (dlY * rz - dlZ * ry) * invD3;
-          byPhysical += (dlZ * rx) * invD3;
+          bx += (dlZ * ry) * invD3;
+          byPhysical += (dlX * rz - dlZ * rx) * invD3;
         }
-        const scale = 90000 * strength * polarity;
+        const scale = 150000 * strength * polarity;
         return { bx: bx * scale, by: -byPhysical * scale };
       }
       if (mode === 'solenoid') {
@@ -272,9 +272,9 @@
         return Math.hypot(x - cx, y - cy) < 18;
       }
       if (mode === 'loop') {
-        // Exclude only the two projected wire cross-sections, not the loop aperture.
-        return Math.hypot(x - cx, y - (cy - 30)) < 8 ||
-               Math.hypot(x - cx, y - (cy + 30)) < 8;
+        // The loop wire is the projected elliptical rim.
+        const q = Math.pow((x - cx) / 48, 2) + Math.pow((y - cy) / 24, 2);
+        return Math.abs(q - 1) < 0.22;
       }
       return false;
     }
@@ -349,7 +349,7 @@
           tracedLines.push(computeFieldLine(cx + r, cy));
         });
       } else if (mode === 'loop') {
-        [-58, -32, 0, 32, 58].forEach(offset => tracedLines.push(computeFieldLine(cx + 75, cy + offset)));
+        [-90, -55, -20, 20, 55, 90].forEach(offset => tracedLines.push(computeFieldLine(cx + 55, cy + offset)));
       } else if (mode === 'solenoid') {
         [-30, -15, 0, 15, 30].forEach(offset => {
           tracedLines.push(computeFieldLine(cx, cy + offset));
@@ -393,8 +393,8 @@
       } else {
         polLabel.textContent = 'Reverse Loop Current Direction';
         paramTitle.textContent = 'Current (I)';
-        card.innerHTML = `<strong class="text-indigo-400 block mb-1">Circular Current Loop:</strong>
-          The loop is shown in side view: with the shown current, the top segment carries current to the right and the bottom segment to the left. Looking from the RIGHT end, the current appears anticlockwise, so that end is North. Reverse the current to interchange the poles.`;
+        card.innerHTML = `<strong class="text-indigo-400 block mb-1">Circular Current Loop — Right-hand Rule:</strong>
+          The loop is shown as an ellipse in perspective, with its magnetic axis vertical. The arrows on the wire show the actual circulating current. For the shown anticlockwise current (viewed from above), the right-hand thumb points UP: the top end is <strong>North</strong> and the bottom end is <strong>South</strong>. Reverse the current to interchange the poles.`;
       }
       autoPresetLines();
     }
@@ -566,26 +566,45 @@
       }
 
       if (mode === 'loop') {
-        ctx.save(); ctx.translate(cx, cy);
-        ctx.beginPath(); ctx.ellipse(0, 0, 48, 30, 0, 0, Math.PI * 2);
-        ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 8; ctx.stroke();
-        ctx.beginPath(); ctx.ellipse(0, 0, 48, 30, 0, 0, Math.PI * 2);
-        ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 2; ctx.stroke();
-        ctx.fillStyle = '#fef3c7'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(polarity === 1 ? 'TOP  →' : 'TOP  ←', 0, -47);
-        ctx.fillText(polarity === 1 ? 'BOTTOM  ←' : 'BOTTOM  →', 0, 49);
-        // Looking from the right/N end: anticlockwise current gives North.
-        ctx.font = 'bold 17px sans-serif';
+        ctx.save();
+        ctx.translate(cx, cy);
+
+        // Perspective view of a circular loop. Current arrows travel around the rim;
+        // the loop's magnetic axis and its N/S poles are vertical on the screen.
+        const rx = 48, ry = 24;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 9; ctx.stroke();
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 2.5; ctx.stroke();
+
+        // Four moving arrowheads make the circulating current unambiguous.
+        const direction = polarity === 1 ? -1 : 1; // +1: anticlockwise as seen from above
+        for (let k = 0; k < 4; k++) {
+          const a = -Math.PI / 2 + k * Math.PI / 2 + direction * animationTime * 0.012;
+          const px = rx * Math.cos(a), py = ry * Math.sin(a);
+          const tx = direction * (-rx * Math.sin(a));
+          const ty = direction * ( ry * Math.cos(a));
+          drawArrowHead(px, py, Math.atan2(ty, tx), '#fff7ad');
+        }
+
+        // Show the magnetic axis and poles at the TOP and BOTTOM, not left/right.
+        ctx.setLineDash([5, 5]);
+        ctx.strokeStyle = 'rgba(226,232,240,0.55)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(0, -88); ctx.lineTo(0, 88); ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.font = 'bold 19px sans-serif'; ctx.textAlign = 'center';
         ctx.fillStyle = polarity === 1 ? '#f87171' : '#38bdf8';
-        ctx.fillText(polarity === 1 ? 'N' : 'S', 65, 5);
+        ctx.fillText(polarity === 1 ? 'N' : 'S', 0, -72);
         ctx.fillStyle = polarity === 1 ? '#38bdf8' : '#f87171';
-        ctx.fillText(polarity === 1 ? 'S' : 'N', -65, 5);
-        const pulse = 0.55 + 0.45 * Math.sin(animationTime * 0.12);
-        ctx.globalAlpha = pulse;
-        ctx.fillStyle = '#fff7ad'; ctx.shadowColor = '#facc15'; ctx.shadowBlur = 14;
-        ctx.beginPath(); ctx.arc(0, -30, 5, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(0, 30, 5, 0, Math.PI * 2); ctx.fill();
-        ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+        ctx.fillText(polarity === 1 ? 'S' : 'N', 0, 91);
+
+        ctx.font = 'bold 11px sans-serif';
+        ctx.fillStyle = '#fde68a';
+        ctx.fillText(polarity === 1 ? 'ANTICLOCKWISE CURRENT (VIEWED FROM TOP)' : 'CLOCKWISE CURRENT (VIEWED FROM TOP)', 0, 119);
         ctx.restore();
       }
 
