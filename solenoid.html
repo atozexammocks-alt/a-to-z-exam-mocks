@@ -217,10 +217,25 @@
       }
 
       if (mode === 'loop') {
-        const m = polarity * 15000 * strength;
-        const r = Math.max(20, Math.hypot(dx, dy));
-        const r3 = r * r * r, r5 = r3 * r * r;
-        return { bx: m * (3 * dx * dx / r5 - 1 / r3), by: m * (3 * dx * dy / r5) };
+        // Biot-Savart field of a circular loop in the Y-Z plane.
+        // At the top of the loop current is out of the page; at the bottom it is in.
+        // The right-hand rule gives the magnetic moment toward +X (right).
+        const R = 30;
+        const Y = -dy;
+        let bx = 0, byPhysical = 0;
+        const segments = 64;
+        for (let i = 0; i < segments; i++) {
+          const a = (2 * Math.PI * i) / segments;
+          const ca = Math.cos(a), sa = Math.sin(a);
+          const dlY = -R * sa, dlZ = R * ca;
+          const rx = dx, ry = Y - R * ca, rz = -R * sa;
+          const d2 = Math.max(100, rx * rx + ry * ry + rz * rz);
+          const invD3 = 1 / (d2 * Math.sqrt(d2));
+          bx += (dlY * rz - dlZ * ry) * invD3;
+          byPhysical += (dlZ * rx) * invD3;
+        }
+        const scale = 90000 * strength * polarity;
+        return { bx: bx * scale, by: -byPhysical * scale };
       }
       if (mode === 'solenoid') {
         const turns = 9;
@@ -257,8 +272,9 @@
         return Math.hypot(x - cx, y - cy) < 18;
       }
       if (mode === 'loop') {
-        const dx = (x - cx) / 48, dy = (y - cy) / 30;
-        return dx * dx + dy * dy < 0.8;
+        // Exclude only the projected wire cross-sections, not the loop aperture.
+        return Math.hypot(x - cx, y - (cy - 30)) < 8 ||
+               Math.hypot(x - cx, y - (cy + 30)) < 8;
       }
       return false;
     }
@@ -378,7 +394,7 @@
         polLabel.textContent = 'Reverse Loop Current Direction';
         paramTitle.textContent = 'Current (I)';
         card.innerHTML = `<strong class="text-indigo-400 block mb-1">Circular Current Loop:</strong>
-          The yellow moving marker and arrow show conventional current around the loop. Reverse the current to reverse the magnetic field and interchange the North and South faces.`;
+          The loop is shown in side view: the top segment carries current to the right and the bottom segment to the left. Looking from the RIGHT end, the current appears anticlockwise, so that end is North. Reverse the current to interchange the poles.`;
       }
       autoPresetLines();
     }
