@@ -1,0 +1,2064 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Electronics Lab | Physics Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; overflow-x: hidden; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .board-grid-dark {
+      background-color: #090e1a;
+      background-image:
+        linear-gradient(to right, rgba(30, 41, 59, 0.45) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 41, 59, 0.45) 1px, transparent 1px),
+        radial-gradient(#334155 1.6px, transparent 1.6px);
+      background-size: 20px 20px, 20px 20px, 20px 20px;
+    }
+    .board-grid-light {
+      background-color: #f8fafc;
+      background-image:
+        linear-gradient(to right, rgba(203, 213, 225, 0.65) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(203, 213, 225, 0.65) 1px, transparent 1px),
+        radial-gradient(#94a3b8 1.6px, transparent 1.6px);
+      background-size: 20px 20px, 20px 20px, 20px 20px;
+    }
+    input[type="range"] { accent-color: #38bdf8; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #475569; border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col select-none">
+
+  <!-- TOP HEADER BAR -->
+  <header class="border-b border-slate-800 bg-slate-900/95 backdrop-blur sticky top-0 z-30 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-cyan-500 flex items-center justify-center shadow-lg shadow-blue-500/20 font-bold text-white text-lg">
+        ⚡
+      </div>
+      <div>
+        <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white flex items-center gap-2">
+          Electronics Lab
+          <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">Class XI & XII</span>
+        </h1>
+        <p class="text-[11px] text-slate-400 hidden sm:block">Drag Apparatus • Overlap Pins or Use Connecting Wire (Left → Right Plug) • Real-Time MNA Solver</p>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <select id="preset-select" onchange="loadPreset(this.value)" class="bg-slate-800 border border-slate-700 text-slate-100 text-xs rounded-xl px-3 py-2 font-semibold focus:outline-none focus:ring-2 focus:ring-cyan-500">
+        <option value="clean">🧹 Clean Board (Free Sandbox)</option>
+        <option value="ohms_law">Preset 1: Ohm's Law Verification (V = IR)</option>
+        <option value="pn_forward">Preset 2: PN Junction Diode (Forward Bias)</option>
+        <option value="pn_reverse">Preset 3: PN Junction Diode (Reverse Bias)</option>
+        <option value="series_res">Preset 4: Resistors in Series</option>
+        <option value="parallel_res">Preset 5: Resistors in Parallel</option>
+        <option value="rc_transient">Preset 6: RC Charging / Discharging</option>
+      </select>
+
+      <button onclick="rotateSelected()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition" title="Rotate Selected (R)">
+        ↻ Rotate
+      </button>
+      <button onclick="removeSelected()" class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-xs font-semibold text-rose-300 transition" title="Remove Selected (Del)">
+        🗑️ Remove
+      </button>
+      <button onclick="clearWires()" class="px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-xs font-semibold text-amber-300 transition">
+        ✂️ Clear Wires
+      </button>
+      <button onclick="clearBoard()" class="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-bold text-white shadow transition">
+        🧹 Clear Board
+      </button>
+      <button onclick="toggleTheme()" id="theme-toggle" class="p-2 rounded-xl bg-slate-800 border border-slate-700 hover:bg-slate-700 text-sm transition" title="Toggle Dark/Light Grid">
+        ☀️
+      </button>
+    </div>
+  </header>
+
+  <!-- NON-BLOCKING TOAST CONTAINER -->
+  <div id="toast-box" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="flex-1 flex flex-col gap-3 p-3 max-w-[1920px] w-full mx-auto">
+
+    <!-- UPPER WORKBENCH ROW: SINGLE SLIM LEFT COLUMN + FULL-WIDTH LOCKED BREADBOARD -->
+    <div class="flex flex-col md:flex-row gap-3 items-stretch">
+
+      <!-- LEFT SIDEBAR: SINGLE VERTICAL COLUMN FOR WIRE TOOL & APPARATUS -->
+      <aside class="w-full md:w-[142px] shrink-0 bg-slate-900/95 border border-slate-800 rounded-2xl p-2 shadow-lg flex flex-col md:h-[560px]">
+        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 text-center pb-1.5 mb-1.5 border-b border-slate-800 shrink-0">
+          Apparatus & Wire
+        </div>
+        <div id="palette-grid" class="flex md:flex-col gap-1.5 overflow-x-auto md:overflow-y-auto md:overflow-x-hidden pr-0.5 flex-1">
+          <!-- Populated dynamically by initPalette() -->
+        </div>
+      </aside>
+
+      <!-- CENTER-RIGHT: FULL-WIDTH FIXED-DIMENSION BREADBOARD -->
+      <section class="flex-1 min-w-0 bg-slate-900/95 border border-slate-800 rounded-2xl p-2.5 shadow-xl flex flex-col h-[560px]">
+        <!-- Status Bar -->
+        <div class="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-slate-800 text-xs shrink-0">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span>
+            <span id="status-text" class="font-semibold text-slate-200 truncate">Board Ready — Drag apparatus or use Connecting Wire (Left → Right Plug)</span>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span id="solver-stats" class="font-mono text-[11px] text-slate-400 hidden sm:inline">MNA Solver: Standby</span>
+          </div>
+        </div>
+
+        <!-- Rigid Fixed-Height Canvas Container -->
+        <div id="board-container" ondragover="event.preventDefault()" ondrop="onBoardDrop(event)" class="relative flex-1 w-full rounded-xl overflow-hidden border border-slate-800 board-grid-dark">
+          <canvas id="circuitCanvas" class="w-full h-full block"></canvas>
+
+          <!-- Top-Left Live Digital Meter HUD -->
+          <div class="absolute top-3 left-3 flex flex-wrap gap-2 pointer-events-none">
+            <div class="bg-slate-950/90 backdrop-blur border border-rose-500/40 rounded-xl px-3 py-1.5 shadow-lg">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-rose-400">Ammeter (I)</div>
+              <div id="hud-current" class="font-mono text-base font-extrabold text-white">0.00 mA</div>
+            </div>
+            <div class="bg-slate-950/90 backdrop-blur border border-sky-500/40 rounded-xl px-3 py-1.5 shadow-lg">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-sky-400">Voltmeter (V)</div>
+              <div id="hud-voltage" class="font-mono text-base font-extrabold text-white">0.00 V</div>
+            </div>
+            <div class="bg-slate-950/90 backdrop-blur border border-emerald-500/40 rounded-xl px-3 py-1.5 shadow-lg">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Source Input (Vin)</div>
+              <div id="hud-vin" class="font-mono text-base font-extrabold text-white">0.00 V</div>
+            </div>
+          </div>
+
+          <!-- Bottom Legend Strip -->
+          <div class="absolute bottom-2.5 left-3 right-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-300 bg-slate-950/90 backdrop-blur px-3 py-1.5 rounded-xl border border-slate-800 pointer-events-none">
+            <span>🔴 <strong class="text-rose-400">+ Free</strong> &nbsp; 🔵 <strong class="text-sky-400">- Free</strong> &nbsp; ⚫ <strong class="text-emerald-400">Connected Joint</strong></span>
+            <span>🔌 Click <strong>Connecting Wire</strong> (Left Plug → Right Plug) or overlap pins directly!</span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- BOTTOM FIXED-HEIGHT TELEMETRY, INSTRUMENT STUDY & LIVE V-I PLOT DECK -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+
+      <!-- 1. COMPONENT KNOBS & INPUT/OUTPUT TELEMETRY (4 Cols) -->
+      <div class="lg:col-span-4 bg-slate-900/95 border border-slate-800 rounded-2xl p-3.5 shadow-lg flex flex-col h-[360px]">
+        <div class="flex items-center justify-between pb-2 mb-2.5 border-b border-slate-800 shrink-0">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-cyan-400">1. Control Knobs & Input / Output</h2>
+          <span id="selected-badge" class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300">No Selection</span>
+        </div>
+
+        <div id="controls-panel" class="flex-1 overflow-y-auto space-y-3 pr-1 text-xs">
+          <div class="h-full flex flex-col items-center justify-center text-center text-slate-500 px-4">
+            <div class="text-2xl mb-1.5">🎛️</div>
+            <p class="font-medium text-slate-400">Select any apparatus on the board</p>
+            <p class="text-[11px] mt-1">Adjust Battery Voltage, Rheostat Slider, Resistance, Diode Semiconductor (Si/Ge), or Plug Key state here.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. INDIVIDUAL INSTRUMENT STUDY & WORKING PRINCIPLE (4 Cols) -->
+      <div class="lg:col-span-4 bg-slate-900/95 border border-slate-800 rounded-2xl p-3.5 shadow-lg flex flex-col h-[360px]">
+        <div class="flex items-center justify-between pb-2 mb-2.5 border-b border-slate-800 shrink-0">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-amber-400">2. Instrument Study & Characteristics</h2>
+          <span class="text-[10px] text-slate-400 font-semibold">CBSE Viva & Theory</span>
+        </div>
+
+        <div id="study-panel" class="flex-1 overflow-y-auto space-y-2.5 pr-1 text-xs">
+          <div class="h-full flex flex-col items-center justify-center text-center text-slate-500 px-4">
+            <div class="text-2xl mb-1.5">📖</div>
+            <p class="font-medium text-slate-400">Click any apparatus to inspect its physics</p>
+            <p class="text-[11px] mt-1">Displays construction, working formula, series/parallel connection rules, and live terminal behavior.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. LIVE V-I CHARACTERISTIC GRAPH & CBSE OBSERVATION TABLE (4 Cols) -->
+      <div class="lg:col-span-4 bg-slate-900/95 border border-slate-800 rounded-2xl p-3.5 shadow-lg flex flex-col h-[360px]">
+        <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-800 shrink-0">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-emerald-400">3. Live V–I Plot & Observations</h2>
+          <div class="flex items-center gap-1.5">
+            <button onclick="recordReading()" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold transition">
+              📌 Record
+            </button>
+            <button onclick="autoSweepReadings()" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold transition" title="Auto-step voltage & record full V-I curve">
+              ⚡ Auto-Sweep
+            </button>
+            <button onclick="resetReadings()" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] transition">
+              Reset
+            </button>
+          </div>
+        </div>
+
+        <!-- V-I Graph Box (Strictly blank until closed circuit is formed) -->
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-1.5 h-[155px] shrink-0 relative mb-2">
+          <canvas id="viCanvas" class="w-full h-full block"></canvas>
+        </div>
+
+        <!-- Compact CBSE Observation Table -->
+        <div class="flex items-center justify-between mb-1 shrink-0">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Recorded Table</span>
+          <button onclick="copyCSV()" class="text-[10px] text-cyan-400 hover:underline font-semibold">📋 Copy CSV</button>
+        </div>
+        <div class="flex-1 overflow-y-auto border border-slate-800 rounded-xl bg-slate-950">
+          <table class="w-full text-left border-collapse text-[11px]">
+            <thead class="bg-slate-900 text-slate-400 sticky top-0">
+              <tr>
+                <th class="p-1.5 border-b border-slate-800">#</th>
+                <th class="p-1.5 border-b border-slate-800">Volt (V)</th>
+                <th class="p-1.5 border-b border-slate-800">Curr (mA)</th>
+                <th class="p-1.5 border-b border-slate-800">V / I (Ω)</th>
+              </tr>
+            </thead>
+            <tbody id="obs-tbody" class="divide-y divide-slate-800/70 font-mono">
+              <tr>
+                <td colspan="4" class="p-3 text-center text-slate-500 font-sans">Complete a closed circuit, then click <strong>Record</strong> or <strong>Auto-Sweep</strong>.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. RIGID LOGICAL COORDINATE SYSTEM & GLOBAL STATE
+    // =========================================================================
+    const LOGICAL_W = 1400;
+    const LOGICAL_H = 560;
+    const GRID_STEP = 20;
+
+    const canvas = document.getElementById('circuitCanvas');
+    const ctx = canvas.getContext('2d');
+    const viCanvas = document.getElementById('viCanvas');
+    const vCtx = viCanvas.getContext('2d');
+
+    let isDark = true;
+    let components = [];
+    let wires = [];
+    let observations = [];
+    let nextId = 1;
+    let selectedCompId = null;
+    let selectedWireIdx = null;
+    let circuitValid = false;
+    let circuitStatusMsg = 'Board Ready — Drag apparatus or use Connecting Wire (Left → Right Plug)';
+    let animPhase = 0;
+
+    // Drag & Wire Tool States
+    let draggingComp = null;
+    let dragOffset = { x: 0, y: 0 };
+    let draggingWaypoint = null;
+    let wiringFrom = null; // { compId, termIdx, points: [{x, y}, ...] }
+    let wireToolActive = false;
+    let pointerPos = { x: 0, y: 0 };
+    let mergedPins = [];
+
+    // =========================================================================
+    // 2. APPARATUS CATALOG (WITH STUDY & CHARACTERISTICS DATA)
+    // =========================================================================
+    const COMPONENT_CATALOG = {
+      battery: {
+        name: 'DC Power Supply',
+        short: 'DC Battery',
+        icon: '🔋',
+        desc: '0–24 V Regulated',
+        what: 'A regulated DC voltage source (Battery Eliminator) providing steady electromotive force (EMF) across its positive (red) and negative (blue) terminals.',
+        principle: 'Maintains a constant potential difference V = E − I·r across external circuit terminals.',
+        viva: 'Connect positive (+) terminal to the P-side of a diode for Forward Bias, or to the positive terminal of an Ammeter/Voltmeter.'
+      },
+      rheostat: {
+        name: 'Sliding Rheostat',
+        short: 'Rheostat',
+        icon: '🎚️',
+        desc: '1–100 Ω Variable',
+        what: 'A wire-wound variable resistor with a sliding contact (wiper) used to smoothly control current in CBSE Ohm’s Law and Diode experiments.',
+        principle: 'Resistance R = ρ·L/A varies linearly with the active length L of manganin/constantan wire included in the loop.',
+        viva: 'Always keep the rheostat at maximum resistance before closing the plug key to prevent excessive current surge.'
+      },
+      resistor: {
+        name: 'Standard Resistor',
+        short: 'Resistor',
+        icon: '〰️',
+        desc: '5–500 Ω Coil',
+        what: 'A fixed-value ohmic resistance coil (standard manganin coil) that obeys Ohm’s Law at constant temperature.',
+        principle: 'V = I · R, where the ratio V/I remains constant and yields a straight line passing through the origin.',
+        viva: 'Manganin/Constantan is used because its temperature coefficient of resistance (α) is negligible.'
+      },
+      diode: {
+        name: 'PN Junction Diode',
+        short: 'PN Diode',
+        icon: '▶️|',
+        desc: 'Si (0.7V) / Ge (0.3V)',
+        what: 'A two-terminal semiconductor junction (Anode P-type on left, Cathode N-type bar on right) allowing unidirectional current flow.',
+        principle: 'Follows Shockley equation I = Is(e^(V/ηVt) − 1). Conducts exponentially past knee voltage (0.7V Si, 0.3V Ge), with Avalanche breakdown at high reverse voltage.',
+        viva: 'In Forward Bias, depletion layer width decreases; in Reverse Bias, depletion layer widens and only μA leakage flows until Avalanche breakdown.'
+      },
+      zener: {
+        name: 'Zener Diode',
+        short: 'Zener Diode',
+        icon: '⚡|',
+        desc: 'Vz = 5.1V / 6.8V',
+        what: 'A heavily doped PN junction diode specifically engineered to operate safely in the reverse-bias breakdown region as a voltage regulator.',
+        principle: 'Conducts like a normal diode in Forward Bias (0.7V), and undergoes sharp Zener/Avalanche breakdown at reverse voltage −Vz, clamping voltage nearly constant.',
+        viva: 'Always connected in Reverse Bias with a series current-limiting resistor to regulate load voltage.'
+      },
+      ammeter: {
+        name: 'DC Ammeter',
+        short: 'Ammeter',
+        icon: '🔴A',
+        desc: 'Series (mA / A)',
+        what: 'A low-resistance moving-coil instrument connected strictly in SERIES to measure electric current flowing through a branch.',
+        principle: 'Deflection θ ∝ I. Uses a low-value shunt resistance so it does not alter the main circuit current.',
+        viva: 'Never connect an ammeter in parallel across a battery—its very low resistance causes a short circuit!'
+      },
+      voltmeter: {
+        name: 'DC Voltmeter',
+        short: 'Voltmeter',
+        icon: '🔵V',
+        desc: 'Parallel (Volts)',
+        what: 'A high-resistance instrument connected strictly in PARALLEL across a component to measure potential difference (ΔV).',
+        principle: 'High series multiplier resistance (~1 MΩ) ensures negligible current is drawn from the test branch.',
+        viva: 'An ideal voltmeter has infinite resistance so that V_measured equals true terminal potential difference.'
+      },
+      galvanometer: {
+        name: 'Galvanometer',
+        short: 'Galvanometer',
+        icon: '🧭G',
+        desc: 'Zero-Center Null',
+        what: 'A sensitive zero-center moving-coil detector used to sense small currents and direction of flow in bridge circuits.',
+        principle: 'Deflects left or right depending on current polarity; null deflection indicates zero potential difference.',
+        viva: 'Can be converted into an ammeter by connecting a low shunt in parallel, or into a voltmeter via high series resistance.'
+      },
+      switch: {
+        name: 'One-Way Plug Key',
+        short: 'Plug Key',
+        icon: '🔌',
+        desc: 'ON / OFF Switch',
+        what: 'A brass-block one-way laboratory plug key used to make or break the electrical circuit safely between readings.',
+        principle: 'Inserting the brass plug closes the metallic path (R ≈ 0 Ω); removing it opens the loop (R → ∞).',
+        viva: 'Keep the key open when not taking readings to avoid Joule heating (I²Rt) changing wire resistance.'
+      },
+      capacitor: {
+        name: 'Electrolytic Capacitor',
+        short: 'Capacitor',
+        icon: '⏸️',
+        desc: '10–1000 µF',
+        what: 'A charge-storing two-plate component that charges exponentially through a resistor with time constant τ = R·C.',
+        principle: 'Q = C·V and Vc(t) = V₀(1 − e^(−t/RC)). Blocks steady-state DC once fully charged.',
+        viva: 'At t = τ = RC, a capacitor charges to 63.2% of the supply voltage.'
+      },
+      inductor: {
+        name: 'Solenoid Inductor',
+        short: 'Inductor',
+        icon: '🌀',
+        desc: '10–500 mH Coil',
+        what: 'A multi-turn copper solenoid coil that stores energy in a magnetic field (U = ½LI²) and opposes sudden changes in current.',
+        principle: 'Induced back EMF e = −L(dI/dt). Acts as a short circuit to steady DC after transient decay.',
+        viva: 'Inductive time constant is τ = L/R.'
+      }
+    };
+
+    // =========================================================================
+    // 3. UI HELPERS, TOASTS, THEME & CANVAS SCALING
+    // =========================================================================
+    function showToast(msg, type = 'info') {
+      const box = document.getElementById('toast-box');
+      if (!box) return;
+      const el = document.createElement('div');
+      const styles = {
+        info: 'bg-slate-900 border-cyan-500/50 text-cyan-200',
+        success: 'bg-slate-900 border-emerald-500/50 text-emerald-200',
+        warn: 'bg-slate-900 border-amber-500/50 text-amber-200',
+        error: 'bg-slate-900 border-rose-500/50 text-rose-200'
+      };
+      el.className = `px-4 py-2.5 rounded-xl border shadow-2xl text-xs font-semibold backdrop-blur transition-opacity duration-300 ${styles[type] || styles.info}`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 2800);
+    }
+
+    function toggleTheme() {
+      isDark = !isDark;
+      const container = document.getElementById('board-container');
+      const btn = document.getElementById('theme-toggle');
+      container.classList.toggle('board-grid-dark', isDark);
+      container.classList.toggle('board-grid-light', !isDark);
+      btn.textContent = isDark ? '☀️' : '🌙';
+    }
+
+    function resizeCanvases() {
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = LOGICAL_W * dpr;
+      canvas.height = LOGICAL_H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const viWrap = viCanvas.parentElement;
+      if (viWrap) {
+        const rect = viWrap.getBoundingClientRect();
+        viCanvas.width = Math.max(100, rect.width - 12) * dpr;
+        viCanvas.height = Math.max(80, rect.height - 12) * dpr;
+        vCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      renderVIChart();
+    }
+    window.addEventListener('resize', resizeCanvases);
+
+    function snap(val) {
+      return Math.round(val / GRID_STEP) * GRID_STEP;
+    }
+
+    function clampBoardX(x) {
+      return Math.max(80, Math.min(LOGICAL_W - 80, snap(x)));
+    }
+
+    function clampBoardY(y) {
+      return Math.max(60, Math.min(LOGICAL_H - 60, snap(y)));
+    }
+
+    function clientToBoardCoords(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: ((clientX - rect.left) / rect.width) * LOGICAL_W,
+        y: ((clientY - rect.top) / rect.height) * LOGICAL_H
+      };
+    }
+
+    // =========================================================================
+    // 4. LEFT SIDEBAR PALETTE & WIRE TOOL TOGGLE
+    // =========================================================================
+    function initPalette() {
+      const grid = document.getElementById('palette-grid');
+      const wireBtnHTML = `
+        <button id="wire-tool-btn" onclick="toggleWireTool()"
+          class="shrink-0 w-[116px] md:w-full cursor-pointer flex flex-col items-center text-center gap-0.5 px-2 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border-2 border-amber-500/60 transition">
+          <span class="text-lg">🔌</span>
+          <span class="text-[11px] font-extrabold leading-tight">Connecting Wire</span>
+          <span class="text-[9px] opacity-80 leading-tight">Left → Right Plug</span>
+        </button>
+      `;
+
+      const compBtnsHTML = Object.entries(COMPONENT_CATALOG).map(([type, meta]) => `
+        <div draggable="true"
+             ondragstart="onPaletteDragStart(event, '${type}')"
+             onclick="quickSpawnComponent('${type}')"
+             class="shrink-0 w-[116px] md:w-full cursor-grab active:cursor-grabbing flex flex-col items-center text-center gap-0.5 px-2 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 transition">
+          <span class="text-base">${meta.icon}</span>
+          <span class="text-[11px] font-bold text-slate-100 leading-tight">${meta.short}</span>
+          <span class="text-[9px] text-slate-400 leading-tight">${meta.desc}</span>
+        </div>
+      `).join('');
+
+      grid.innerHTML = wireBtnHTML + compBtnsHTML;
+    }
+
+    function toggleWireTool() {
+      wireToolActive = !wireToolActive;
+      wiringFrom = null;
+      const btn = document.getElementById('wire-tool-btn');
+      if (btn) {
+        btn.className = wireToolActive
+          ? 'shrink-0 w-[116px] md:w-full cursor-pointer flex flex-col items-center text-center gap-0.5 px-2 py-2.5 rounded-xl bg-amber-400 text-slate-950 font-extrabold border-2 border-white shadow-lg shadow-amber-500/40 transition'
+          : 'shrink-0 w-[116px] md:w-full cursor-pointer flex flex-col items-center text-center gap-0.5 px-2 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border-2 border-amber-500/60 transition';
+      }
+      canvas.style.cursor = wireToolActive ? 'crosshair' : 'grab';
+      showToast(
+        wireToolActive
+          ? 'Wire Tool ON: Click Start Pin → Click anywhere on board to bend/route → Click End Pin'
+          : 'Wire Tool OFF: Drag components or overlap pins directly',
+        'info'
+      );
+    }
+
+    function onPaletteDragStart(e, type) {
+      e.dataTransfer.setData('text/plain', type);
+    }
+
+    function onBoardDrop(e) {
+      e.preventDefault();
+      const type = e.dataTransfer.getData('text/plain');
+      if (!type || !COMPONENT_CATALOG[type]) return;
+      const pos = clientToBoardCoords(e.clientX, e.clientY);
+      const comp = createComponent(type, clampBoardX(pos.x), clampBoardY(pos.y));
+      components.push(comp);
+      snapComponentPinOverlap(comp);
+      selectComponent(comp.id);
+      solveCircuit();
+    }
+
+    function quickSpawnComponent(type) {
+      const offset = (components.length % 6) * 20;
+      const comp = createComponent(type, clampBoardX(640 + offset), clampBoardY(260 + offset));
+      components.push(comp);
+      snapComponentPinOverlap(comp);
+      selectComponent(comp.id);
+      solveCircuit();
+    }
+
+    // =========================================================================
+    // 5. COMPONENT FACTORY, PIN GEOMETRY & DIRECT OVERLAP WELDING
+    // =========================================================================
+    function createComponent(type, x, y, opts = {}) {
+      const id = nextId++;
+      const defaults = {
+        battery: { label: 'DC Battery', voltage: 6.0, rotation: 0 },
+        rheostat: { label: 'Rheostat', resistance: 25, rotation: 0 },
+        resistor: { label: 'Resistor', resistance: 50, rotation: 0 },
+        diode: { label: 'PN Diode', material: 'Si', kneeV: 0.7, breakdownV: 12.0, rotation: 0 },
+        zener: { label: 'Zener Diode', zenerV: 5.1, kneeV: 0.7, rotation: 0 },
+        ammeter: { label: 'Ammeter', rotation: 0 },
+        voltmeter: { label: 'Voltmeter', rotation: 0 },
+        galvanometer: { label: 'Galvanometer', rotation: 0 },
+        switch: { label: 'Plug Key', closed: true, rotation: 0 },
+        capacitor: { label: 'Capacitor', capacitance: 220, chargeV: 0, rotation: 0 },
+        inductor: { label: 'Inductor', inductance: 100, rotation: 0 }
+      };
+      return {
+        id,
+        type,
+        x,
+        y,
+        current: 0,
+        vDrop: 0,
+        ...defaults[type],
+        ...opts
+      };
+    }
+
+    function getTerminals(comp) {
+      const halfSpan = 60; // Total 120px pin-to-pin span (exact multiple of 20px grid)
+      const rad = ((comp.rotation || 0) * Math.PI) / 180;
+      const dx = Math.round(Math.cos(rad) * halfSpan);
+      const dy = Math.round(Math.sin(rad) * halfSpan);
+      return [
+        { x: comp.x - dx, y: comp.y - dy, polarity: '+' },
+        { x: comp.x + dx, y: comp.y + dy, polarity: '-' }
+      ];
+    }
+
+    function snapComponentPinOverlap(movedComp) {
+      const myTerms = getTerminals(movedComp);
+      for (const other of components) {
+        if (other.id === movedComp.id) continue;
+        const otherTerms = getTerminals(other);
+        for (let t1 = 0; t1 < 2; t1++) {
+          for (let t2 = 0; t2 < 2; t2++) {
+            const dist = Math.hypot(myTerms[t1].x - otherTerms[t2].x, myTerms[t1].y - otherTerms[t2].y);
+            if (dist > 0 && dist <= 18) {
+              movedComp.x = clampBoardX(movedComp.x + (otherTerms[t2].x - myTerms[t1].x));
+              movedComp.y = clampBoardY(movedComp.y + (otherTerms[t2].y - myTerms[t1].y));
+              return;
+            }
+          }
+        }
+      }
+    }
+
+    function selectComponent(id) {
+      selectedCompId = id;
+      selectedWireIdx = null;
+      const comp = components.find(c => c.id === id) || null;
+      renderControlsPanel(comp);
+      renderStudyPanel(comp);
+    }
+
+    function rotateSelected() {
+      const comp = components.find(c => c.id === selectedCompId);
+      if (!comp) {
+        showToast('Select an apparatus first to rotate', 'warn');
+        return;
+      }
+      comp.rotation = ((comp.rotation || 0) + 90) % 360;
+      snapComponentPinOverlap(comp);
+      solveCircuit();
+    }
+
+    function removeSelected() {
+      if (selectedWireIdx !== null) {
+        wires.splice(selectedWireIdx, 1);
+        selectedWireIdx = null;
+        solveCircuit();
+        showToast('Selected wire removed', 'warn');
+        return;
+      }
+      if (!selectedCompId) {
+        showToast('Click an apparatus or wire to remove', 'warn');
+        return;
+      }
+      components = components.filter(c => c.id !== selectedCompId);
+      wires = wires.filter(w => w.fromComp !== selectedCompId && w.toComp !== selectedCompId);
+      selectedCompId = null;
+      renderControlsPanel(null);
+      renderStudyPanel(null);
+      solveCircuit();
+      showToast('Selected apparatus removed', 'warn');
+    }
+
+    function clearWires() {
+      wires = [];
+      selectedWireIdx = null;
+      wiringFrom = null;
+      solveCircuit();
+      showToast('All wires cleared', 'warn');
+    }
+
+    function clearBoard() {
+      components = [];
+      wires = [];
+      observations = [];
+      selectedCompId = null;
+      selectedWireIdx = null;
+      wiringFrom = null;
+      document.getElementById('preset-select').value = 'clean';
+      renderControlsPanel(null);
+      renderStudyPanel(null);
+      renderObservationTable();
+      solveCircuit();
+      showToast('Breadboard cleared completely', 'info');
+    }
+
+    // =========================================================================
+    // 6. REAL-TIME MODIFIED NODAL ANALYSIS (MNA) + EXPONENTIAL SHOCKLEY SOLVER
+    // =========================================================================
+    function solveCircuit() {
+      const statusDot = document.getElementById('status-dot');
+      const statusText = document.getElementById('status-text');
+      const solverStats = document.getElementById('solver-stats');
+      const hudI = document.getElementById('hud-current');
+      const hudV = document.getElementById('hud-voltage');
+      const hudVin = document.getElementById('hud-vin');
+
+      components.forEach(c => { c.current = 0; c.vDrop = 0; });
+      mergedPins = [];
+
+      if (components.length === 0) {
+        circuitValid = false;
+        statusDot.className = 'w-2.5 h-2.5 rounded-full bg-slate-500 shrink-0';
+        statusText.textContent = 'Clean Board — Drag apparatus from left or pick a CBSE Preset';
+        solverStats.textContent = 'MNA Solver: Standby';
+        hudI.textContent = '0.00 mA';
+        hudV.textContent = '0.00 V';
+        hudVin.textContent = '0.00 V';
+        renderVIChart();
+        return;
+      }
+
+      // Union-Find over all component pins
+      const parent = {};
+      const pinKey = (cid, tid) => `${cid}_${tid}`;
+      components.forEach(c => {
+        parent[pinKey(c.id, 0)] = pinKey(c.id, 0);
+        parent[pinKey(c.id, 1)] = pinKey(c.id, 1);
+      });
+
+      const find = (k) => {
+        if (parent[k] !== k) parent[k] = find(parent[k]);
+        return parent[k];
+      };
+      const union = (a, b) => {
+        const ra = find(a), rb = find(b);
+        if (ra !== rb) parent[ra] = rb;
+      };
+
+      // 1. Connect via explicit wires
+      wires.forEach(w => {
+        const k1 = pinKey(w.fromComp, w.fromTerm);
+        const k2 = pinKey(w.toComp, w.toTerm);
+        if (parent[k1] && parent[k2]) union(k1, k2);
+      });
+
+      // 2. Connect via direct pin-to-pin coordinate overlap
+      for (let i = 0; i < components.length; i++) {
+        const tA = getTerminals(components[i]);
+        for (let j = i + 1; j < components.length; j++) {
+          const tB = getTerminals(components[j]);
+          for (let a = 0; a < 2; a++) {
+            for (let b = 0; b < 2; b++) {
+              if (Math.hypot(tA[a].x - tB[b].x, tA[a].y - tB[b].y) <= 6) {
+                union(pinKey(components[i].id, a), pinKey(components[j].id, b));
+                mergedPins.push({ x: tA[a].x, y: tA[a].y });
+              }
+            }
+          }
+        }
+      }
+
+      const rootToNode = {};
+      let nodeCount = 0;
+      Object.keys(parent).forEach(k => {
+        const r = find(k);
+        if (rootToNode[r] === undefined) rootToNode[r] = nodeCount++;
+      });
+
+      const batteries = components.filter(c => c.type === 'battery');
+      const totalVin = batteries.reduce((s, b) => s + b.voltage, 0);
+      hudVin.textContent = `${totalVin.toFixed(2)} V`;
+
+      if (batteries.length === 0) {
+        circuitValid = false;
+        statusDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0';
+        statusText.textContent = 'Circuit Incomplete — Add a DC Battery power supply';
+        solverStats.textContent = `Nodes: ${nodeCount} | No Source`;
+        hudI.textContent = '0.00 mA';
+        hudV.textContent = '0.00 V';
+        renderVIChart();
+        return;
+      }
+
+      const gndNode = rootToNode[find(pinKey(batteries[0].id, 1))];
+      const nodeMap = {};
+      let nIdx = 1;
+      for (let i = 0; i < nodeCount; i++) {
+        nodeMap[i] = i === gndNode ? 0 : nIdx++;
+      }
+
+      const numNodes = nodeCount - 1;
+      const numV = batteries.length;
+      const dim = numNodes + numV;
+      if (dim <= 0) return;
+
+      let V = new Array(dim).fill(0);
+      for (let iter = 0; iter < 35; iter++) {
+        const A = Array.from({ length: dim }, () => new Array(dim).fill(0));
+        const Z = new Array(dim).fill(0);
+
+        const stampG = (n1, n2, g) => {
+          if (n1 > 0) A[n1 - 1][n1 - 1] += g;
+          if (n2 > 0) A[n2 - 1][n2 - 1] += g;
+          if (n1 > 0 && n2 > 0) {
+            A[n1 - 1][n2 - 1] -= g;
+            A[n2 - 1][n1 - 1] -= g;
+          }
+        };
+        const stampI = (n1, n2, curr) => {
+          if (n1 > 0) Z[n1 - 1] -= curr;
+          if (n2 > 0) Z[n2 - 1] += curr;
+        };
+
+        components.forEach(c => {
+          const n1 = nodeMap[rootToNode[find(pinKey(c.id, 0))]];
+          const n2 = nodeMap[rootToNode[find(pinKey(c.id, 1))]];
+          if (n1 === n2) return;
+
+          const v1 = n1 > 0 ? V[n1 - 1] : 0;
+          const v2 = n2 > 0 ? V[n2 - 1] : 0;
+          const vd = v1 - v2;
+
+          if (c.type === 'resistor' || c.type === 'rheostat') {
+            stampG(n1, n2, 1 / Math.max(0.1, c.resistance));
+          } else if (c.type === 'ammeter') {
+            stampG(n1, n2, 1 / 0.05);
+          } else if (c.type === 'diode' || c.type === 'zener') {
+            // Full 4-Quadrant Semiconductor Model:
+            // Forward Bias: Exponential Shockley conduction past knee voltage
+            // Reverse Bias: Microamp saturation leakage -> Sharp Zener / Avalanche breakdown at -Vbr
+            const isZener = c.type === 'zener';
+            const isGe = !isZener && c.material === 'Ge';
+            const Is = isGe ? 2e-6 : 5e-8; // scaled so reverse leakage is visible in µA
+            const nVt = isGe ? 0.036 : 0.034;
+            const vBr = isZener ? (c.zenerV || 5.1) : (c.breakdownV || 12.0);
+
+            if (vd >= -vBr + 0.15) {
+              const vdClamped = Math.min(0.95, vd);
+              const expTerm = Math.exp(vdClamped / nVt);
+              const idVal = Is * (expTerm - 1);
+              const gD = Math.max(1e-7, (Is / nVt) * expTerm);
+              const iEq = idVal - gD * vdClamped;
+              stampG(n1, n2, gD);
+              stampI(n1, n2, iEq);
+            } else {
+              // Zener / Avalanche Breakdown conduction in reverse bias
+              const rDyn = isZener ? 6.0 : 12.0;
+              const gBr = 1 / rDyn;
+              const iBr = -Is + (vd + vBr) * gBr;
+              const iEq = iBr - gBr * vd;
+              stampG(n1, n2, gBr);
+              stampI(n1, n2, iEq);
+            }
+          }
+        });
+
+        batteries.forEach((b, bIdx) => {
+          const nPos = nodeMap[rootToNode[find(pinKey(b.id, 0))]];
+          const nNeg = nodeMap[rootToNode[find(pinKey(b.id, 1))]];
+          const row = numNodes + bIdx;
+          if (nPos > 0) { A[nPos - 1][row] += 1; A[row][nPos - 1] += 1; }
+          if (nNeg > 0) { A[nNeg - 1][row] -= 1; A[row][nNeg - 1] -= 1; }
+          A[row][row] -= 0.4; // 0.4 Ohm internal resistance
+          Z[row] = b.voltage;
+        });
+
+        for (let i = 0; i < numNodes; i++) A[i][i] += 1e-9;
+        const sol = gaussianEliminate(A, Z);
+        if (!sol) break;
+        // Damped Newton-Raphson step to prevent exponential diode overshoot
+        for (let i = 0; i < dim; i++) {
+          const delta = sol[i] - V[i];
+          V[i] += Math.max(-0.25, Math.min(0.25, delta));
+        }
+      }
+
+      let maxI = 0;
+      components.forEach(c => {
+        const n1 = nodeMap[rootToNode[find(pinKey(c.id, 0))]];
+        const n2 = nodeMap[rootToNode[find(pinKey(c.id, 1))]];
+        const v1 = n1 > 0 ? V[n1 - 1] : 0;
+        const v2 = n2 > 0 ? V[n2 - 1] : 0;
+        c.vDrop = v1 - v2;
+
+        if (c.type === 'resistor' || c.type === 'rheostat') {
+          c.current = c.vDrop / Math.max(0.1, c.resistance);
+        } else if (c.type === 'ammeter') {
+          c.current = c.vDrop / 0.05;
+        } else if (c.type === 'voltmeter') {
+          c.current = c.vDrop / 1e6;
+        } else if (c.type === 'galvanometer') {
+          c.current = c.vDrop / 50;
+        } else if (c.type === 'switch') {
+          c.current = c.closed ? c.vDrop / 0.01 : 0;
+        } else if (c.type === 'diode' || c.type === 'zener') {
+          const isZener = c.type === 'zener';
+          const isGe = !isZener && c.material === 'Ge';
+          const Is = isGe ? 2e-6 : 5e-8;
+          const nVt = isGe ? 0.036 : 0.034;
+          const vBr = isZener ? (c.zenerV || 5.1) : (c.breakdownV || 12.0);
+          if (c.vDrop >= -vBr + 0.15) {
+            const vdClamped = Math.min(0.95, c.vDrop);
+            c.current = Is * (Math.exp(vdClamped / nVt) - 1);
+          } else {
+            const rDyn = isZener ? 6.0 : 12.0;
+            c.current = -Is + (c.vDrop + vBr) / rDyn;
+          }
+        } else if (c.type === 'capacitor') {
+          c.chargeV = c.chargeV + (c.vDrop - c.chargeV) * 0.12;
+          c.current = (c.vDrop - c.chargeV) * ((c.capacitance * 1e-6) / 0.05);
+        } else if (c.type === 'inductor') {
+          const targetI = c.vDrop / 0.5;
+          c.current = c.current + (targetI - c.current) * 0.12;
+        } else if (c.type === 'battery') {
+          const bIdx = batteries.indexOf(c);
+          c.current = Math.abs(V[numNodes + bIdx] || 0);
+        }
+
+        if (Math.abs(c.current) > maxI) maxI = Math.abs(c.current);
+      });
+
+      // Strictly verify whether a closed electrical path exists between Battery + and Battery -
+      const batPosNode = nodeMap[rootToNode[find(pinKey(batteries[0].id, 0))]];
+      const batNegNode = 0;
+      const openSwitch = components.some(c => c.type === 'switch' && !c.closed);
+      // Check graph connectivity ignoring voltage source itself
+      const adj = {};
+      components.forEach(c => {
+        if (c.type === 'battery') return;
+        if (c.type === 'switch' && !c.closed) return;
+        const u = nodeMap[rootToNode[find(pinKey(c.id, 0))]];
+        const v = nodeMap[rootToNode[find(pinKey(c.id, 1))]];
+        (adj[u] = adj[u] || []).push(v);
+        (adj[v] = adj[v] || []).push(u);
+      });
+      const visited = new Set([batPosNode]);
+      const queue = [batPosNode];
+      while (queue.length) {
+        const currNode = queue.shift();
+        for (const nxt of (adj[currNode] || [])) {
+          if (!visited.has(nxt)) { visited.add(nxt); queue.push(nxt); }
+        }
+      }
+      circuitValid = visited.has(batNegNode) && !openSwitch;
+
+      const ammeters = components.filter(c => c.type === 'ammeter');
+      const voltmeters = components.filter(c => c.type === 'voltmeter');
+      const semiComp = components.find(c => c.type === 'diode' || c.type === 'zener');
+      const iVal = ammeters.length ? Math.abs(ammeters[0].current) : (semiComp ? Math.abs(semiComp.current) : Math.abs(batteries[0].current));
+      const vVal = voltmeters.length ? Math.abs(voltmeters[0].vDrop) : (semiComp ? Math.abs(semiComp.vDrop) : 0);
+
+      if (iVal >= 1) hudI.textContent = `${iVal.toFixed(2)} A`;
+      else if (iVal >= 0.001) hudI.textContent = `${(iVal * 1000).toFixed(2)} mA`;
+      else hudI.textContent = `${(iVal * 1e6).toFixed(1)} µA`;
+      hudV.textContent = `${vVal.toFixed(2)} V`;
+      solverStats.textContent = `Nodes: ${nodeCount} | Wires: ${wires.length} | ${circuitValid ? 'Closed Loop' : 'Open Loop'}`;
+
+      if (!circuitValid) {
+        statusDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0';
+        statusText.textContent = openSwitch
+          ? 'Plug Key is OPEN — Close key to complete circuit'
+          : 'Circuit Open / Incomplete — Connect a closed path from Battery (+) to Battery (−)';
+      } else if (maxI > 6.0) {
+        statusDot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping shrink-0';
+        statusText.textContent = '⚠️ High Current / Short Circuit! Add series Resistor or Rheostat';
+      } else if (semiComp) {
+        const vBr = semiComp.type === 'zener' ? (semiComp.zenerV || 5.1) : (semiComp.breakdownV || 12.0);
+        if (semiComp.vDrop <= -vBr) {
+          statusDot.className = 'w-2.5 h-2.5 rounded-full bg-purple-500 animate-pulse shrink-0';
+          statusText.textContent = `${semiComp.type === 'zener' ? '⚡ ZENER BREAKDOWN ACTIVE' : '⚡ AVALANCHE BREAKDOWN ACTIVE'} (Vd = ${semiComp.vDrop.toFixed(2)}V ≤ −${vBr}V)`;
+        } else if (semiComp.vDrop < -0.05) {
+          statusDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0';
+          statusText.textContent = `REVERSE BIASED (Vd = ${semiComp.vDrop.toFixed(2)}V) — Depletion Layer Widened, µA Leakage (Breakdown at −${vBr}V)`;
+        } else {
+          statusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0';
+          statusText.textContent = `FORWARD BIASED (Vd = +${semiComp.vDrop.toFixed(2)}V) — Knee Voltage ${semiComp.kneeV}V`;
+        }
+      } else {
+        statusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0';
+        statusText.textContent = 'Closed Circuit Active — Live V–I Characteristic Plot & Telemetry Enabled';
+      }
+
+      if (selectedCompId) {
+        const selComp = components.find(c => c.id === selectedCompId);
+        if (selComp) renderControlsPanel(selComp);
+      }
+      renderVIChart();
+    }
+
+    function gaussianEliminate(A, b) {
+      const n = b.length;
+      for (let i = 0; i < n; i++) {
+        let maxRow = i;
+        for (let k = i + 1; k < n; k++) {
+          if (Math.abs(A[k][i]) > Math.abs(A[maxRow][i])) maxRow = k;
+        }
+        [A[i], A[maxRow]] = [A[maxRow], A[i]];
+        [b[i], b[maxRow]] = [b[maxRow], b[i]];
+        if (Math.abs(A[i][i]) < 1e-12) continue;
+        for (let k = i + 1; k < n; k++) {
+          const factor = A[k][i] / A[i][i];
+          for (let j = i; j < n; j++) A[k][j] -= factor * A[i][j];
+          b[k] -= factor * b[i];
+        }
+      }
+      const x = new Array(n).fill(0);
+      for (let i = n - 1; i >= 0; i--) {
+        if (Math.abs(A[i][i]) < 1e-12) continue;
+        let sum = b[i];
+        for (let j = i + 1; j < n; j++) sum -= A[i][j] * x[j];
+        x[i] = sum / A[i][i];
+      }
+      return x;
+    }
+
+    // =========================================================================
+    // 7. MULTI-POINT WIRE ROUTER, CROSSOVER BRIDGES & POINTER DRAG-AND-DROP
+    // =========================================================================
+    function computeShortestOrthogonalRoute(p1, p2, c1, c2) {
+      const midX = snap((p1.x + p2.x) / 2);
+      const midY = snap((p1.y + p2.y) / 2);
+
+      // Avoid cutting directly through component centers
+      const c1Blocked = Math.abs(midX - c1.x) < 45 && Math.abs(p1.y - c1.y) < 35;
+      const c2Blocked = Math.abs(midX - c2.x) < 45 && Math.abs(p2.y - c2.y) < 35;
+
+      if (!c1Blocked && !c2Blocked) {
+        return [
+          { x: p1.x, y: p1.y },
+          { x: midX, y: p1.y },
+          { x: midX, y: p2.y },
+          { x: p2.x, y: p2.y }
+        ];
+      }
+      const detourY = snap(Math.min(p1.y, p2.y) - 60);
+      return [
+        { x: p1.x, y: p1.y },
+        { x: p1.x, y: detourY },
+        { x: p2.x, y: detourY },
+        { x: p2.x, y: p2.y }
+      ];
+    }
+
+    function getWireWaypoint(w) {
+      const c1 = components.find(c => c.id === w.fromComp);
+      const c2 = components.find(c => c.id === w.toComp);
+      if (!c1 || !c2) return { x: 0, y: 0 };
+      const p1 = getTerminals(c1)[w.fromTerm];
+      const p2 = getTerminals(c2)[w.toTerm];
+      if (w.customWaypoint && w.waypoint) return w.waypoint;
+      return { x: snap((p1.x + p2.x) / 2), y: snap((p1.y + p2.y) / 2) };
+    }
+
+    function buildWirePolyline(w) {
+      const c1 = components.find(c => c.id === w.fromComp);
+      const c2 = components.find(c => c.id === w.toComp);
+      if (!c1 || !c2) return [];
+      const p1 = getTerminals(c1)[w.fromTerm];
+      const p2 = getTerminals(c2)[w.toTerm];
+
+      // User-clicked multi-bend path
+      if (w.points && w.points.length > 0) {
+        const poly = [{ x: p1.x, y: p1.y }];
+        let prev = poly[0];
+        w.points.forEach(pt => {
+          if (prev.x !== pt.x && prev.y !== pt.y) {
+            poly.push({ x: pt.x, y: prev.y });
+          }
+          poly.push({ x: pt.x, y: pt.y });
+          prev = pt;
+        });
+        if (prev.x !== p2.x && prev.y !== p2.y) {
+          poly.push({ x: p2.x, y: prev.y });
+        }
+        poly.push({ x: p2.x, y: p2.y });
+        return poly;
+      }
+
+      // Default orthogonal path with single draggable bend
+      const wp = getWireWaypoint(w);
+      return [
+        { x: p1.x, y: p1.y },
+        { x: wp.x, y: p1.y },
+        { x: wp.x, y: p2.y },
+        { x: p2.x, y: p2.y }
+      ];
+    }
+
+    function addWire(fromComp, fromTerm, toComp, toTerm, customPoints = null) {
+      const c1 = components.find(c => c.id === fromComp);
+      const c2 = components.find(c => c.id === toComp);
+      if (!c1 || !c2) return;
+      const p1 = getTerminals(c1)[fromTerm];
+      const p2 = getTerminals(c2)[toTerm];
+      const pts = computeShortestOrthogonalRoute(p1, p2, c1, c2);
+      const midPt = pts[Math.floor(pts.length / 2)];
+      wires.push({
+        fromComp,
+        fromTerm,
+        toComp,
+        toTerm,
+        points: customPoints && customPoints.length > 0 ? customPoints : null,
+        waypoint: { x: snap(midPt.x), y: snap(midPt.y) },
+        customWaypoint: false
+      });
+    }
+
+    function findPinAt(pos, radius = 16) {
+      for (const comp of components) {
+        const terms = getTerminals(comp);
+        for (let t = 0; t < 2; t++) {
+          if (Math.hypot(pos.x - terms[t].x, pos.y - terms[t].y) <= radius) {
+            return { compId: comp.id, termIdx: t, x: terms[t].x, y: terms[t].y };
+          }
+        }
+      }
+      return null;
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      canvas.setPointerCapture(e.pointerId);
+      const pos = clientToBoardCoords(e.clientX, e.clientY);
+      pointerPos = pos;
+
+      if (wireToolActive) {
+        const hitPin = findPinAt(pos, 20);
+        if (hitPin) {
+          if (!wiringFrom) {
+            wiringFrom = { compId: hitPin.compId, termIdx: hitPin.termIdx, points: [] };
+            showToast('Start Pin locked! Click anywhere on board to add bend corners, or click End Pin', 'info');
+          } else {
+            if (wiringFrom.compId !== hitPin.compId || wiringFrom.termIdx !== hitPin.termIdx) {
+              const dup = wires.some(w =>
+                (w.fromComp === wiringFrom.compId && w.fromTerm === wiringFrom.termIdx && w.toComp === hitPin.compId && w.toTerm === hitPin.termIdx) ||
+                (w.toComp === wiringFrom.compId && w.toTerm === wiringFrom.termIdx && w.fromComp === hitPin.compId && w.fromTerm === hitPin.termIdx)
+              );
+              if (!dup) {
+                addWire(wiringFrom.compId, wiringFrom.termIdx, hitPin.compId, hitPin.termIdx, wiringFrom.points);
+                solveCircuit();
+                showToast('Wire connected! Crossing wires automatically form bridge hops.', 'success');
+              }
+            }
+            wiringFrom = null;
+          }
+        } else if (wiringFrom) {
+          // Drop a custom corner/bend node anywhere on the board!
+          const bendPt = { x: clampBoardX(pos.x), y: clampBoardY(pos.y) };
+          wiringFrom.points.push(bendPt);
+        }
+        return;
+      }
+
+      const pinHit = findPinAt(pos, 16);
+      if (pinHit) {
+        wiringFrom = { compId: pinHit.compId, termIdx: pinHit.termIdx, points: [] };
+        return;
+      }
+
+      // Check custom wire bend nodes or default midpoint handles
+      for (let i = 0; i < wires.length; i++) {
+        const w = wires[i];
+        if (w.points && w.points.length > 0) {
+          for (let pIdx = 0; pIdx < w.points.length; pIdx++) {
+            if (Math.hypot(pos.x - w.points[pIdx].x, pos.y - w.points[pIdx].y) <= 14) {
+              draggingWaypoint = { wireIdx: i, ptIdx: pIdx };
+              selectedWireIdx = i;
+              selectedCompId = null;
+              renderControlsPanel(null);
+              return;
+            }
+          }
+        } else {
+          const wp = getWireWaypoint(w);
+          if (Math.hypot(pos.x - wp.x, pos.y - wp.y) <= 14) {
+            draggingWaypoint = { wireIdx: i, ptIdx: -1 };
+            selectedWireIdx = i;
+            selectedCompId = null;
+            renderControlsPanel(null);
+            return;
+          }
+        }
+      }
+
+      for (let i = components.length - 1; i >= 0; i--) {
+        const comp = components[i];
+        if (Math.hypot(pos.x - comp.x, pos.y - comp.y) <= 44) {
+          selectComponent(comp.id);
+          if (comp.type === 'switch' && e.detail === 2) {
+            toggleKey(comp.id);
+            return;
+          }
+          draggingComp = comp;
+          dragOffset = { x: pos.x - comp.x, y: pos.y - comp.y };
+          canvas.style.cursor = 'grabbing';
+          return;
+        }
+      }
+
+      selectedCompId = null;
+      selectedWireIdx = null;
+      renderControlsPanel(null);
+      renderStudyPanel(null);
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      const pos = clientToBoardCoords(e.clientX, e.clientY);
+      pointerPos = pos;
+
+      if (draggingComp) {
+        draggingComp.x = clampBoardX(pos.x - dragOffset.x);
+        draggingComp.y = clampBoardY(pos.y - dragOffset.y);
+        snapComponentPinOverlap(draggingComp);
+        solveCircuit();
+      } else if (draggingWaypoint !== null) {
+        const w = wires[draggingWaypoint.wireIdx];
+        if (draggingWaypoint.ptIdx >= 0 && w.points) {
+          w.points[draggingWaypoint.ptIdx] = { x: clampBoardX(pos.x), y: clampBoardY(pos.y) };
+        } else {
+          w.waypoint = { x: clampBoardX(pos.x), y: clampBoardY(pos.y) };
+          w.customWaypoint = true;
+        }
+      }
+    });
+
+    canvas.addEventListener('pointerup', (e) => {
+      if (canvas.hasPointerCapture(e.pointerId)) {
+        canvas.releasePointerCapture(e.pointerId);
+      }
+
+      if (!wireToolActive && wiringFrom) {
+        const endPin = findPinAt(pointerPos, 20);
+        if (endPin && (endPin.compId !== wiringFrom.compId || endPin.termIdx !== wiringFrom.termIdx)) {
+          const dup = wires.some(w =>
+            (w.fromComp === wiringFrom.compId && w.fromTerm === wiringFrom.termIdx && w.toComp === endPin.compId && w.toTerm === endPin.termIdx) ||
+            (w.toComp === wiringFrom.compId && w.toTerm === wiringFrom.termIdx && w.fromComp === endPin.compId && w.fromTerm === endPin.termIdx)
+          );
+          if (!dup) {
+            addWire(wiringFrom.compId, wiringFrom.termIdx, endPin.compId, endPin.termIdx, wiringFrom.points);
+            solveCircuit();
+          }
+        }
+        wiringFrom = null;
+      }
+
+      draggingComp = null;
+      draggingWaypoint = null;
+      canvas.style.cursor = wireToolActive ? 'crosshair' : 'grab';
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && wiringFrom) {
+        wiringFrom = null;
+        showToast('Wire routing cancelled', 'info');
+      } else if (e.key === 'r' || e.key === 'R') {
+        rotateSelected();
+      } else if (e.key === 'Delete' || e.key === 'Backspace') {
+        if (document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'SELECT') {
+          removeSelected();
+        }
+      }
+    });
+
+    // =========================================================================
+    // 8. BOTTOM DECK PANELS: KNOBS, INSTRUMENT STUDY & LIVE V-I GRAPH
+    // =========================================================================
+    function renderControlsPanel(comp) {
+      const badge = document.getElementById('selected-badge');
+      const panel = document.getElementById('controls-panel');
+      if (!comp) {
+        badge.textContent = 'No Selection';
+        panel.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center text-slate-500 px-4">
+            <div class="text-2xl mb-1.5">🎛️</div>
+            <p class="font-medium text-slate-400">Select any apparatus on the board</p>
+            <p class="text-[11px] mt-1">Adjust Battery Voltage, Rheostat Slider, Resistance, Diode Semiconductor (Si/Ge), or Plug Key state here.</p>
+          </div>
+        `;
+        return;
+      }
+
+      badge.textContent = `#${comp.id} ${comp.label}`;
+      let html = `
+        <div class="grid grid-cols-3 gap-1.5 bg-slate-950 p-2.5 rounded-xl border border-slate-800 font-mono text-[11px]">
+          <div>
+            <div class="text-[9px] text-slate-500 uppercase">Drop (ΔV)</div>
+            <div class="text-sky-400 font-bold">${Math.abs(comp.vDrop || 0).toFixed(2)} V</div>
+          </div>
+          <div>
+            <div class="text-[9px] text-slate-500 uppercase">Current (I)</div>
+            <div class="text-rose-400 font-bold">${((comp.current || 0) * 1000).toFixed(2)} mA</div>
+          </div>
+          <div>
+            <div class="text-[9px] text-slate-500 uppercase">Power (P)</div>
+            <div class="text-emerald-400 font-bold">${(Math.abs((comp.vDrop || 0) * (comp.current || 0)) * 1000).toFixed(1)} mW</div>
+          </div>
+        </div>
+      `;
+
+      if (comp.type === 'battery') {
+        html += `
+          <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-2">
+            <div class="flex justify-between">
+              <span class="font-semibold text-slate-300">Supply EMF Voltage (Vin)</span>
+              <span class="font-mono font-bold text-amber-400">${comp.voltage.toFixed(1)} V</span>
+            </div>
+            <input type="range" min="0" max="24" step="0.2" value="${comp.voltage}" oninput="setCompProp('voltage', parseFloat(this.value))" class="w-full">
+          </div>
+        `;
+      } else if (comp.type === 'rheostat') {
+        html += `
+          <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-2">
+            <div class="flex justify-between">
+              <span class="font-semibold text-slate-300">Rheostat Slider (Rh)</span>
+              <span class="font-mono font-bold text-cyan-400">${comp.resistance.toFixed(0)} Ω</span>
+            </div>
+            <input type="range" min="1" max="100" step="1" value="${comp.resistance}" oninput="setCompProp('resistance', parseFloat(this.value))" class="w-full">
+          </div>
+        `;
+      } else if (comp.type === 'resistor') {
+        html += `
+          <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-2">
+            <div class="flex justify-between">
+              <span class="font-semibold text-slate-300">Coil Resistance (R)</span>
+              <span class="font-mono font-bold text-amber-400">${comp.resistance} Ω</span>
+            </div>
+            <input type="range" min="5" max="500" step="5" value="${comp.resistance}" oninput="setCompProp('resistance', parseFloat(this.value))" class="w-full">
+          </div>
+        `;
+      } else if (comp.type === 'diode') {
+        html += `
+          <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="font-semibold text-slate-300">Semiconductor Type</span>
+              <select onchange="setDiodeType(this.value)" class="bg-slate-800 border border-slate-700 rounded-lg px-2 py-1 text-white">
+                <option value="Si" ${comp.material === 'Si' ? 'selected' : ''}>Silicon (Vk = 0.7V)</option>
+                <option value="Ge" ${comp.material === 'Ge' ? 'selected' : ''}>Germanium (Vk = 0.3V)</option>
+              </select>
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between">
+                <span class="font-semibold text-slate-300">Avalanche Breakdown (−Vbr)</span>
+                <span class="font-mono font-bold text-purple-400">−${(comp.breakdownV || 12).toFixed(1)} V</span>
+              </div>
+              <input type="range" min="4" max="20" step="0.5" value="${comp.breakdownV || 12}" oninput="setCompProp('breakdownV', parseFloat(this.value))" class="w-full">
+            </div>
+            <button onclick="flipDiode()" class="w-full py-1.5 rounded-lg bg-indigo-600/25 hover:bg-indigo-600/40 border border-indigo-500/40 text-indigo-300 font-semibold">
+              ⇄ Reverse Polarity (Forward ↔ Reverse Bias)
+            </button>
+          </div>
+        `;
+      } else if (comp.type === 'zener') {
+        html += `
+          <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="font-semibold text-slate-300">Zener Breakdown Voltage (Vz)</span>
+              <select onchange="setCompProp('zenerV', parseFloat(this.value))" class="bg-slate-800 border border-slate-700 rounded-lg px-2 py-1 text-white">
+                <option value="3.3" ${comp.zenerV === 3.3 ? 'selected' : ''}>3.3 V Zener</option>
+                <option value="5.1" ${comp.zenerV === 5.1 ? 'selected' : ''}>5.1 V Zener</option>
+                <option value="6.8" ${comp.zenerV === 6.8 ? 'selected' : ''}>6.8 V Zener</option>
+                <option value="9.1" ${comp.zenerV === 9.1 ? 'selected' : ''}>9.1 V Zener</option>
+              </select>
+            </div>
+            <button onclick="flipDiode()" class="w-full py-1.5 rounded-lg bg-purple-600/25 hover:bg-purple-600/40 border border-purple-500/40 text-purple-300 font-semibold">
+              ⇄ Flip Polarity (Reverse Regulator ↔ Forward)
+            </button>
+          </div>
+        `;
+      } else if (comp.type === 'switch') {
+        html += `
+          <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
+            <button onclick="toggleKey(${comp.id})" class="w-full py-2 rounded-xl font-bold transition ${comp.closed ? 'bg-emerald-600 text-white' : 'bg-rose-600/25 text-rose-300 border border-rose-500/40'}">
+              ${comp.closed ? '● Plug Key CLOSED (ON)' : '○ Plug Key OPEN (OFF)'}
+            </button>
+          </div>
+        `;
+      } else if (comp.type === 'capacitor') {
+        html += `
+          <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-2">
+            <div class="flex justify-between">
+              <span class="font-semibold text-slate-300">Capacitance (C)</span>
+              <span class="font-mono font-bold text-cyan-400">${comp.capacitance} µF</span>
+            </div>
+            <input type="range" min="10" max="1000" step="10" value="${comp.capacitance}" oninput="setCompProp('capacitance', parseFloat(this.value))" class="w-full">
+          </div>
+        `;
+      } else if (comp.type === 'inductor') {
+        html += `
+          <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-2">
+            <div class="flex justify-between">
+              <span class="font-semibold text-slate-300">Inductance (L)</span>
+              <span class="font-mono font-bold text-purple-400">${comp.inductance} mH</span>
+            </div>
+            <input type="range" min="10" max="500" step="10" value="${comp.inductance}" oninput="setCompProp('inductance', parseFloat(this.value))" class="w-full">
+          </div>
+        `;
+      }
+
+      html += `
+        <div class="flex gap-2">
+          <button onclick="rotateSelected()" class="flex-1 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold border border-slate-700">↻ Rotate 90°</button>
+          <button onclick="removeSelected()" class="flex-1 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 font-semibold border border-rose-500/30">🗑️ Delete</button>
+        </div>
+      `;
+
+      panel.innerHTML = html;
+    }
+
+    function setCompProp(prop, val) {
+      const comp = components.find(c => c.id === selectedCompId);
+      if (!comp) return;
+      comp[prop] = val;
+      solveCircuit();
+    }
+
+    function setDiodeType(mat) {
+      const comp = components.find(c => c.id === selectedCompId);
+      if (!comp) return;
+      comp.material = mat;
+      comp.kneeV = mat === 'Si' ? 0.7 : 0.3;
+      solveCircuit();
+    }
+
+    function flipDiode() {
+      const comp = components.find(c => c.id === selectedCompId);
+      if (!comp) return;
+      comp.rotation = ((comp.rotation || 0) + 180) % 360;
+      snapComponentPinOverlap(comp);
+      solveCircuit();
+    }
+
+    function toggleKey(id) {
+      const comp = components.find(c => c.id === id);
+      if (!comp) return;
+      comp.closed = !comp.closed;
+      solveCircuit();
+    }
+
+    function renderStudyPanel(comp) {
+      const panel = document.getElementById('study-panel');
+      if (!comp) {
+        panel.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center text-slate-500 px-4">
+            <div class="text-2xl mb-1.5">📖</div>
+            <p class="font-medium text-slate-400">Click any apparatus to inspect its physics</p>
+            <p class="text-[11px] mt-1">Displays construction, working formula, series/parallel connection rules, and live terminal behavior.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const meta = COMPONENT_CATALOG[comp.type];
+      panel.innerHTML = `
+        <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-2">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">${meta.icon}</span>
+            <div>
+              <div class="font-bold text-white text-sm">${meta.name}</div>
+              <div class="text-[11px] text-amber-400 font-semibold">${meta.desc}</div>
+            </div>
+          </div>
+          <p class="text-slate-300 leading-relaxed"><strong class="text-cyan-400">What it is:</strong> ${meta.what}</p>
+          <p class="text-slate-300 leading-relaxed"><strong class="text-emerald-400">Working Principle:</strong> ${meta.principle}</p>
+          <div class="p-2 rounded-lg bg-amber-500/10 border border-amber-500/25 text-amber-200 text-[11px]">
+            <strong>CBSE Practical Rule:</strong> ${meta.viva}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderVIChart() {
+      const dpr = window.devicePixelRatio || 1;
+      const w = viCanvas.width / dpr;
+      const h = viCanvas.height / dpr;
+      vCtx.clearRect(0, 0, w, h);
+
+      // Strictly keep blank until closed loop is active
+      if (!circuitValid) {
+        vCtx.fillStyle = '#64748b';
+        vCtx.font = '600 11px Inter';
+        vCtx.textAlign = 'center';
+        vCtx.textBaseline = 'middle';
+        vCtx.fillText('Circuit Open / Incomplete — No Live Data Plotted', w / 2, h / 2 - 8);
+        vCtx.font = '10px Inter';
+        vCtx.fillStyle = '#475569';
+        vCtx.fillText('Connect a closed loop with a DC Battery to unlock live V–I graph', w / 2, h / 2 + 10);
+        return;
+      }
+
+      const padL = 36, padB = 22, padT = 10, padR = 12;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+
+      const diode = components.find(c => c.type === 'diode' || c.type === 'zener');
+      const resList = components.filter(c => c.type === 'resistor' || c.type === 'rheostat');
+      const totalR = resList.reduce((acc, r) => acc + r.resistance, 0) || 50;
+
+      // FULL 4-QUADRANT V-I CHARACTERISTIC PLOT FOR PN DIODE & ZENER DIODE
+      if (diode) {
+        const isZener = diode.type === 'zener';
+        const isGe = !isZener && diode.material === 'Ge';
+        const vBr = isZener ? (diode.zenerV || 5.1) : (diode.breakdownV || 12.0);
+        const minV = -Math.max(vBr * 1.35, Math.abs(diode.vDrop) * 1.15);
+        const maxV = Math.max(1.2, diode.vDrop * 1.25);
+        const spanV = maxV - minV;
+
+        const zeroX = padL + ((0 - minV) / spanV) * plotW;
+        const zeroY = padT + plotH * 0.55;
+
+        // Draw 4-Quadrant Crosshair Axes (Forward +V/+I in Q1, Reverse -V/-I in Q3)
+        vCtx.strokeStyle = '#475569';
+        vCtx.lineWidth = 1.5;
+        vCtx.beginPath();
+        vCtx.moveTo(padL, zeroY); vCtx.lineTo(w - padR, zeroY); // Voltage axis
+        vCtx.moveTo(zeroX, padT); vCtx.lineTo(zeroX, h - padB); // Current axis
+        vCtx.stroke();
+
+        // Plot Forward Exponential Curve (Q1)
+        const Is = isGe ? 2e-6 : 5e-8;
+        const nVt = isGe ? 0.036 : 0.034;
+        const maxFwdI = 35; // mA scale
+        vCtx.strokeStyle = '#38bdf8';
+        vCtx.lineWidth = 2.5;
+        vCtx.beginPath();
+        for (let v = 0; v <= maxV; v += 0.02) {
+          const iMa = Is * (Math.exp(Math.min(0.92, v) / nVt) - 1) * 1000;
+          if (iMa > maxFwdI) break;
+          const px = zeroX + (v / maxV) * (w - padR - zeroX);
+          const py = zeroY - (iMa / maxFwdI) * (zeroY - padT);
+          if (v === 0) vCtx.moveTo(px, py);
+          else vCtx.lineTo(px, py);
+        }
+        vCtx.stroke();
+
+        // Plot Reverse Leakage + Sharp Zener / Avalanche Breakdown Knee (Q3)
+        const maxRevI = 35; // mA scale
+        vCtx.strokeStyle = '#c084fc';
+        vCtx.lineWidth = 2.5;
+        vCtx.beginPath();
+        for (let v = 0; v >= minV; v -= 0.08) {
+          let iRevMa = 0.4; // Exaggerated slightly for visual clarity of reverse plateau
+          if (v < -vBr) {
+            iRevMa += ((-v - vBr) / (isZener ? 0.06 : 0.12));
+          }
+          if (iRevMa > maxRevI) break;
+          const px = zeroX - (Math.abs(v) / Math.abs(minV)) * (zeroX - padL);
+          const py = zeroY + (iRevMa / maxRevI) * (h - padB - zeroY);
+          if (v === 0) vCtx.moveTo(px, py);
+          else vCtx.lineTo(px, py);
+        }
+        vCtx.stroke();
+
+        // Live Operating Q-Point Dot
+        const vd = diode.vDrop;
+        const idMa = diode.current * 1000;
+        const qx = vd >= 0
+          ? zeroX + Math.min(1, vd / maxV) * (w - padR - zeroX)
+          : zeroX - Math.min(1, Math.abs(vd) / Math.abs(minV)) * (zeroX - padL);
+        const qy = idMa >= 0
+          ? zeroY - Math.min(1, idMa / maxFwdI) * (zeroY - padT)
+          : zeroY + Math.min(1, Math.abs(idMa) / maxRevI) * (h - padB - zeroY);
+
+        vCtx.fillStyle = '#fbbf24';
+        vCtx.beginPath(); vCtx.arc(qx, qy, 5.5, 0, Math.PI * 2); vCtx.fill();
+
+        vCtx.fillStyle = '#94a3b8';
+        vCtx.font = '9px JetBrains Mono';
+        vCtx.textAlign = 'left';
+        vCtx.fillText(`← Rev (−${vBr}V ${isZener ? 'Zener' : 'Aval.'})`, padL + 2, h - 5);
+        vCtx.textAlign = 'right';
+        vCtx.fillText(`Fwd (+${diode.kneeV}V) →`, w - padR, h - 5);
+        return;
+      }
+
+      // Linear Ohmic V-I Plot for Resistors
+      vCtx.strokeStyle = '#334155';
+      vCtx.lineWidth = 1.2;
+      vCtx.beginPath();
+      vCtx.moveTo(padL, padT);
+      vCtx.lineTo(padL, h - padB);
+      vCtx.lineTo(w - padR, h - padB);
+      vCtx.stroke();
+
+      const maxV = Math.max(10, ...observations.map(o => o.v * 1.15));
+      const maxI = Math.max(120, ...observations.map(o => o.iMa * 1.15));
+      vCtx.fillStyle = '#94a3b8';
+      vCtx.font = '10px Inter';
+      vCtx.textAlign = 'center';
+      vCtx.fillText(`Voltage V (0 – ${maxV.toFixed(1)}V)`, padL + plotW / 2, h - 5);
+
+      vCtx.strokeStyle = 'rgba(56, 189, 248, 0.7)';
+      vCtx.lineWidth = 2.5;
+      vCtx.beginPath();
+      for (let px = 0; px <= plotW; px += 2) {
+        const vVal = (px / plotW) * maxV;
+        const iVal = (vVal / totalR) * 1000;
+        if (iVal > maxI) break;
+        const py = (h - padB) - (iVal / maxI) * plotH;
+        if (px === 0) vCtx.moveTo(padL + px, py);
+        else vCtx.lineTo(padL + px, py);
+      }
+      vCtx.stroke();
+
+      // Live Operating Point Marker (Q-Point)
+      const ammeters = components.filter(c => c.type === 'ammeter');
+      const voltmeters = components.filter(c => c.type === 'voltmeter');
+      const liveV = voltmeters.length ? Math.abs(voltmeters[0].vDrop) : 0;
+      const liveI = ammeters.length ? Math.abs(ammeters[0].current) * 1000 : 0;
+      if (liveV <= maxV && liveI <= maxI) {
+        const qx = padL + (liveV / maxV) * plotW;
+        const qy = (h - padB) - (liveI / maxI) * plotH;
+        vCtx.fillStyle = '#fbbf24';
+        vCtx.beginPath();
+        vCtx.arc(qx, qy, 5, 0, Math.PI * 2);
+        vCtx.fill();
+      }
+
+      // Plot recorded points
+      if (observations.length > 0) {
+        const sorted = [...observations].sort((a, b) => a.v - b.v);
+        vCtx.strokeStyle = '#10b981';
+        vCtx.lineWidth = 2.5;
+        vCtx.beginPath();
+        sorted.forEach((pt, idx) => {
+          const px = padL + Math.min(1, pt.v / maxV) * plotW;
+          const py = (h - padB) - Math.min(1, pt.iMa / maxI) * plotH;
+          if (idx === 0) vCtx.moveTo(px, py);
+          else vCtx.lineTo(px, py);
+        });
+        vCtx.stroke();
+
+        vCtx.fillStyle = '#10b981';
+        sorted.forEach(pt => {
+          const px = padL + Math.min(1, pt.v / maxV) * plotW;
+          const py = (h - padB) - Math.min(1, pt.iMa / maxI) * plotH;
+          vCtx.beginPath();
+          vCtx.arc(px, py, 4, 0, Math.PI * 2);
+          vCtx.fill();
+        });
+      }
+    }
+
+    // =========================================================================
+    // 9. OBSERVATION TABLE, AUTO-SWEEP, CSV & PRESETS
+    // =========================================================================
+    function recordReading() {
+      if (!circuitValid) {
+        showToast('Complete a closed circuit first before recording!', 'warn');
+        return;
+      }
+      const ammeters = components.filter(c => c.type === 'ammeter');
+      const voltmeters = components.filter(c => c.type === 'voltmeter');
+      const diode = components.find(c => c.type === 'diode');
+      const v = voltmeters.length ? Math.abs(voltmeters[0].vDrop) : (diode ? Math.max(0, diode.vDrop) : 0);
+      const iMa = ammeters.length ? Math.abs(ammeters[0].current) * 1000 : (diode ? Math.max(0, diode.current * 1000) : 0);
+      const rCalc = iMa > 0.01 ? (v / (iMa / 1000)).toFixed(1) : '∞';
+      observations.push({ v, iMa, rCalc });
+      renderObservationTable();
+      renderVIChart();
+      showToast(`Recorded #${observations.length}: ${v.toFixed(2)} V, ${iMa.toFixed(2)} mA`, 'success');
+    }
+
+    function autoSweepReadings() {
+      if (!circuitValid) {
+        showToast('Complete a closed circuit first to run Auto-Sweep!', 'warn');
+        return;
+      }
+      const bat = components.find(c => c.type === 'battery');
+      if (!bat) return;
+      const origV = bat.voltage;
+      observations = [];
+      for (let step = 1; step <= 8; step++) {
+        bat.voltage = (step / 8) * 10;
+        solveCircuit();
+        const ammeters = components.filter(c => c.type === 'ammeter');
+        const voltmeters = components.filter(c => c.type === 'voltmeter');
+        const diode = components.find(c => c.type === 'diode');
+        const v = voltmeters.length ? Math.abs(voltmeters[0].vDrop) : (diode ? Math.max(0, diode.vDrop) : 0);
+        const iMa = ammeters.length ? Math.abs(ammeters[0].current) * 1000 : (diode ? Math.max(0, diode.current * 1000) : 0);
+        const rCalc = iMa > 0.01 ? (v / (iMa / 1000)).toFixed(1) : '∞';
+        observations.push({ v, iMa, rCalc });
+      }
+      bat.voltage = origV;
+      solveCircuit();
+      renderObservationTable();
+      showToast('Auto-Sweep complete! 8 characteristic readings plotted.', 'success');
+    }
+
+    function resetReadings() {
+      observations = [];
+      renderObservationTable();
+      renderVIChart();
+    }
+
+    function renderObservationTable() {
+      const tbody = document.getElementById('obs-tbody');
+      if (observations.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="p-3 text-center text-slate-500 font-sans">Complete a closed circuit, then click <strong>Record</strong> or <strong>Auto-Sweep</strong>.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = observations.map((o, idx) => `
+        <tr class="hover:bg-slate-900">
+          <td class="p-1.5 text-slate-400">${idx + 1}</td>
+          <td class="p-1.5 text-sky-400 font-bold">${o.v.toFixed(2)}</td>
+          <td class="p-1.5 text-emerald-400 font-bold">${o.iMa.toFixed(2)}</td>
+          <td class="p-1.5 text-amber-300">${o.rCalc}</td>
+        </tr>
+      `).join('');
+    }
+
+    function copyCSV() {
+      if (observations.length === 0) {
+        showToast('No readings to export yet!', 'warn');
+        return;
+      }
+      const csv = ['S.No,Voltage (V),Current (mA),Resistance (Ohm)']
+        .concat(observations.map((o, i) => `${i + 1},${o.v.toFixed(2)},${o.iMa.toFixed(2)},${o.rCalc}`))
+        .join('\n');
+      const ta = document.createElement('textarea');
+      ta.value = csv;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Observation table copied as CSV!', 'success');
+    }
+
+    function loadPreset(preset) {
+      components = [];
+      wires = [];
+      observations = [];
+      nextId = 1;
+      selectedCompId = null;
+      selectedWireIdx = null;
+      wiringFrom = null;
+
+      if (preset === 'clean') {
+        renderControlsPanel(null);
+        renderStudyPanel(null);
+        renderObservationTable();
+        solveCircuit();
+        return;
+      }
+
+      if (preset === 'ohms_law') {
+        const bat = createComponent('battery', 280, 320, { voltage: 6.0, rotation: 270 });
+        const key = createComponent('switch', 480, 440, { closed: true, rotation: 0 });
+        const rheo = createComponent('rheostat', 760, 440, { resistance: 25, rotation: 0 });
+        const amp = createComponent('ammeter', 1020, 280, { rotation: 270 });
+        const res = createComponent('resistor', 660, 140, { resistance: 50, rotation: 0 });
+        const volt = createComponent('voltmeter', 660, 260, { rotation: 0 });
+        components.push(bat, key, rheo, amp, res, volt);
+        addWire(bat.id, 0, res.id, 0);
+        addWire(res.id, 1, amp.id, 1);
+        addWire(amp.id, 0, rheo.id, 1);
+        addWire(rheo.id, 0, key.id, 1);
+        addWire(key.id, 0, bat.id, 1);
+        addWire(volt.id, 0, res.id, 0);
+        addWire(volt.id, 1, res.id, 1);
+        selectComponent(rheo.id);
+      } else if (preset === 'pn_forward' || preset === 'pn_reverse') {
+        const rev = preset === 'pn_reverse';
+        const bat = createComponent('battery', 280, 320, { voltage: rev ? 8.0 : 2.0, rotation: 270 });
+        const rheo = createComponent('rheostat', 500, 440, { resistance: 15, rotation: 0 });
+        const res = createComponent('resistor', 780, 440, { resistance: 50, rotation: 0 });
+        const amp = createComponent('ammeter', 1020, 280, { rotation: 270 });
+        const diode = createComponent('diode', 660, 140, { material: 'Si', kneeV: 0.7, rotation: rev ? 180 : 0 });
+        const volt = createComponent('voltmeter', 660, 260, { rotation: 0 });
+        components.push(bat, rheo, res, amp, diode, volt);
+        addWire(bat.id, 0, diode.id, rev ? 1 : 0);
+        addWire(diode.id, rev ? 0 : 1, amp.id, 1);
+        addWire(amp.id, 0, res.id, 1);
+        addWire(res.id, 0, rheo.id, 1);
+        addWire(rheo.id, 0, bat.id, 1);
+        addWire(volt.id, 0, diode.id, rev ? 1 : 0);
+        addWire(volt.id, 1, diode.id, rev ? 0 : 1);
+        selectComponent(bat.id);
+      } else if (preset === 'series_res') {
+        const bat = createComponent('battery', 280, 300, { voltage: 9.0, rotation: 270 });
+        const r1 = createComponent('resistor', 520, 140, { resistance: 30, rotation: 0 });
+        const r2 = createComponent('resistor', 780, 140, { resistance: 60, rotation: 0 });
+        const amp = createComponent('ammeter', 1020, 300, { rotation: 270 });
+        const volt = createComponent('voltmeter', 640, 260, { rotation: 0 });
+        components.push(bat, r1, r2, amp, volt);
+        addWire(bat.id, 0, r1.id, 0);
+        addWire(r1.id, 1, r2.id, 0);
+        addWire(r2.id, 1, amp.id, 1);
+        addWire(amp.id, 0, bat.id, 1);
+        addWire(volt.id, 0, r1.id, 0);
+        addWire(volt.id, 1, r2.id, 1);
+        selectComponent(r1.id);
+      } else if (preset === 'parallel_res') {
+        const bat = createComponent('battery', 280, 300, { voltage: 6.0, rotation: 270 });
+        const r1 = createComponent('resistor', 660, 140, { resistance: 40, rotation: 0 });
+        const r2 = createComponent('resistor', 660, 260, { resistance: 40, rotation: 0 });
+        const volt = createComponent('voltmeter', 660, 380, { rotation: 0 });
+        const amp = createComponent('ammeter', 1020, 300, { rotation: 270 });
+        components.push(bat, r1, r2, volt, amp);
+        addWire(bat.id, 0, r1.id, 0);
+        addWire(bat.id, 0, r2.id, 0);
+        addWire(r1.id, 1, amp.id, 1);
+        addWire(r2.id, 1, amp.id, 1);
+        addWire(amp.id, 0, bat.id, 1);
+        addWire(volt.id, 0, r1.id, 0);
+        addWire(volt.id, 1, r1.id, 1);
+        selectComponent(r1.id);
+      } else if (preset === 'rc_transient') {
+        const bat = createComponent('battery', 280, 300, { voltage: 10.0, rotation: 270 });
+        const key = createComponent('switch', 480, 140, { closed: true, rotation: 0 });
+        const res = createComponent('resistor', 720, 140, { resistance: 100, rotation: 0 });
+        const cap = createComponent('capacitor', 960, 280, { capacitance: 470, rotation: 90 });
+        const volt = createComponent('voltmeter', 780, 280, { rotation: 90 });
+        const amp = createComponent('ammeter', 620, 420, { rotation: 180 });
+        components.push(bat, key, res, cap, volt, amp);
+        addWire(bat.id, 0, key.id, 0);
+        addWire(key.id, 1, res.id, 0);
+        addWire(res.id, 1, cap.id, 0);
+        addWire(cap.id, 1, amp.id, 0);
+        addWire(amp.id, 1, bat.id, 1);
+        addWire(volt.id, 0, cap.id, 0);
+        addWire(volt.id, 1, cap.id, 1);
+        selectComponent(key.id);
+      }
+
+      renderObservationTable();
+      solveCircuit();
+    }
+
+    // =========================================================================
+    // 10. THICK, HIGH-CONTRAST 60FPS BREADBOARD RENDERER (WITH CROSSOVER HOPS)
+    // =========================================================================
+    function drawPolylineWithBridges(poly, priorSegments, color, width) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      for (let i = 0; i < poly.length - 1; i++) {
+        const a = poly[i];
+        const b = poly[i + 1];
+        const isHoriz = Math.abs(a.y - b.y) < 1;
+
+        const hops = [];
+        if (isHoriz) {
+          const minX = Math.min(a.x, b.x), maxX = Math.max(a.x, b.x);
+          priorSegments.forEach(seg => {
+            if (Math.abs(seg.x1 - seg.x2) < 1) {
+              const sMinY = Math.min(seg.y1, seg.y2), sMaxY = Math.max(seg.y1, seg.y2);
+              if (seg.x1 > minX + 12 && seg.x1 < maxX - 12 && a.y > sMinY + 8 && a.y < sMaxY - 8) {
+                hops.push(seg.x1);
+              }
+            }
+          });
+          hops.sort((u, v) => (a.x < b.x ? u - v : v - u));
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          const dir = a.x < b.x ? 1 : -1;
+          hops.forEach(hx => {
+            ctx.lineTo(hx - dir * 9, a.y);
+            ctx.arc(hx, a.y, 9, dir > 0 ? Math.PI : 0, dir > 0 ? 0 : Math.PI, dir < 0);
+          });
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+        }
+
+        priorSegments.push({ x1: a.x, y1: a.y, x2: b.x, y2: b.y });
+      }
+    }
+
+    function renderBoard() {
+      animPhase += 0.025;
+      ctx.clearRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+      // 1. Render Thick Connecting Wires with Automatic Crossover Bridge Hops
+      const drawnSegments = [];
+      wires.forEach((w, idx) => {
+        const poly = buildWirePolyline(w);
+        if (poly.length < 2) return;
+
+        const isSelected = idx === selectedWireIdx;
+        const wireColor = isSelected ? '#fbbf24' : (isDark ? '#38bdf8' : '#0284c7');
+        drawPolylineWithBridges(poly, drawnSegments, wireColor, isSelected ? 6 : 4.5);
+
+        // Draw draggable corner/bend handles
+        if (w.points && w.points.length > 0) {
+          w.points.forEach(pt => {
+            ctx.fillStyle = isSelected ? '#fbbf24' : '#0f172a';
+            ctx.strokeStyle = isSelected ? '#ffffff' : '#38bdf8';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, 5.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          });
+        } else {
+          const wp = getWireWaypoint(w);
+          ctx.fillStyle = isSelected ? '#fbbf24' : '#0f172a';
+          ctx.strokeStyle = isSelected ? '#ffffff' : '#38bdf8';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.arc(wp.x, wp.y, 5.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        // Animated current flow beads along polyline
+        const c1 = components.find(c => c.id === w.fromComp);
+        const c2 = components.find(c => c.id === w.toComp);
+        const curr = c1 && Math.abs(c1.current) > 0.0005 ? c1.current : (c2 ? c2.current : 0);
+        if (circuitValid && Math.abs(curr) > 0.0005) {
+          const speed = Math.min(3.5, Math.max(0.6, Math.abs(curr) * 14));
+          const dir = curr > 0 ? 1 : -1;
+          const phase = ((animPhase * speed * dir) % 1 + 1) % 1;
+          ctx.fillStyle = '#fbbf24';
+          for (let k = 0; k < 3; k++) {
+            const t = (phase + k / 3) % 1;
+            const pt = samplePolyline(poly, t);
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, 4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      });
+
+      // Active multi-bend wire preview during Left Plug -> Bend Corners -> Right Plug routing
+      if (wiringFrom) {
+        const c1 = components.find(c => c.id === wiringFrom.compId);
+        if (c1) {
+          const p1 = getTerminals(c1)[wiringFrom.termIdx];
+          const previewPoly = [{ x: p1.x, y: p1.y }];
+          let prev = previewPoly[0];
+          (wiringFrom.points || []).forEach(pt => {
+            if (prev.x !== pt.x && prev.y !== pt.y) previewPoly.push({ x: pt.x, y: prev.y });
+            previewPoly.push(pt);
+            prev = pt;
+          });
+          if (prev.x !== pointerPos.x && prev.y !== pointerPos.y) {
+            previewPoly.push({ x: pointerPos.x, y: prev.y });
+          }
+          previewPoly.push({ x: pointerPos.x, y: pointerPos.y });
+
+          ctx.strokeStyle = '#fbbf24';
+          ctx.setLineDash([8, 6]);
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          previewPoly.forEach((pt, i) => (i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)));
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = '#fbbf24';
+          ctx.beginPath();
+          ctx.arc(p1.x, p1.y, 8, 0, Math.PI * 2);
+          ctx.fill();
+          (wiringFrom.points || []).forEach(pt => {
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, 6, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        }
+      }
+
+      // 2. Render Bold, Thick Electrical & Semiconductor Components
+      components.forEach(comp => {
+        const isSel = comp.id === selectedCompId;
+        const terms = getTerminals(comp);
+
+        ctx.save();
+        ctx.translate(comp.x, comp.y);
+        ctx.rotate(((comp.rotation || 0) * Math.PI) / 180);
+
+        if (isSel) {
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.roundRect(-52, -34, 104, 68, 14);
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        // Thick metallic lead stems (-60 to +60)
+        ctx.strokeStyle = isDark ? '#cbd5e1' : '#334155';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(-60, 0); ctx.lineTo(-28, 0);
+        ctx.moveTo(28, 0); ctx.lineTo(60, 0);
+        ctx.stroke();
+
+        if (comp.type === 'battery') {
+          ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 4.5;
+          ctx.beginPath(); ctx.moveTo(-12, -22); ctx.lineTo(-12, 22); ctx.stroke();
+          ctx.strokeStyle = isDark ? '#f8fafc' : '#0f172a'; ctx.lineWidth = 6.5;
+          ctx.beginPath(); ctx.moveTo(10, -12); ctx.lineTo(10, 12); ctx.stroke();
+          ctx.fillStyle = '#f43f5e'; ctx.font = 'bold 14px JetBrains Mono';
+          ctx.fillText('+', -28, -14);
+        } else if (comp.type === 'resistor' || comp.type === 'rheostat') {
+          ctx.strokeStyle = comp.type === 'rheostat' ? '#38bdf8' : '#f59e0b';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(-28, 0);
+          const pts = [-20, -12, -4, 4, 12, 20, 28];
+          pts.forEach((px, i) => ctx.lineTo(px, i === pts.length - 1 ? 0 : (i % 2 === 0 ? -12 : 12)));
+          ctx.stroke();
+        } else if (comp.type === 'diode' || comp.type === 'zener') {
+          const isZener = comp.type === 'zener';
+          const vBr = isZener ? (comp.zenerV || 5.1) : (comp.breakdownV || 12.0);
+          ctx.fillStyle = comp.vDrop >= comp.kneeV ? '#10b981' : (comp.vDrop <= -vBr ? '#c084fc' : '#6366f1');
+          ctx.beginPath();
+          ctx.moveTo(-16, -16); ctx.lineTo(-16, 16); ctx.lineTo(14, 0); ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = isDark ? '#f8fafc' : '#0f172a'; ctx.lineWidth = 4.5;
+          ctx.beginPath();
+          if (isZener) {
+            ctx.moveTo(10, -20); ctx.lineTo(16, -15); ctx.lineTo(16, 15); ctx.lineTo(22, 20);
+          } else {
+            ctx.moveTo(16, -16); ctx.lineTo(16, 16);
+          }
+          ctx.stroke();
+        } else if (comp.type === 'ammeter' || comp.type === 'voltmeter' || comp.type === 'galvanometer') {
+          const sym = comp.type === 'ammeter' ? 'A' : (comp.type === 'voltmeter' ? 'V' : 'G');
+          const col = comp.type === 'ammeter' ? '#f43f5e' : (comp.type === 'voltmeter' ? '#0ea5e9' : '#10b981');
+          ctx.fillStyle = isDark ? '#0f172a' : '#ffffff';
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 3.5;
+          ctx.beginPath(); ctx.arc(0, 0, 24, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = col;
+          ctx.font = 'bold 18px Inter'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(sym, 0, 1);
+        } else if (comp.type === 'switch') {
+          ctx.fillStyle = '#94a3b8';
+          ctx.beginPath(); ctx.arc(-20, 0, 5, 0, Math.PI * 2); ctx.arc(20, 0, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = comp.closed ? '#10b981' : '#f43f5e';
+          ctx.lineWidth = 4.5;
+          ctx.beginPath(); ctx.moveTo(-20, 0); ctx.lineTo(20, comp.closed ? 0 : -20); ctx.stroke();
+        } else if (comp.type === 'capacitor') {
+          ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 4.5;
+          ctx.beginPath();
+          ctx.moveTo(-7, -18); ctx.lineTo(-7, 18);
+          ctx.moveTo(7, -18); ctx.lineTo(7, 18);
+          ctx.stroke();
+        } else if (comp.type === 'inductor') {
+          ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 3.8;
+          ctx.beginPath();
+          for (let i = 0; i < 4; i++) ctx.arc(-21 + i * 14, 0, 7, Math.PI, 0, false);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Crisp Component Value Caption
+        ctx.fillStyle = isDark ? '#f1f5f9' : '#1e293b';
+        ctx.font = 'bold 12px JetBrains Mono';
+        ctx.textAlign = 'center';
+        let txt = comp.label;
+        if (comp.type === 'battery') txt = `${comp.voltage.toFixed(1)}V`;
+        else if (comp.type === 'diode') txt = `${comp.material} (${comp.kneeV}V / −${comp.breakdownV || 12}V)`;
+        else if (comp.type === 'zener') txt = `Zener (Vz=${comp.zenerV || 5.1}V)`;
+        else if (comp.type === 'ammeter') txt = `${(Math.abs(comp.current) * 1000).toFixed(1)}mA`;
+        else if (comp.type === 'voltmeter') txt = `${Math.abs(comp.vDrop).toFixed(2)}V`;
+        else if (comp.type === 'switch') txt = comp.closed ? 'ON' : 'OFF';
+        ctx.fillText(txt, comp.x, comp.y + 42);
+
+        // Dynamic Terminal Dots: Red (+ Free), Blue (- Free), Solid Black (Connected/Overlapped)
+        terms.forEach((t, idx) => {
+          const isWired = wires.some(w =>
+            (w.fromComp === comp.id && w.fromTerm === idx) ||
+            (w.toComp === comp.id && w.toTerm === idx)
+          );
+          const isOverlapped = mergedPins.some(mp => Math.hypot(mp.x - t.x, mp.y - t.y) <= 6);
+          const isConnected = isWired || isOverlapped;
+
+          ctx.fillStyle = isConnected ? '#000000' : (idx === 0 ? '#ef4444' : '#3b82f6');
+          ctx.strokeStyle = isConnected ? '#10b981' : '#ffffff';
+          ctx.lineWidth = isConnected ? 3 : 2;
+          ctx.beginPath();
+          ctx.arc(t.x, t.y, isConnected ? 8.5 : 7.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        });
+      });
+
+      requestAnimationFrame(renderBoard);
+    }
+
+    function samplePolyline(poly, t) {
+      if (poly.length < 2) return poly[0] || { x: 0, y: 0 };
+      let totalLen = 0;
+      const segLens = [];
+      for (let i = 0; i < poly.length - 1; i++) {
+        const d = Math.hypot(poly[i + 1].x - poly[i].x, poly[i + 1].y - poly[i].y);
+        segLens.push(d);
+        totalLen += d;
+      }
+      if (totalLen < 1) return poly[0];
+      let target = t * totalLen;
+      for (let i = 0; i < segLens.length; i++) {
+        if (target <= segLens[i] || i === segLens.length - 1) {
+          const u = segLens[i] > 0 ? target / segLens[i] : 0;
+          return {
+            x: poly[i].x + (poly[i + 1].x - poly[i].x) * u,
+            y: poly[i].y + (poly[i + 1].y - poly[i].y) * u
+          };
+        }
+        target -= segLens[i];
+      }
+      return poly[poly.length - 1];
+    }
+
+    // =========================================================================
+    // 11. BOOTSTRAP
+    // =========================================================================
+    window.onload = function () {
+      initPalette();
+      resizeCanvases();
+      loadPreset('clean');
+      renderBoard();
+    };
+  </script>
+</body>
+</html>
