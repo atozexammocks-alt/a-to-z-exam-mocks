@@ -226,21 +226,24 @@
         const turns = 9;
         const len = 210;
         const radius = 46;
-        let bx = 0, by = 0;
-
-        for (let i = 0; i < turns; i++) {
-          const lx = cx - len / 2 + (i * len) / (turns - 1);
-          const rTopX = x - lx, rTopY = y - (cy - radius);
-          const rBotX = x - lx, rBotY = y - (cy + radius);
-          const dTop = Math.max(12, Math.hypot(rTopX, rTopY));
-          const dBot = Math.max(12, Math.hypot(rBotX, rBotY));
-
-          // Top conductor carries current out of the page; bottom carries it into the page.
-          // Right-hand grip rule therefore gives the internal field from left to right.
-          bx += polarity * 28 * strength * (rTopY / (dTop * dTop) - rBotY / (dBot * dBot));
-          by += polarity * 28 * strength * (-rTopX / (dTop * dTop) + rBotX / (dBot * dBot));
+        let bx = 0, byPhysical = 0;
+        const segments = 32;
+        // Sum the Biot-Savart contribution of each circular turn.
+        for (let turn = 0; turn < turns; turn++) {
+          const x0 = cx - len / 2 + (turn * len) / (turns - 1);
+          for (let i = 0; i < segments; i++) {
+            const a = (2 * Math.PI * i) / segments;
+            const ca = Math.cos(a), sa = Math.sin(a);
+            const dlY = -radius * sa, dlZ = radius * ca;
+            const rx = x - x0, ry = -(y - cy) - radius * ca, rz = -radius * sa;
+            const d2 = Math.max(100, rx * rx + ry * ry + rz * rz);
+            const invD3 = 1 / (d2 * Math.sqrt(d2));
+            bx += (dlY * rz - dlZ * ry) * invD3;
+            byPhysical += (dlZ * rx) * invD3;
+          }
         }
-        return { bx, by };
+        const scale = 110000 * strength * polarity;
+        return { bx: bx * scale, by: -byPhysical * scale };
       }
       return { bx: 0, by: 0 };
     }
@@ -588,8 +591,8 @@
           ctx.fillStyle = '#fef3c7';
           ctx.font = 'bold 11px sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillText(polarity === 1 ? '⊙' : '⊗', lx, cy - radius - 9);
-          ctx.fillText(polarity === 1 ? '⊗' : '⊙', lx, cy + radius + 15);
+          ctx.fillText(polarity === 1 ? '→' : '←', lx, cy - radius - 9);
+          ctx.fillText(polarity === 1 ? '←' : '→', lx, cy + radius + 15);
           const currentT = animationTime * 0.055 * polarity + i * 0.42;
           const currentX = lx + 10 * Math.cos(currentT), currentY = cy + radius * Math.sin(currentT);
           ctx.beginPath(); ctx.arc(currentX, currentY, 4.5, 0, Math.PI * 2);
