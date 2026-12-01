@@ -235,8 +235,10 @@
           const dTop = Math.max(12, Math.hypot(rTopX, rTopY));
           const dBot = Math.max(12, Math.hypot(rBotX, rBotY));
 
-          bx += polarity * 28 * strength * (-rTopY / (dTop * dTop) + rBotY / (dBot * dBot));
-          by += polarity * 28 * strength * (rTopX / (dTop * dTop) - rBotX / (dBot * dBot));
+          // Top conductor carries current out of the page; bottom carries it into the page.
+          // Right-hand grip rule therefore gives the internal field from left to right.
+          bx += polarity * 28 * strength * (rTopY / (dTop * dTop) - rBotY / (dBot * dBot));
+          by += polarity * 28 * strength * (-rTopX / (dTop * dTop) + rBotX / (dBot * dBot));
         }
         return { bx, by };
       }
@@ -598,10 +600,10 @@
         ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = '#fde68a'; ctx.textAlign = 'center';
         ctx.fillText('CURRENT FLOWS THROUGH EACH TURN', cx, cy + radius + 42);
         ctx.font = 'bold 16px sans-serif';
-        ctx.fillStyle = polarity === 1 ? '#f87171' : '#38bdf8';
-        ctx.fillText(polarity === 1 ? 'N' : 'S', cx - len / 2 - 28, cy + 5);
         ctx.fillStyle = polarity === 1 ? '#38bdf8' : '#f87171';
-        ctx.fillText(polarity === 1 ? 'S' : 'N', cx + len / 2 + 28, cy + 5);
+        ctx.fillText(polarity === 1 ? 'S' : 'N', cx - len / 2 - 28, cy + 5);
+        ctx.fillStyle = polarity === 1 ? '#f87171' : '#38bdf8';
+        ctx.fillText(polarity === 1 ? 'N' : 'S', cx + len / 2 + 28, cy + 5);
         ctx.restore();
       }
     }
