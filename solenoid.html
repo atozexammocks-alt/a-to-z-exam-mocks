@@ -598,10 +598,10 @@
         ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = '#fde68a'; ctx.textAlign = 'center';
         ctx.fillText('CURRENT FLOWS THROUGH EACH TURN', cx, cy + radius + 42);
         ctx.font = 'bold 16px sans-serif';
-        ctx.fillStyle = polarity === 1 ? '#38bdf8' : '#f87171';
-        ctx.fillText(polarity === 1 ? 'S' : 'N', cx - len / 2 - 28, cy + 5);
         ctx.fillStyle = polarity === 1 ? '#f87171' : '#38bdf8';
-        ctx.fillText(polarity === 1 ? 'N' : 'S', cx + len / 2 + 28, cy + 5);
+        ctx.fillText(polarity === 1 ? 'N' : 'S', cx - len / 2 - 28, cy + 5);
+        ctx.fillStyle = polarity === 1 ? '#38bdf8' : '#f87171';
+        ctx.fillText(polarity === 1 ? 'S' : 'N', cx + len / 2 + 28, cy + 5);
         ctx.restore();
       }
     }
