@@ -231,8 +231,8 @@
           const rx = dx - R * ca, ry = Y, rz = -R * sa;
           const d2 = Math.max(100, rx * rx + ry * ry + rz * rz);
           const invD3 = 1 / (d2 * Math.sqrt(d2));
-          bx += (dlZ * ry) * invD3;
-          byPhysical += (dlX * rz - dlZ * rx) * invD3;
+          bx += (-dlZ * ry) * invD3;
+          byPhysical += (dlZ * rx - dlX * rz) * invD3;
         }
         const scale = 150000 * strength * polarity;
         return { bx: bx * scale, by: -byPhysical * scale };
