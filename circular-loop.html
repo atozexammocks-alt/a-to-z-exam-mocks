@@ -389,7 +389,7 @@
         polLabel.textContent = 'Reverse Loop Current Direction';
         paramTitle.textContent = 'Current (I)';
         card.innerHTML = `<strong class="text-indigo-400 block mb-1">Circular Current Loop:</strong>
-          The loop is shown in side view. TOP ⊙ means current comes out of the page; BOTTOM ⊗ means it goes into the page. Looking from the RIGHT end, this current is anticlockwise, so the right end is North. Reverse the current to interchange the poles.`;
+          The loop is shown in side view: with the shown current, the top segment carries current to the right and the bottom segment to the left. Looking from the RIGHT end, the current appears anticlockwise, so that end is North. Reverse the current to interchange the poles.`;
       }
       autoPresetLines();
     }
@@ -567,8 +567,8 @@
         ctx.beginPath(); ctx.ellipse(0, 0, 48, 30, 0, 0, Math.PI * 2);
         ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 2; ctx.stroke();
         ctx.fillStyle = '#fef3c7'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(polarity === 1 ? 'TOP ⊙  (OUT)' : 'TOP ⊗  (IN)', 0, -47);
-        ctx.fillText(polarity === 1 ? 'BOTTOM ⊗  (IN)' : 'BOTTOM ⊙  (OUT)', 0, 49);
+        ctx.fillText(polarity === 1 ? 'TOP  →' : 'TOP  ←', 0, -47);
+        ctx.fillText(polarity === 1 ? 'BOTTOM  ←' : 'BOTTOM  →', 0, 49);
         // Looking from the right/N end: anticlockwise current gives North.
         ctx.font = 'bold 17px sans-serif';
         ctx.fillStyle = polarity === 1 ? '#f87171' : '#38bdf8';
