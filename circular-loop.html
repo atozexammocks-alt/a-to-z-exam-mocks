@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Circular Current-Carrying Loop | Class 10 Physics Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background-color: #0f172a;
+      color: #f8fafc;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      user-select: none;
+      overflow-x: hidden;
+    }
+    #simulationPicker { max-width: 1100px; margin: 0 auto 18px; width:100%; }
+    .sim-choice-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:14px; }
+    .sim-choice { text-align:left; min-height:145px; border:1px solid #475569; border-radius:14px; padding:18px; background:linear-gradient(145deg,#1e293b,#111c31); color:#f8fafc; cursor:pointer; transition:.18s; }
+    .sim-choice:hover { border-color:#818cf8; transform:translateY(-2px); background:linear-gradient(145deg,#263b60,#14233b); }
+    .sim-choice .emoji { font-size:30px; display:block; margin-bottom:10px; }
+    .sim-choice strong { display:block; font-size:16px; margin-bottom:5px; }
+    .sim-choice small { color:#aabbd0; line-height:1.45; display:block; }
+    #simWorkspace[hidden], #simulationPicker[hidden] { display:none !important; }
+    #pickerBack { border:1px solid #475569; background:#1e293b; color:#e2e8f0; border-radius:9px; padding:8px 12px; margin-bottom:12px; cursor:pointer; }
+    canvas {
+      cursor: grab;
+      touch-action: none;
+      background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
+      border: 1px solid #334155;
+      border-radius: 0.75rem;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+    }
+    canvas:active {
+      cursor: grabbing;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between p-4 md:p-6">
+
+
+  <div id="simWorkspace">
+    <a id="pickerBack" href="class10.html" style="display:inline-block;text-decoration:none;border:1px solid #475569;background:#1e293b;color:#e2e8f0;border-radius:9px;padding:8px 12px;margin-bottom:12px;">← All Class 10 Experiments</a>
+<!-- Header -->
+  <header class="max-w-7xl w-full mx-auto flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-800">
+    <div>
+      <div class="flex items-center gap-2">
+        <span class="px-2.5 py-0.5 text-xs font-semibold bg-indigo-600/30 text-indigo-300 border border-indigo-500/40 rounded-full">
+          A to Z Exam Mocks • Physics Lab
+        </span>
+        <span class="text-xs text-slate-400">CBSE Class 10 Physics</span>
+      </div>
+      <h1 class="text-xl md:text-2xl font-bold text-white mt-1">
+        Magnetic Field Lines & Compass Locus Simulator
+      </h1>
+    </div>
+
+    <!-- Mode Switcher -->
+    <div class="hidden bg-slate-800/90 p-1 rounded-xl border border-slate-700">
+      <button id="btnMagnet" onclick="setMode('magnet')" class="px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-indigo-600 text-white shadow">
+        Bar Magnet
+      </button>
+      <button id="btnWire" onclick="setMode('wire')" class="px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-300 hover:text-white">
+        Straight Wire
+      </button>
+      <button id="btnSolenoid" onclick="setMode('solenoid')" class="px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-300 hover:text-white">
+        Solenoid
+      </button>
+      <button id="btnLoop" onclick="setMode('loop')" class="px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-300 hover:text-white">
+        Circular Loop
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl w-full mx-auto grid grid-cols-1 lg:grid-cols-4 gap-5 my-4 flex-grow">
+
+    <!-- Simulation Canvas -->
+    <div class="lg:col-span-3 flex flex-col">
+      <div class="relative w-full h-[460px] md:h-[540px]">
+        <canvas id="simCanvas" class="w-full h-full block"></canvas>
+
+        <!-- Live Telemetry Overlay -->
+        <div class="absolute top-3 left-3 bg-slate-900/85 backdrop-blur border border-slate-700/80 rounded-lg px-3.5 py-2.5 text-xs space-y-1 pointer-events-none">
+          <div class="text-slate-400 font-medium">Compass Probe Telemetry</div>
+          <div class="flex items-center gap-4">
+            <span>Angle (θ): <strong id="telAngle" class="text-amber-400">0°</strong></span>
+            <span>Rel. Field (|B|): <strong id="telStrength" class="text-emerald-400">1.00</strong></span>
+          </div>
+          <div id="ruleHint" class="text-[11px] text-indigo-300 pt-0.5">
+            Drag the compass anywhere or click to trace a field line locus.
+          </div>
+        </div>
+
+        <!-- Legend Overlay -->
+        <div class="absolute bottom-3 right-3 bg-slate-900/85 backdrop-blur border border-slate-700/80 rounded-lg px-3 py-2 text-xs flex items-center gap-4 pointer-events-none">
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-red-500 inline-block"></span> North (N)</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-sky-500 inline-block"></span> South (S)</span>
+          <span class="flex items-center gap-1.5"><span class="w-4 h-0.5 bg-amber-400 inline-block"></span> Field Locus</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Controls Sidebar -->
+    <aside class="bg-slate-800/70 border border-slate-700/80 rounded-xl p-4 flex flex-col justify-between space-y-4">
+      <div class="space-y-4">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-300 border-b border-slate-700 pb-2">
+          Controls & Classroom Tools
+        </h2>
+
+        <!-- Polarity / Current Direction -->
+        <div>
+          <label class="block text-xs text-slate-400 mb-1.5">Polarity / Current Direction</label>
+          <button onclick="togglePolarity()" class="w-full py-2.5 px-3 bg-slate-700 hover:bg-slate-600 text-white rounded-lg text-sm font-medium transition flex items-center justify-center gap-2 border border-slate-600">
+            <span>⇄</span> <span id="polarityLabel">Reverse Poles (N ↔ S)</span>
+          </button>
+        </div>
+
+        <!-- Solenoid / Current Parameter -->
+        <div id="paramBox">
+          <div class="flex justify-between text-xs mb-1">
+            <span id="paramTitle" class="text-slate-400">Magnet Strength</span>
+            <span id="paramVal" class="text-indigo-300 font-semibold">1.0x</span>
+          </div>
+          <input id="paramSlider" type="range" min="0.5" max="2.0" step="0.1" value="1.0" oninput="updateParam(this.value)"
+            class="w-full accent-indigo-500 cursor-pointer" />
+        </div>
+
+        <!-- Locus Tracing Actions -->
+        <div class="space-y-2 pt-1">
+          <label class="block text-xs text-slate-400">Field Line Locus</label>
+          <button onclick="traceAtCompass()" class="w-full py-2.5 px-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-lg text-sm transition shadow">
+            + Trace Line at Compass
+          </button>
+          <button onclick="autoPresetLines()" class="w-full py-2 px-3 bg-indigo-600/30 hover:bg-indigo-600/50 text-indigo-200 border border-indigo-500/40 rounded-lg text-xs font-medium transition">
+            Show Standard Field Pattern
+          </button>
+          <button onclick="clearLines()" class="w-full py-2 px-3 bg-rose-950/60 hover:bg-rose-900/70 text-rose-200 border border-rose-700/50 rounded-lg text-xs font-medium transition">
+            Clear Traced Lines
+          </button>
+        </div>
+
+        <!-- Visual Toggles -->
+        <div class="space-y-2.5 pt-2 border-t border-slate-700">
+          <label class="flex items-center gap-2.5 text-sm text-slate-200 cursor-pointer">
+            <input id="chkGrid" type="checkbox" checked onchange="draw()" class="w-4 h-4 accent-indigo-500 rounded" />
+            <span>Show Mini Compass Grid</span>
+          </label>
+          <label class="flex items-center gap-2.5 text-sm text-slate-200 cursor-pointer">
+            <input id="chkArrows" type="checkbox" checked onchange="draw()" class="w-4 h-4 accent-indigo-500 rounded" />
+            <span>Show Direction Arrows</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Classroom Explanation Box -->
+      <div id="conceptCard" class="bg-slate-900/90 border border-slate-700 rounded-lg p-3 text-xs text-slate-300 leading-relaxed">
+        <strong class="text-indigo-400 block mb-1">Bar Magnet Rule:</strong>
+        Outside the magnet, magnetic field lines emerge from the <strong>North pole</strong> and merge at the <strong>South pole</strong>. Inside, they run from South to North, forming closed continuous loops.
+      </div>
+    </aside>
+
+  </main>
+
+  <script>
+    const canvas = document.getElementById('simCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let mode = 'loop';
+    let polarity = 1;
+    let strength = 1.0;
+    let tracedLines = [];\n    let animationTime = 0;
+
+    let compass = { x: 0, y: 0, angle: 0, targetAngle: 0, omega: 0 };
+    let isDragging = false;
+    let dragMoved = false;
+
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (compass.x === 0 && compass.y === 0) {
+        compass.x = rect.width * 0.5 + 90;
+        compass.y = rect.height * 0.5 - 80;
+        autoPresetLines();
+      }
+    }
+
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+    });
+
+    function getCenter() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      return { cx: rect.width / 2, cy: rect.height / 2, w: rect.width, h: rect.height };
+    }
+
+    function getField(x, y) {
+      const { cx, cy } = getCenter();
+      const dx = x - cx;
+      const dy = y - cy;
+
+      if (mode === 'magnet') {
+        const halfLen = 75;
+        const nx = cx - polarity * halfLen;
+        const ny = cy;
+        const sx = cx + polarity * halfLen;
+        const sy = cy;
+
+        const r1x = x - nx, r1y = y - ny;
+        const r2x = x - sx, r2y = y - sy;
+        const d1 = Math.max(18, Math.hypot(r1x, r1y));
+        const d2 = Math.max(18, Math.hypot(r2x, r2y));
+
+        const k = 12000 * strength;
+        const bx = k * (r1x / Math.pow(d1, 3) - r2x / Math.pow(d2, 3));
+        const by = k * (r1y / Math.pow(d1, 3) - r2y / Math.pow(d2, 3));
+        return { bx, by };
+      }
+
+      if (mode === 'wire') {
+        const r = Math.max(16, Math.hypot(dx, dy));
+        const mag = (180 * strength) / r;
+        const bx = polarity * mag * (dy / r);
+        const by = polarity * mag * (-dx / r);
+        return { bx, by };
+      }
+
+      if (mode === 'loop') {
+        // Side-view magnetic dipole approximation for a circular current loop.
+        const mx = polarity * strength * 520000;
+        const r2 = Math.max(900, dx * dx + dy * dy);
+        const r5 = Math.pow(r2, 2.5);
+        const bx = mx * (2 * dx * dx - dy * dy) / r5;
+        const by = mx * (3 * dx * dy) / r5;
+        return { bx, by };
+      }
+
+      if (mode === 'solenoid') {
+        const turns = 9;
+        const len = 210;
+        const radius = 46;
+        let bx = 0, by = 0;
+
+        for (let i = 0; i < turns; i++) {
+          const lx = cx - len / 2 + (i * len) / (turns - 1);
+          const rTopX = x - lx, rTopY = y - (cy - radius);
+          const rBotX = x - lx, rBotY = y - (cy + radius);
+          const dTop = Math.max(12, Math.hypot(rTopX, rTopY));
+          const dBot = Math.max(12, Math.hypot(rBotX, rBotY));
+
+          bx += polarity * 28 * strength * (-rTopY / (dTop * dTop) + rBotY / (dBot * dBot));
+          by += polarity * 28 * strength * (rTopX / (dTop * dTop) - rBotX / (dBot * dBot));
+        }
+        return { bx, by };
+      }
+      return { bx: 0, by: 0 };
+    }
+
+    function isInsideSource(x, y) {
+      const { cx, cy } = getCenter();
+      if (mode === 'magnet') {
+        return Math.abs(x - cx) < 88 && Math.abs(y - cy) < 24;
+      }
+      if (mode === 'wire') {
+        return Math.hypot(x - cx, y - cy) < 18;
+      }
+      if (mode === 'loop') {
+        return Math.pow((x-cx)/48,2) + Math.pow((y-cy)/30,2) < 1;
+      }
+      return false;
+    }
+
+    function computeFieldLine(startX, startY) {
+      const { w, h } = getCenter();
+      const step = 5;
+      const maxSteps = 450;
+
+      function march(dir) {
+        const pts = [];
+        let x = startX, y = startY;
+        for (let i = 0; i < maxSteps; i++) {
+          pts.push({ x, y });
+          const f1 = getField(x, y);
+          const m1 = Math.hypot(f1.bx, f1.by);
+          if (m1 < 1e-4) break;
+          const vx1 = (f1.bx / m1) * dir;
+          const vy1 = (f1.by / m1) * dir;
+
+          const mx = x + vx1 * step * 0.5;
+          const my = y + vy1 * step * 0.5;
+          const f2 = getField(mx, my);
+          const m2 = Math.hypot(f2.bx, f2.by);
+          if (m2 < 1e-4) break;
+          const vx2 = (f2.bx / m2) * dir;
+          const vy2 = (f2.by / m2) * dir;
+
+          x += vx2 * step;
+          y += vy2 * step;
+
+          if (x < -20 || x > w + 20 || y < -20 || y > h + 20) break;
+          if (mode !== 'solenoid' && isInsideSource(x, y)) {
+            pts.push({ x, y });
+            break;
+          }
+          if (i > 25 && Math.hypot(x - startX, y - startY) < step * 1.1) {
+            pts.push({ x: startX, y: startY });
+            break;
+          }
+        }
+        return pts;
+      }
+
+      const forward = march(1);
+      const backward = march(-1).reverse();
+      backward.pop();
+      return backward.concat(forward);
+    }
+
+    function traceAtCompass() {
+      if (isInsideSource(compass.x, compass.y)) return;
+      const line = computeFieldLine(compass.x, compass.y);
+      if (line.length > 5) tracedLines.push(line);
+      draw();
+    }
+
+    function clearLines() {
+      tracedLines = [];
+      draw();
+    }
+
+    function autoPresetLines() {
+      const { cx, cy } = getCenter();
+      tracedLines = [];
+      if (mode === 'magnet') {
+        [-55, -30, -14, 14, 30, 55].forEach(offset => {
+          tracedLines.push(computeFieldLine(cx, cy + offset));
+        });
+      } else if (mode === 'wire') {
+        [45, 85, 130, 175].forEach(r => {
+          tracedLines.push(computeFieldLine(cx + r, cy));
+        });
+      } else if (mode === 'loop') {
+        [42, 65, 92, 125, 160].forEach(offset => {
+          tracedLines.push(computeFieldLine(cx + offset, cy));
+        });
+        [-42, -65, -92, -125, -160].forEach(offset => {
+          tracedLines.push(computeFieldLine(cx + offset, cy));
+        });
+      } else if (mode === 'solenoid') {
+        [-30, -15, 0, 15, 30].forEach(offset => {
+          tracedLines.push(computeFieldLine(cx, cy + offset));
+        });
+        tracedLines.push(computeFieldLine(cx, cy - 72));
+        tracedLines.push(computeFieldLine(cx, cy + 72));
+      }
+      draw();
+    }
+
+    function openSimulation(newMode) {
+      document.getElementById('simulationPicker').hidden = true;
+      document.getElementById('simWorkspace').hidden = false;
+      resizeCanvas();
+      setMode(newMode);
+    }
+
+    function backToSimulationPicker() {
+      document.getElementById('simWorkspace').hidden = true;
+      document.getElementById('simulationPicker').hidden = false;
+    }
+
+    function setMode(newMode) {
+      mode = newMode;
+      ['Magnet', 'Wire', 'Solenoid', 'Loop'].forEach(m => {
+        const btn = document.getElementById('btn' + m);
+        if (m.toLowerCase() === mode) {
+          btn.className = 'px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-indigo-600 text-white shadow';
+        } else {
+          btn.className = 'px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-300 hover:text-white';
+        }
+      });
+
+      const polLabel = document.getElementById('polarityLabel');
+      const paramTitle = document.getElementById('paramTitle');
+      const card = document.getElementById('conceptCard');
+
+      if (mode === 'magnet') {
+        polLabel.textContent = 'Reverse Poles (N ↔ S)';
+        paramTitle.textContent = 'Magnet Strength';
+        card.innerHTML = `<strong class="text-indigo-400 block mb-1">Bar Magnet Rule:</strong>
+          Outside the magnet, field lines emerge from <strong>North</strong> and merge at <strong>South</strong>. Notice how lines crowd near the poles where field strength is maximum.`;
+      } else if (mode === 'wire') {
+        polLabel.textContent = polarity === 1 ? 'Current: Out of Page (⊙)' : 'Current: Into Page (⊗)';
+        paramTitle.textContent = 'Current (I)';
+        card.innerHTML = `<strong class="text-indigo-400 block mb-1">Right-Hand Thumb Rule:</strong>
+          Point your right thumb along the current. Your fingers curl in the direction of the concentric circular magnetic field lines (B ∝ I/r).`;
+      } else if (mode === 'loop') {
+        polLabel.textContent = 'Reverse Current Direction';
+        paramTitle.textContent = 'Current × Loop Strength';
+        card.innerHTML = `<strong class="text-indigo-400 block mb-1">Circular Current Loop:</strong>
+          A current-carrying circular loop produces a magnetic field. The field near its centre is along the loop's axis; reversing current reverses the field direction and interchanges the effective North and South faces.`;
+      } else {
+        polLabel.textContent = 'Reverse Current Direction';
+        paramTitle.textContent = 'Current × Turns (nI)';
+        card.innerHTML = `<strong class="text-indigo-400 block mb-1">Solenoid Field:</strong>
+          Inside a current-carrying solenoid, field lines are <strong>parallel and uniform</strong>. One end acts as a North pole and the other as a South pole (Clock Face Rule).`;
+      }
+
+      autoPresetLines();
+    }
+
+    function togglePolarity() {
+      polarity *= -1;
+      if (mode === 'wire') {
+        document.getElementById('polarityLabel').textContent =
+          polarity === 1 ? 'Current: Out of Page (⊙)' : 'Current: Into Page (⊗)';
+      }
+      autoPresetLines();
+    }
+
+    function updateParam(val) {
+      strength = parseFloat(val);
+      document.getElementById('paramVal').textContent = strength.toFixed(1) + 'x';
+      autoPresetLines();
+    }
+
+    function drawArrowHead(x, y, angle, color) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(6, 0);
+      ctx.lineTo(-5, -4);
+      ctx.lineTo(-3, 0);
+      ctx.lineTo(-5, 4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawMiniCompass(x, y, angle, alpha = 0.45) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.globalAlpha = alpha;
+
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath();
+      ctx.moveTo(10, 0);
+      ctx.lineTo(0, -2.5);
+      ctx.lineTo(0, 2.5);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.moveTo(-10, 0);
+      ctx.lineTo(0, -2.5);
+      ctx.lineTo(0, 2.5);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawMainCompass(x, y, angle) {
+      ctx.save();
+      ctx.translate(x, y);
+
+      ctx.beginPath();
+      ctx.arc(0, 0, 24, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = '#fbbf24';
+      ctx.stroke();
+
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 1;
+      for (let i = 0; i < 12; i++) {
+        const a = (i * Math.PI) / 6;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * 18, Math.sin(a) * 18);
+        ctx.lineTo(Math.cos(a) * 22, Math.sin(a) * 22);
+        ctx.stroke();
+      }
+
+      ctx.rotate(angle);
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath();
+      ctx.moveTo(19, 0);
+      ctx.lineTo(0, -5.5);
+      ctx.lineTo(0, 5.5);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.moveTo(-19, 0);
+      ctx.lineTo(0, -5.5);
+      ctx.lineTo(0, 5.5);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(0, 0, 3.2, 0, Math.PI * 2);
+      ctx.fillStyle = '#f8fafc';
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawSource() {
+      const { cx, cy } = getCenter();
+
+      if (mode === 'magnet') {
+        const w = 176, h = 46;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.shadowColor = 'rgba(0,0,0,0.6)';
+        ctx.shadowBlur = 14;
+
+        const leftColor = polarity === 1 ? '#dc2626' : '#0284c7';
+        const rightColor = polarity === 1 ? '#0284c7' : '#dc2626';
+        const leftText = polarity === 1 ? 'N' : 'S';
+        const rightText = polarity === 1 ? 'S' : 'N';
+
+        ctx.fillStyle = leftColor;
+        ctx.fillRect(-w / 2, -h / 2, w / 2, h);
+
+        ctx.fillStyle = rightColor;
+        ctx.fillRect(0, -h / 2, w / 2, h);
+
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(-w / 2, -h / 2, w, h);
+
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 20px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(leftText, -w / 4, 1);
+        ctx.fillText(rightText, w / 4, 1);
+        ctx.restore();
+      }
+
+      if (mode === 'wire') {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.beginPath();
+        ctx.arc(0, 0, 18, 0, Math.PI * 2);
+        ctx.fillStyle = '#f59e0b';
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = '#fef3c7';
+        ctx.stroke();
+
+        ctx.fillStyle = '#0f172a';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2.5;
+        if (polarity === 1) {
+          ctx.beginPath();
+          ctx.arc(0, 0, 5, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(-7, -7); ctx.lineTo(7, 7);
+          ctx.moveTo(7, -7); ctx.lineTo(-7, 7);
+          ctx.stroke();
+        }
+        ctx.fillStyle = '#fff7ad'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'left';
+        ctx.fillText(polarity === 1 ? 'I  ⊙ (out)' : 'I  ⊗ (in)', 25, -23);
+        const pulse = 24 + 5 * (0.5 + 0.5 * Math.sin(animationTime * 0.08));
+        ctx.beginPath(); ctx.arc(0, 0, pulse, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(250,204,21,.55)'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.restore();
+      }
+
+      if (mode === 'loop') {
+        ctx.save(); ctx.translate(cx, cy);
+        ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 7;
+        ctx.beginPath(); ctx.ellipse(0, 0, 48, 30, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = '#fef3c7'; ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(polarity === 1 ? '⊙  I' : '⊗  I', 0, -39);
+        ctx.fillText(polarity === 1 ? '⊗' : '⊙', 0, 51);
+        ctx.fillStyle = polarity === 1 ? '#38bdf8' : '#f87171';
+        ctx.font = 'bold 16px sans-serif'; ctx.fillText(polarity === 1 ? 'S' : 'N', -68, 5);
+        ctx.fillStyle = polarity === 1 ? '#f87171' : '#38bdf8'; ctx.fillText(polarity === 1 ? 'N' : 'S', 68, 5);
+        const t = animationTime * 0.045 * polarity, px = 48 * Math.cos(t), py = 30 * Math.sin(t);
+        ctx.beginPath(); ctx.arc(px, py, 6, 0, Math.PI * 2); ctx.fillStyle = '#fff7ad';
+        ctx.shadowColor = '#facc15'; ctx.shadowBlur = 14; ctx.fill(); ctx.shadowBlur = 0;
+        drawArrowHead(px, py, Math.atan2(30 * Math.cos(t), -48 * Math.sin(t)), '#fde047');
+        ctx.restore();
+      }
+
+      if (mode === 'solenoid') {
+        const turns = 9;
+        const len = 210;
+        const radius = 46;
+        ctx.save();
+        for (let i = 0; i < turns; i++) {
+          const lx = cx - len / 2 + (i * len) / (turns - 1);
+          ctx.strokeStyle = '#b45309';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.ellipse(lx, cy, 10, radius, 0, -Math.PI / 2, Math.PI / 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#f59e0b';
+          ctx.lineWidth = 4.5;
+          ctx.beginPath();
+          ctx.ellipse(lx, cy, 10, radius, 0, Math.PI / 2, (3 * Math.PI) / 2);
+          ctx.stroke();
+
+          ctx.fillStyle = '#fef3c7';
+          ctx.font = 'bold 11px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(polarity === 1 ? '⊙' : '⊗', lx, cy - radius - 9);
+          ctx.fillText(polarity === 1 ? '⊗' : '⊙', lx, cy + radius + 15);
+          const t = animationTime * 0.055 * polarity + i * 0.42;
+          const px = lx + 10 * Math.cos(t), py = cy + radius * Math.sin(t);
+          ctx.beginPath(); ctx.arc(px, py, 4.5, 0, Math.PI * 2);
+          ctx.fillStyle = '#fff7ad'; ctx.shadowColor = '#facc15'; ctx.shadowBlur = 12; ctx.fill(); ctx.shadowBlur = 0;
+        }
+
+        ctx.font = 'bold 16px sans-serif';
+        ctx.fillStyle = polarity === 1 ? '#38bdf8' : '#f87171';
+        ctx.fillText(polarity === 1 ? 'S' : 'N', cx - len / 2 - 28, cy + 5);
+        ctx.fillStyle = polarity === 1 ? '#f87171' : '#38bdf8';
+        ctx.fillText(polarity === 1 ? 'N' : 'S', cx + len / 2 + 28, cy + 5);
+        ctx.restore();
+      }
+    }
+
+    function draw() {
+      const { w, h } = getCenter();
+      ctx.clearRect(0, 0, w, h);
+
+      if (document.getElementById('chkGrid').checked) {
+        const spacing = 46;
+        for (let gx = spacing; gx < w - 20; gx += spacing) {
+          for (let gy = spacing; gy < h - 20; gy += spacing) {
+            if (isInsideSource(gx, gy)) continue;
+            const f = getField(gx, gy);
+            const ang = Math.atan2(f.by, f.bx);
+            drawMiniCompass(gx, gy, ang, 0.35);
+          }
+        }
+      }
+
+      const showArrows = document.getElementById('chkArrows').checked;
+      tracedLines.forEach(pts => {
+        if (pts.length < 2) return;
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length; i++) {
+          ctx.lineTo(pts[i].x, pts[i].y);
+        }
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.85)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        if (showArrows) {
+          const stepIdx = Math.max(22, Math.floor(pts.length / 4));
+          for (let i = Math.floor(stepIdx / 2); i < pts.length - 2; i += stepIdx) {
+            const ang = Math.atan2(pts[i + 1].y - pts[i].y, pts[i + 1].x - pts[i].x);
+            drawArrowHead(pts[i].x, pts[i].y, ang, '#fbbf24');
+          }
+        }
+      });
+
+      drawSource();
+      drawMainCompass(compass.x, compass.y, compass.angle);
+    }
+
+    function animate() {\n      animationTime += 1;
+      const f = getField(compass.x, compass.y);
+      compass.targetAngle = Math.atan2(f.by, f.bx);
+
+      let diff = compass.targetAngle - compass.angle;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+
+      compass.omega = compass.omega * 0.78 + diff * 0.18;
+      compass.angle += compass.omega;
+
+      const deg = (((compass.targetAngle * 180) / Math.PI) + 360) % 360;
+      const mag = Math.min(9.99, Math.hypot(f.bx, f.by) / 2.2);
+      document.getElementById('telAngle').textContent = deg.toFixed(0) + '°';
+      document.getElementById('telStrength').textContent = mag.toFixed(2);
+
+      draw();
+      requestAnimationFrame(animate);
+    }
+
+    function getPointerPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: clientX - rect.left, y: clientY - rect.top };
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      const pos = getPointerPos(e);
+      isDragging = true;
+      dragMoved = false;
+      compass.x = pos.x;
+      compass.y = pos.y;
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      const pos = getPointerPos(e);
+      if (Math.hypot(pos.x - compass.x, pos.y - compass.y) > 3) {
+        dragMoved = true;
+      }
+      const { w, h } = getCenter();
+      compass.x = Math.max(25, Math.min(w - 25, pos.x));
+      compass.y = Math.max(25, Math.min(h - 25, pos.y));
+    });
+
+    window.addEventListener('pointerup', () => {
+      if (isDragging && !dragMoved) {
+        traceAtCompass();
+      }
+      isDragging = false;
+    });
+
+    resizeCanvas();
+    animate();
+  </script>
+</body>
+</html>
