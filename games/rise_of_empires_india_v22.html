@@ -1,0 +1,1105 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Rise of Empires V22 — Balanced Tactical Edition</title><style>
+*{box-sizing:border-box}body{margin:0;background:#0c1422;color:#edf5ff;font:14px system-ui,Arial}header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 16px;background:#17243a}h1{font-size:20px;margin:0}.muted{color:#aec1d5;font-size:12px}button{border:1px solid #527493;background:#25415d;color:white;border-radius:9px;padding:10px;font-weight:700;cursor:pointer}button:disabled{opacity:.4}.primary{background:#157e66}.danger{background:#843c49}.hud{display:flex;gap:8px;flex-wrap:wrap;padding:10px}.stat{background:#1c2e47;padding:9px 13px;border:1px solid #34516d;border-radius:9px;min-width:95px}.stat b{display:block;color:#ffe1a0;font-size:19px}.layout{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:12px;padding:10px;max-width:1550px;margin:auto}.arena{position:relative;background:#183b32;border:2px solid #426a60;border-radius:12px;overflow:hidden;touch-action:none}canvas{display:block;width:100%;height:auto;aspect-ratio:1000/650;touch-action:none}.sidebar{display:flex;flex-direction:column;gap:10px}.panel{background:#1a2d46;border:1px solid #375371;border-radius:12px;padding:13px}.panel h3{margin:0 0 9px}.panel p{line-height:1.45}.panel button{margin:3px 2px}.small{font-size:12px;color:#b9cbe0}.legend{display:flex;gap:10px;flex-wrap:wrap;padding:8px 12px}.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#06111ce8;padding:18px;z-index:10}.dialog{max-width:480px;text-align:center;background:#203551;padding:23px;border:1px solid #6386a5;border-radius:16px}.hidden{display:none!important}.balance{margin:0 10px 5px;background:#1d3047;padding:10px 13px;border-radius:12px;border:1px solid #355371}.balanceHead{display:flex;justify-content:space-between;gap:10px;font-weight:750;margin-bottom:7px}.meter{height:22px;display:flex;overflow:hidden;border-radius:18px;background:#293244}.blueMeter{background:linear-gradient(90deg,#2266bd,#56c5ff);transition:width .35s}.redMeter{background:linear-gradient(90deg,#ff9c88,#c63542);flex:1;transition:width .35s}.row{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid #30465f}.badge{font-size:11px;padding:3px 7px;border-radius:6px;background:#304b68}#notice{min-height:42px;color:#ffe3a5}.help{color:#a9bfd2;font-size:12px}@media(max-width:900px){.layout{grid-template-columns:1fr}.sidebar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:540px){.sidebar{grid-template-columns:1fr}h1{font-size:17px}.stat{min-width:75px;padding:7px}.stat b{font-size:16px}button{padding:9px}.balanceHead{font-size:12px}}
+
+/* V19: portrait camera viewport, never distort or squash artwork */
+@media(max-width:900px){
+ html,body{height:100dvh!important;overflow:hidden!important}
+ body{min-height:0!important;height:100dvh!important}
+ .layout{flex:1!important;min-height:0!important;display:flex!important;flex-direction:column!important;padding:4px!important;overflow:hidden!important}
+ .layout main{flex:1!important;min-height:0!important;display:flex!important;flex-direction:column!important;height:auto!important}
+ .arena{flex:1!important;min-height:0!important;width:100%!important;height:100%!important;aspect-ratio:auto!important;display:block!important;position:relative!important;overflow:hidden!important}
+ .arena canvas{width:100%!important;height:100%!important;max-height:none!important;max-width:none!important;aspect-ratio:auto!important;object-fit:fill!important;touch-action:none!important}
+ .balance{margin:2px 5px!important;padding:3px 7px!important}
+ .compactBar{flex-shrink:0!important;padding:4px 6px!important}
+ .legend,.sidebar{display:none!important}
+ #quickUpgrade{z-index:9!important}
+ #cameraControls{position:absolute;bottom:10px;right:8px;z-index:7;display:flex;gap:5px;align-items:center;background:#10273ddd;border:1px solid #7ea6bc;border-radius:12px;padding:5px}
+ #cameraControls button{font-size:15px;min-width:34px;min-height:36px;padding:5px!important;background:#294e6a}
+ #cameraHint{position:absolute;bottom:12px;left:8px;z-index:6;background:#10273ddd;color:#e4f3ff;border-radius:8px;padding:5px;font-size:11px;pointer-events:none}
+}
+@media(min-width:901px){#cameraControls,#cameraHint{display:none}}
+</style><style>
+html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column}header{padding:5px 10px;flex-shrink:0}header .muted{display:none}header h1{font-size:15px}header button{padding:6px 8px;font-size:11px}.compactBar{display:flex;gap:7px;align-items:center;flex-wrap:wrap;padding:5px 9px;background:#12243a;flex-shrink:0}.compactStat,.attackPicker{display:flex;align-items:center;gap:6px;background:#213851;border-radius:8px;padding:4px 7px;font-size:12px}.compactStat b{color:#ffdb86;font-size:16px}.compactBar button{padding:5px 7px;font-size:12px}.compactBar small{font-size:10px;color:#a5c8df}.attackPicker .primary{background:#157e66}.balance{padding:5px 9px;margin:3px 7px;flex-shrink:0}.balanceHead{margin:0 0 3px}.meter{height:13px}.balance .help{display:none}.layout{flex:1;min-height:0;width:100%;padding:4px 7px;gap:6px;grid-template-columns:minmax(0,1fr) 210px}.layout main{min-height:0;display:flex;flex-direction:column}.arena{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}.arena canvas{width:auto;max-width:100%;height:100%;object-fit:contain;aspect-ratio:1000/650}.legend{padding:3px;font-size:10px}.sidebar{min-height:0;overflow:auto;gap:5px}.panel{padding:7px}.panel h3{font-size:12px;margin:0 0 4px}.panel button{padding:6px}.detailsPanel{display:none}.extraControls{display:none}
+@media(max-width:900px){.layout{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}.sidebar{display:block;max-height:105px;overflow:auto}.sidebar .panel{padding:4px 8px}.sidebar .panel h3{display:none}.arena{min-height:0}.legend{display:none}}
+@media(max-width:540px){header{padding:3px 7px}header h1{font-size:13px}header button{padding:4px 6px;font-size:10px}.compactBar{gap:4px;padding:4px}.compactStat,.attackPicker{padding:3px 5px;gap:4px;font-size:11px}.compactBar button{padding:4px 5px}.compactBar small{display:none}.balanceHead{font-size:11px}.layout{padding:3px}.sidebar{max-height:92px}}
+
+/* V19: portrait camera viewport, never distort or squash artwork */
+@media(max-width:900px){
+ html,body{height:100dvh!important;overflow:hidden!important}
+ body{min-height:0!important;height:100dvh!important}
+ .layout{flex:1!important;min-height:0!important;display:flex!important;flex-direction:column!important;padding:4px!important;overflow:hidden!important}
+ .layout main{flex:1!important;min-height:0!important;display:flex!important;flex-direction:column!important;height:auto!important}
+ .arena{flex:1!important;min-height:0!important;width:100%!important;height:100%!important;aspect-ratio:auto!important;display:block!important;position:relative!important;overflow:hidden!important}
+ .arena canvas{width:100%!important;height:100%!important;max-height:none!important;max-width:none!important;aspect-ratio:auto!important;object-fit:fill!important;touch-action:none!important}
+ .balance{margin:2px 5px!important;padding:3px 7px!important}
+ .compactBar{flex-shrink:0!important;padding:4px 6px!important}
+ .legend,.sidebar{display:none!important}
+ #quickUpgrade{z-index:9!important}
+ #cameraControls{position:absolute;bottom:10px;right:8px;z-index:7;display:flex;gap:5px;align-items:center;background:#10273ddd;border:1px solid #7ea6bc;border-radius:12px;padding:5px}
+ #cameraControls button{font-size:15px;min-width:34px;min-height:36px;padding:5px!important;background:#294e6a}
+ #cameraHint{position:absolute;bottom:12px;left:8px;z-index:6;background:#10273ddd;color:#e4f3ff;border-radius:8px;padding:5px;font-size:11px;pointer-events:none}
+}
+@media(min-width:901px){#cameraControls,#cameraHint{display:none}}
+</style><style>
+/* V8: one-screen battlefield with floating tower upgrades */
+header{padding:8px 14px}header h1{font-size:18px}.compactBar{padding:8px 12px;gap:12px;justify-content:center}.compactStat,.attackPicker{padding:7px 10px;font-size:14px}.compactBar button{padding:7px 11px;font-size:14px}.balance{margin:5px 12px;padding:7px 12px}.meter{height:18px}.layout{display:block;flex:1;min-height:0;padding:6px 12px 10px}.layout main{height:100%;min-height:0}.arena{height:100%;width:100%;min-height:0}.arena canvas{height:100%;max-width:100%;width:auto}.sidebar{display:none!important}.legend{display:none}#quickUpgrade{position:absolute;z-index:4;transform:translate(-50%,-50%);padding:8px 12px;background:#0f906a;border:2px solid #c5ffb7;box-shadow:0 4px 12px #000a;white-space:nowrap;font-size:15px;display:flex;align-items:center;gap:6px;background:#102c37;border-color:#7ac5b1}.upgradeTitle{font-size:12px;font-weight:700}#quickUpgrade button{padding:6px 9px;cursor:pointer}.difficultyChoices{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.difficultyChoices button{min-width:95px}.dialog{max-width:510px}#miningInfo{font-size:11px}
+@media(max-width:600px){header{padding:6px 9px}header h1{font-size:15px}.compactBar{justify-content:space-between;gap:5px;padding:6px}.compactStat,.attackPicker{padding:5px;font-size:12px}.compactBar button{padding:6px 7px;font-size:12px}#miningInfo{display:none}.balance{margin:3px 6px;padding:6px}.meter{height:15px}.layout{padding:4px}.arena canvas{max-width:100%;height:auto;max-height:100%}#quickUpgrade{font-size:12px;padding:5px 8px}}
+
+/* V19: portrait camera viewport, never distort or squash artwork */
+@media(max-width:900px){
+ html,body{height:100dvh!important;overflow:hidden!important}
+ body{min-height:0!important;height:100dvh!important}
+ .layout{flex:1!important;min-height:0!important;display:flex!important;flex-direction:column!important;padding:4px!important;overflow:hidden!important}
+ .layout main{flex:1!important;min-height:0!important;display:flex!important;flex-direction:column!important;height:auto!important}
+ .arena{flex:1!important;min-height:0!important;width:100%!important;height:100%!important;aspect-ratio:auto!important;display:block!important;position:relative!important;overflow:hidden!important}
+ .arena canvas{width:100%!important;height:100%!important;max-height:none!important;max-width:none!important;aspect-ratio:auto!important;object-fit:fill!important;touch-action:none!important}
+ .balance{margin:2px 5px!important;padding:3px 7px!important}
+ .compactBar{flex-shrink:0!important;padding:4px 6px!important}
+ .legend,.sidebar{display:none!important}
+ #quickUpgrade{z-index:9!important}
+ #cameraControls{position:absolute;bottom:10px;right:8px;z-index:7;display:flex;gap:5px;align-items:center;background:#10273ddd;border:1px solid #7ea6bc;border-radius:12px;padding:5px}
+ #cameraControls button{font-size:15px;min-width:34px;min-height:36px;padding:5px!important;background:#294e6a}
+ #cameraHint{position:absolute;bottom:12px;left:8px;z-index:6;background:#10273ddd;color:#e4f3ff;border-radius:8px;padding:5px;font-size:11px;pointer-events:none}
+}
+@media(min-width:901px){#cameraControls,#cameraHint{display:none}}
+</style><style>
+#quickUpgrade{max-width:calc(100% - 12px);gap:4px;padding:4px 6px;min-width:0;font-size:12px}#quickUpgrade button{padding:6px 7px;min-width:43px;font-size:12px}#quickUpgrade .nextLevel{background:#235d71;color:#fff;border-radius:6px;padding:6px;font-weight:900}#quickUpgrade button span{font-size:11px}.campaign{position:fixed;inset:0;background:radial-gradient(ellipse at 40% 25%,#2e5849,#0c1b2d 70%);z-index:30;overflow:auto;padding:16px;display:flex;align-items:center;justify-content:center}.campaign.hidden{display:none}.campaignPanel{width:min(850px,100%);background:#132b40;border:1px solid #54827c;border-radius:16px;padding:18px;text-align:center}.campaignPanel h2{margin:0}.nationGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}.nation{min-height:100px;background:#2b3f57;border:2px solid #637a92;border-radius:12px;padding:10px;display:flex;flex-direction:column;justify-content:center;gap:5px;cursor:pointer}.nation.owned{background:#145a77;border-color:#68c7ef}.nation span{font-size:12px;color:#cbd9e9}.stageTabs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.stageTabs button{padding:7px 10px;font-size:12px}.stageTabs button:disabled{opacity:.38}.districtMap{position:relative;width:100%;aspect-ratio:1.65;background:linear-gradient(145deg,#1b483e,#153045);border:2px solid #56867b;border-radius:12px;overflow:hidden;margin:12px 0}.districtMap svg{width:100%;height:100%;display:block}.districtMap polygon{stroke:#d3e8e8;stroke-width:2;cursor:pointer;transition:fill .15s}.districtMap polygon.locked{opacity:.52;cursor:not-allowed}.districtMap polygon.owned{fill:#238ab5}.districtMap polygon.target{fill:#ae504e}.districtMap text{fill:#fff;font-weight:800;font-size:15px;pointer-events:none;paint-order:stroke;stroke:#163041;stroke-width:3px}.districtMap .sub{font-size:11px}.campaignActions{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap}select{background:#233f58;color:white;padding:8px;border-radius:8px}@media(max-width:550px){.nationGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.campaignPanel{padding:10px}.nation{min-height:78px}#quickUpgrade{font-size:11px}}
+
+/* V14 responsive mobile: never crop the map or the battle canvas */
+html,body{min-width:0;max-width:100%;}
+@media (max-width:900px){
+ html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
+ body{display:block;min-height:100dvh}
+ header{position:relative;display:flex;flex-wrap:wrap;gap:5px;padding:6px 8px}
+ header>div:last-child{display:flex;gap:4px;flex-wrap:wrap}
+ header button{font-size:11px;padding:6px 8px}
+ .compactBar{position:sticky;top:0;z-index:6;display:flex;flex-wrap:wrap;justify-content:center;padding:6px;gap:6px}
+ .attackPicker{flex-wrap:wrap;justify-content:center}
+ .balance{margin:3px 6px;padding:5px 8px}
+ .layout{display:block;min-height:0;height:auto;padding:5px}
+ .layout main{display:block;height:auto;min-height:0}
+ .arena{width:100%;height:auto;min-height:0;display:block;overflow:hidden;aspect-ratio:1000/650}
+ .arena canvas{display:block;width:100%;height:auto;max-width:none;max-height:none;aspect-ratio:1000/650;object-fit:fill}
+ .sidebar,.legend{display:none!important}
+ .campaign{align-items:flex-start;padding:8px;min-height:100dvh}
+ .campaignPanel{margin:auto;padding:10px}
+ .dialog{max-width:95%;max-height:90%;overflow:auto;padding:12px}
+ #quickUpgrade{z-index:8;max-width:calc(100% - 10px)}
+}
+@media (max-width:900px) and (orientation:landscape){
+ html,body{height:100%;overflow:hidden}
+ body{display:flex;flex-direction:column;height:100dvh}
+ header{flex-shrink:0;padding:2px 7px}
+ header h1{font-size:12px}
+ header button{padding:3px 6px;font-size:10px}
+ .compactBar{position:relative;flex-shrink:0;padding:2px 5px}
+ .compactStat,.attackPicker{padding:2px 5px;font-size:11px}
+ .compactBar button{padding:3px 6px;font-size:11px}
+ .balance{flex-shrink:0;margin:1px 5px;padding:2px 7px}
+ .balanceHead{font-size:10px;margin:0}
+ .meter{height:9px}
+ .layout{flex:1;min-height:0;display:flex;flex-direction:column;padding:2px}
+ .layout main{flex:1;min-height:0;display:flex}
+ .arena{height:100%;width:100%;aspect-ratio:auto;display:flex;align-items:center;justify-content:center}
+ .arena canvas{width:auto;height:auto;max-width:100%;max-height:100%;aspect-ratio:1000/650;object-fit:contain}
+}
+
+/* V15: stable HUD and portrait-first viewport */
+.compactBar{display:grid!important;grid-template-columns: minmax(112px, 138px) minmax(0,1fr);align-items:center;gap:6px!important;flex-wrap:nowrap!important;justify-content:stretch!important;width:100%;min-width:0;}
+.compactStat{display:flex!important;justify-content:space-between;align-items:center;gap:4px;min-width:0;white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums;}
+.compactStat b{display:inline-block!important;width:6ch;min-width:6ch;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-feature-settings:'tnum';line-height:1.2;}
+.attackPicker{display:flex!important;flex-wrap:nowrap!important;justify-content:flex-end!important;min-width:0;gap:3px!important;white-space:nowrap;}
+.attackPicker button{flex:1 1 0;min-width:0;padding:6px 2px!important;font-size:clamp(10px,2.8vw,13px)!important;}
+@media(max-width:900px) and (orientation:portrait){
+ html,body{overflow-x:hidden!important;max-width:100%;}
+ body{min-height:100dvh;}
+ header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:3px;padding:4px 6px;}
+ header>div:last-child{display:flex;gap:3px;flex-wrap:nowrap;max-width:100%;}
+ header button{padding:5px 6px;font-size:10px;white-space:nowrap;}
+ header h1{font-size:14px;white-space:nowrap;}
+ .compactBar{position:relative!important;padding:5px 6px!important;grid-template-columns:112px minmax(0,1fr);}
+ .compactStat,.attackPicker{padding:4px!important;font-size:11px!important;}
+ .attackPicker>span{display:none;}
+ .balance{margin:2px 5px;padding:5px 7px;}
+ .balance .help{display:none;}
+ .layout{padding:4px!important;margin:0;width:100%;}
+ .arena{width:100%;aspect-ratio:1000/650;height:auto!important;min-height:0;}
+ .arena canvas{width:100%!important;height:auto!important;max-height:none!important;object-fit:contain;}
+ #quickUpgrade{z-index:12;}
+}
+@media(max-width:360px) and (orientation:portrait){
+ header h1{font-size:12px;} header button{font-size:9px;padding:4px 5px;}
+ .compactBar{grid-template-columns:101px minmax(0,1fr);gap:3px!important;}
+ .compactStat b{width:5ch;min-width:5ch;font-size:13px;}
+ .attackPicker button{font-size:10px!important;}
+}
+
+/* V17: mobile viewport fit, no horizontal clipping, optional battlefield fullscreen */
+@media (max-width:900px) {
+ html,body{width:100%;max-width:100%;overscroll-behavior:none}
+ body{min-height:100dvh}
+ header{flex-shrink:0}
+ .layout{box-sizing:border-box;width:100%;max-width:100vw}
+ .arena{box-sizing:border-box;max-width:100%;}
+ #fullScreenBattle{font-size:12px;padding:5px 7px}
+}
+@media (max-width:900px) and (orientation:portrait){
+ html,body{height:100%;overflow:hidden!important}
+ body{display:flex!important;flex-direction:column!important;height:100dvh;min-height:0!important}
+ header{flex-wrap:wrap}
+ .compactBar,.balance{flex-shrink:0}
+ .layout{flex:1!important;min-height:0!important;display:flex!important;flex-direction:column!important;padding:3px!important}
+ .layout main{flex:1!important;min-height:0!important;display:flex!important;flex-direction:column!important;height:auto!important}
+ .arena{flex:1!important;height:100%!important;min-height:0!important;aspect-ratio:auto!important;display:flex!important;align-items:center;justify-content:center}
+ .arena canvas{display:block;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;aspect-ratio:auto!important;object-fit:fill!important}
+ .sidebar,.legend{display:none!important}
+ .campaign{height:100dvh;min-height:0;overflow-y:auto}
+}
+.arena:fullscreen,.arena:-webkit-full-screen{width:100vw!important;height:100dvh!important;max-width:none!important;border-radius:0!important;aspect-ratio:auto!important;background:#183b32}
+.arena:fullscreen canvas,.arena:-webkit-full-screen canvas{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:fill!important}
+
+/* V18: preserve the original 1000:650 scene geometry; never stretch canvas. */
+@media (max-width:900px){
+ html,body{overflow-x:hidden!important;overflow-y:auto!important;height:auto!important;min-height:100%!important}
+ body{display:flex!important;flex-direction:column!important;height:auto!important;min-height:100dvh!important}
+ header{flex-shrink:0;gap:4px}
+ .compactBar{flex-shrink:0;justify-content:center;gap:6px;padding:6px 5px}
+ .compactStat,.attackPicker{white-space:nowrap}
+ .balance{flex-shrink:0}
+ .layout{display:block!important;flex:none!important;height:auto!important;min-height:0!important;padding:6px!important;width:100%!important}
+ .layout main{display:block!important;height:auto!important;min-height:0!important}
+ .arena{display:block!important;flex:none!important;width:100%!important;height:auto!important;aspect-ratio:1000 / 650!important;overflow:hidden!important;min-height:0!important;border-radius:10px}
+ .arena canvas{display:block!important;width:100%!important;height:auto!important;max-width:100%!important;max-height:none!important;aspect-ratio:1000 / 650!important;object-fit:contain!important;image-rendering:auto!important}
+ .arena:fullscreen,.arena:-webkit-full-screen{display:flex!important;align-items:center!important;justify-content:center!important;aspect-ratio:auto!important;height:100dvh!important;width:100vw!important}
+ .arena:fullscreen canvas,.arena:-webkit-full-screen canvas{width:min(100vw,153.846dvh)!important;height:auto!important;max-height:100dvh!important;aspect-ratio:1000 / 650!important;object-fit:contain!important}
+ #quickUpgrade{z-index:8}
+}
+@media(max-width:600px) and (orientation:portrait){
+ header{padding:6px 8px}
+ header h1{font-size:14px}
+ header>div:last-child{gap:4px}
+ header button{padding:6px 7px;font-size:11px}
+ .compactBar{flex-wrap:wrap}
+ .attackPicker{flex-wrap:nowrap;gap:3px}
+ .attackPicker button{padding:6px 7px;min-width:37px}
+ .balance{margin:4px 6px;padding:6px}
+ .layout{padding:6px 4px!important}
+ .arena{border-width:1px}
+}
+
+/* V19: portrait camera viewport, never distort or squash artwork */
+@media(max-width:900px){
+ html,body{height:100dvh!important;overflow:hidden!important}
+ body{min-height:0!important;height:100dvh!important}
+ .layout{flex:1!important;min-height:0!important;display:flex!important;flex-direction:column!important;padding:4px!important;overflow:hidden!important}
+ .layout main{flex:1!important;min-height:0!important;display:flex!important;flex-direction:column!important;height:auto!important}
+ .arena{flex:1!important;min-height:0!important;width:100%!important;height:100%!important;aspect-ratio:auto!important;display:block!important;position:relative!important;overflow:hidden!important}
+ .arena canvas{width:100%!important;height:100%!important;max-height:none!important;max-width:none!important;aspect-ratio:auto!important;object-fit:fill!important;touch-action:none!important}
+ .balance{margin:2px 5px!important;padding:3px 7px!important}
+ .compactBar{flex-shrink:0!important;padding:4px 6px!important}
+ .legend,.sidebar{display:none!important}
+ #quickUpgrade{z-index:9!important}
+ #cameraControls{position:absolute;bottom:10px;right:8px;z-index:7;display:flex;gap:5px;align-items:center;background:#10273ddd;border:1px solid #7ea6bc;border-radius:12px;padding:5px}
+ #cameraControls button{font-size:15px;min-width:34px;min-height:36px;padding:5px!important;background:#294e6a}
+ #cameraHint{position:absolute;bottom:12px;left:8px;z-index:6;background:#10273ddd;color:#e4f3ff;border-radius:8px;padding:5px;font-size:11px;pointer-events:none}
+}
+@media(min-width:901px){#cameraControls,#cameraHint{display:none}}
+</style></head><body><header><div><h1>⚔️ RISE OF EMPIRES <span style="color:#6ce4b8">V22</span></h1><div class="muted">Infantry • Cavalry • Elephants • Archer Towers</div></div><div><button id="modeToggle" title="Switch 1P vs Bot or 2P Local">🤖 1P vs Bot</button> <button id="worldMap">🇮🇳 Map</button> <button id="fullScreenBattle" title="Fullscreen battlefield">⛶</button> <button id="pause">⏸ Pause</button> <button id="speed">Speed 1×</button> <button id="restart" class="danger">New Battle</button></div></header><div class="compactBar"><div class="compactStat" id="goldBox">🪙 Gold <b id="gold">0</b><span id="redGoldWrap" style="display:none;margin-left:6px;color:#ff9c88">🔴 <b id="redGold" style="width:4ch;min-width:4ch;color:#ffb4a2">0</b></span></div><div class="attackPicker"><span>⚔️ Send</span><button class="amount" data-v="0.25">25%</button><button class="amount" data-v="0.5">50%</button><button class="amount" data-v="0.75">75%</button><button class="amount" data-v="1">100%</button></div></div><div class="hiddenStats" style="display:none"><b id="food">0</b><b id="research">0</b><b id="owned">0</b><b id="army">0</b><b id="enemyArmy">0</b></div><div class="balance"><div class="balanceHead"><span id="bluePct">🔵 Blue 50%</span><span id="winStreakBadge" style="color:#ffe1a0;font-size:12px">🏆 Wins: 0</span><span id="redPct">Red 50% 🔴</span></div><div class="meter"><div class="blueMeter" id="blueMeter" style="width:50%"></div><div class="redMeter"></div></div><div class="help">Live troop strength meter (garrisoned + marching troops only).</div></div><div id="campaign" class="campaign"><div class="campaignPanel"><h2>🇮🇳 Conquest of India</h2><p>Start with one small area. Capture adjacent sectors, then unlock bigger maps.</p><div id="stageTabs" class="stageTabs"></div><div id="nationGrid" class="nationGrid"></div><p id="campaignStatus"></p><div class="campaignActions"><label>Difficulty <select id="campaignDifficulty"><option value="easy">Easy</option><option value="normal" selected>Moderate</option><option value="hard">Hard</option></select></label><button id="campaignModeSelect" class="primary">🤖 1P vs Bot</button><button id="campaignReset" class="danger">Reset campaign</button></div><p class="help">District-first campaign map. Every win raises enemy difficulty! Capture neutral Archer Towers before they shoot both sides.</p></div></div><div class="layout"><main><div class="arena"><div id="quickUpgrade" class="hidden"><span id="upgradeNext" class="nextLevel">↑2</span><button id="upgradeGold" title="Upgrade using gold">🪙 <span id="upgradePrice"></span></button><button id="upgradeTroops" title="Upgrade using troops">🧍 <span id="upgradeTroopPrice"></span></button></div><canvas id="game" width="1000" height="650"></canvas><div id="cameraHint">Drag tower → target · Move view with arrows</div><div id="cameraControls"><button id="camLeft" title="Pan left">←</button><button id="camRight" title="Pan right">→</button><button id="camUp" title="Pan up">↑</button><button id="camDown" title="Pan down">↓</button><button id="camMinus" title="Zoom out">−</button><button id="camPlus" title="Zoom in">+</button><button id="camFit" title="Fit whole battlefield">Fit</button></div><div class="overlay" id="overlay"><div class="dialog"><h2 id="modalTitle">🏰 Battle of Greenvale</h2><div id="difficultyBox"><p>Choose mode &amp; difficulty</p><div class="difficultyChoices" style="margin-bottom:8px"><button id="modalMode1P" class="primary">🤖 1P vs Bot</button><button id="modalMode2P">👥 2-Player Local</button></div><div class="difficultyChoices" id="diffBtns"><button data-difficulty="easy">Easy</button><button class="primary" data-difficulty="normal">Moderate</button><button data-difficulty="hard">Hard</button></div></div><p id="modalText">Both sides start with equal troop strength! Upgrade wisely—pure upgrading without defense risks a rush, while skipping upgrades loses late game. Neutral Archer Towers shoot both teams until captured.</p><button id="begin" class="primary">▶ Start Battle</button></div></div></div><div class="legend"><span>🔵 Blue towers</span><span>🔴 Red towers</span><span>⚪ Neutral / 🏹 Archer towers</span><span class="help">Drag tower → target, or tap tower then target. Capture the enemy main castle!</span></div></main><aside class="sidebar"><section class="panel"><h3>🏰 Selected Tower / Scout</h3><div id="selection" class="small">Tap any tower to inspect its troops and defenses.</div><button id="upgrade" class="primary" disabled>⬆ Upgrade Tower</button><div class="help">Upgrade increases troop generation, tier power, and defensive bonus.</div></section><section class="panel extraControls"><h3>⚔️ Strategy</h3><div id="strategy" class="small">Send 75%</div><button id="auto">🤖 Auto Attack: OFF</button></section><section class="panel detailsPanel"><h3>🐘 Unit Types</h3><div class="row"><span>🛡️ Infantry</span><span>1.0× power · 1.0× speed</span></div><div class="row"><span>🐎 Cavalry</span><span>2× power · 1.8× speed</span></div><div class="row"><span>🐘 Elephant</span><span>4× power · 0.65× speed</span></div><div class="row"><span>🏹 Archer Tower</span><span>Attacks both sides until captured</span></div><div class="row"><span>🏰 Main Castle</span><span>1.3× power · high defense</span></div><p class="small">Units arriving at a friendly tower convert by equivalent strength: 2 Infantry = 1 Cavalry; 4 Infantry = 1 Elephant.</p><button id="tech">🧪 Research Upgrade</button><div id="techInfo" class="small"></div></section><section class="panel detailsPanel"><h3>💰 Economy</h3><div class="small" id="economy"></div><p class="help">Gold comes from owned towers; food comes from castles and supports recruitment and troop dispatch.</p></section><section class="panel detailsPanel"><h3>📣 Battle Report</h3><div id="notice">Select a tower to inspect.</div></section></aside></div><script>
+(()=>{'use strict';
+const c=document.getElementById('game'),ctx=c.getContext('2d'),$=id=>document.getElementById(id),W=1000,H=650;
+let camera={x:380,y:310,zoom:1.85,scale:1,ox:0,oy:0},mobileCamera=false;
+function clampCam(){let visibleW=c.width/camera.scale,visibleH=c.height/camera.scale;camera.x=Math.max(Math.min(W/2, W-visibleW/2),Math.min(Math.max(W/2,visibleW/2),camera.x));camera.y=Math.max(Math.min(H/2,H-visibleH/2),Math.min(Math.max(H/2,visibleH/2),camera.y));}
+function updateCamera(){mobileCamera=matchMedia('(max-width:900px)').matches;const r=c.getBoundingClientRect();if(!r.width||!r.height)return;const dpr=Math.min(window.devicePixelRatio||1,2);let cw=Math.max(1,Math.round(r.width*dpr)),ch=Math.max(1,Math.round(r.height*dpr));if(c.width!==cw||c.height!==ch){c.width=cw;c.height=ch;}const fit=Math.min(c.width/W,c.height/H);camera.scale=mobileCamera?fit*camera.zoom:fit;clampCam();camera.ox=c.width/2-camera.x*camera.scale;camera.oy=c.height/2-camera.y*camera.scale;}
+function panCamera(dx,dy){camera.x+=dx;camera.y+=dy;updateCamera();}
+function zoomCamera(delta){camera.zoom=Math.max(1,Math.min(3.6,camera.zoom+delta));updateCamera();}
+window.addEventListener('resize',updateCamera);
+window.addEventListener('orientationchange',()=>setTimeout(updateCamera,120));
+window.addEventListener('DOMContentLoaded',()=>{for(let [id,fn] of Object.entries({camLeft:()=>panCamera(-125,0),camRight:()=>panCamera(125,0),camUp:()=>panCamera(0,-105),camDown:()=>panCamera(0,105),camMinus:()=>zoomCamera(-.3),camPlus:()=>zoomCamera(.3),camFit:()=>{camera.zoom=1;camera.x=W/2;camera.y=H/2;updateCamera();}})){let el=document.getElementById(id);if(el)el.addEventListener('click',fn);}});
+
+const specs={
+  infantry:{name:'Infantry',icon:'🛡️',speed:85,power:1,hp:1},
+  cavalry:{name:'Cavalry',icon:'🐎',speed:154,power:2,hp:1},
+  elephant:{name:'Elephants',icon:'🐘',speed:55,power:4,hp:1},
+  archer:{name:'Archer Tower',icon:'🏹',speed:92,power:1.35,hp:1,range:175},
+  castle:{name:'Castle Guard',icon:'🏰',speed:78,power:1.2,hp:1}
+};
+
+// Equal starting forces + neutral capturable Archer Towers
+const initial=[
+  {x:115,y:175,owner:1,main:true,type:'castle',n:'Blue Citadel',count:85,level:1},
+  {x:290,y:115,owner:1,type:'infantry',n:'Blue Barracks',count:45,level:1},
+  {x:180,y:455,owner:1,type:'cavalry',n:'Blue Stables',count:30,level:1},
+  {x:495,y:170,owner:0,type:'archer',n:'North Watchtower',count:26,level:1},
+  {x:420,y:345,owner:0,type:'infantry',n:'Stone Outpost',count:28,level:1},
+  {x:505,y:515,owner:0,type:'archer',n:'South Watchtower',count:26,level:1},
+  {x:710,y:135,owner:2,type:'cavalry',n:'Red Stables',count:30,level:1},
+  {x:715,y:445,owner:2,type:'infantry',n:'Red Barracks',count:45,level:1},
+  {x:880,y:255,owner:2,main:true,type:'castle',n:'Crimson Keep',count:85,level:1}
+];
+
+let difficulty="normal",twoPlayer=false,wins=0;
+try{wins=parseInt(localStorage.getItem('roe_wins_v22')||'0',10)||0;}catch(e){}
+
+let towers=[],squads=[],arrows=[],blockages=[],particles=[],selected=null,drag=null,down=null;
+let gold=240,redGold=240,food=650,redFood=650,research=90,tech=0,amount=.5,paused=true,ended=false,auto=false,speed=1,clock=0,aiClock=0,autoClock=0,enemyGrace=0,last=performance.now();
+
+const rnd=(a,b)=>a+Math.random()*(b-a),distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+
+// Upgrading significantly improves production and unlocks stronger unit tiers
+function rate(t){
+  const base = t.main?1.35 : t.type==='elephant'?.48 : t.type==='cavalry'?.88 : t.type==='archer'?1.05 : 1.25;
+  return base * Math.pow(1.48, t.level-1);
+}
+function cost(t){
+  // Meaningful upgrade cost: greedy over-upgrading drains defense resources
+  return Math.round(95 * Math.pow(1.65, t.level-1) * (t.main?1.35:1));
+}
+function troopPower(t){
+  // Each tower level adds +18% unit combat power so skipping upgrades permanently loses late-game clashes
+  return specs[t.type].power * specs[t.type].hp * (1 + (t.level-1)*0.18);
+}
+function convertAtTower(t,incoming){
+  let total=incoming+(t.reserve||0),value=troopPower(t),units=Math.floor(total/value);
+  t.reserve=Math.max(0,total-units*value);
+  t.count=Math.min(1000,t.count+units);
+  return units;
+}
+
+// 1) Troop-only strength calculation (garrisoned troops + marching squads)
+function troopOnlyStrength(owner){
+  const garrison = towers.filter(t=>t.owner===owner).reduce((sum,t)=>sum + t.count * troopPower(t), 0);
+  const marching = squads.filter(s=>s.owner===owner).reduce((sum,s)=>sum + s.count * s.power, 0);
+  return garrison + marching;
+}
+
+function towerDefenseStrength(t){
+  return t.count * troopPower(t) * (1 + 0.14*t.level) * (t.main?1.22:1);
+}
+function armyCount(owner){
+  return towers.filter(t=>t.owner===owner).reduce((n,t)=>n+t.count,0)+squads.filter(s=>s.owner===owner).reduce((n,s)=>n+s.count,0);
+}
+function getTower(x,y){return towers.find(t=>distance(t,{x,y})<43)||null}
+function message(v){$('notice').textContent=v}
+
+// 4) Level blockages (rock/canyon barriers that block direct movement and force detours)
+function generateBlockages(levelIdx){
+  blockages=[];
+  if(levelIdx<=0)return;
+  const presets=[
+    [{x:495,y:325,w:42,h:125,label:'Canyon Wall'}],
+    [{x:455,y:245,w:44,h:105,label:'North Ridge'},{x:540,y:405,w:44,h:105,label:'South Ridge'}],
+    [{x:370,y:215,w:40,h:115,label:'West Gorge'},{x:625,y:335,w:40,h:115,label:'East Gorge'}],
+    [{x:490,y:110,w:38,h:95,label:'Upper Cliff'},{x:490,y:310,w:46,h:110,label:'Central Bastion'},{x:490,y:505,w:38,h:95,label:'Lower Cliff'}]
+  ];
+  const chosen=presets[(levelIdx-1)%presets.length];
+  blockages=chosen.map(b=>({...b}));
+}
+
+function segIntersectsRect(x1,y1,x2,y2,b){
+  const pad=16;
+  const minX=b.x-b.w/2-pad, maxX=b.x+b.w/2+pad, minY=b.y-b.h/2-pad, maxY=b.y+b.h/2+pad;
+  let t0=0, t1=1, dx=x2-x1, dy=y2-y1;
+  const checks=[[-dx,x1-minX],[dx,maxX-x1],[-dy,y1-minY],[dy,maxY-y1]];
+  for(const [p,q] of checks){
+    if(Math.abs(p)<1e-6){if(q<0)return false;}
+    else{
+      const r=q/p;
+      if(p<0){if(r>t1)return false;if(r>t0)t0=r;}
+      else{if(r<t0)return false;if(r<t1)t1=r;}
+    }
+  }
+  return t0<=t1;
+}
+
+function computeWaypoints(from,to){
+  const pts=[{x:from.x,y:from.y}];
+  for(const b of blockages){
+    if(segIntersectsRect(from.x,from.y,to.x,to.y,b)){
+      const pad=28;
+      const topY=b.y-b.h/2-pad, botY=b.y+b.h/2+pad;
+      const chooseTop = topY>45 && (Math.abs(from.y-topY)+Math.abs(to.y-topY) <= Math.abs(from.y-botY)+Math.abs(to.y-botY) || botY>=H-45);
+      const wy = chooseTop ? topY : botY;
+      pts.push({x:b.x,y:wy});
+    }
+  }
+  pts.push({x:to.x,y:to.y});
+  return pts;
+}
+
+function campaignProfile(st,i){
+ const rank=st*6+i+wins;
+ const tier=['Outpost','Village','Town','Fortress','Citadel','Capital','Stronghold'][Math.min(i,6)];
+ const layouts=[
+  [[0,0],[0,0],[0,0]],
+  [[-35,-32],[-20,18],[15,-12]],
+  [[-20,22],[20,-28],[0,30]],
+  [[-40,5],[5,-45],[25,35]],
+  [[-5,-35],[-35,35],[20,5]],
+  [[-50,-30],[12,18],[5,-30]],
+  [[-20,-25],[20,25],[-20,25]]
+ ];
+ return {rank,tier,offsets:layouts[i%layouts.length],
+  elite:st>=1||i>=4||wins>=2,heavy:st>=2||i>=5||wins>=4};
+}
+
+// 3) Fair initial power distribution: both sides start equal in power so skill & upgrade timing decide
+function rebalanceArmies(){
+ const blue=troopOnlyStrength(1),red=troopOnlyStrength(2);
+ if(!blue||!red)return;
+ const factor=blue/red;
+ for(const t of towers.filter(x=>x.owner===2)){
+  t.count=Math.max(10,Math.round(t.count*factor));
+ }
+}
+
+function applyCampaignBattle(){
+ const p=battleProfile=campaignProfile(stage,currentNation);
+ towers.forEach(t=>{
+  if(t.owner===2){
+   if(p.heavy&&t.type==='infantry'&&!t.main)t.type='elephant';
+   else if(p.elite&&t.type==='infantry'&&!t.main)t.type='cavalry';
+   const d=p.offsets[t.id%3];
+   t.x=Math.max(600,Math.min(925,t.x+d[0]));
+   t.y=Math.max(95,Math.min(555,t.y+d[1]));
+  }else if(t.owner===0){
+   t.count=Math.max(16,Math.round(t.count*(1 + Math.min(0.45, (stage*0.08 + currentNation*0.03 + wins*0.03)))));
+  }
+ });
+ rebalanceArmies();
+}
+
+function reset(){
+ towers=initial.map((t,id)=>({...t,id,acc:0,reserve:0,fireCd:0}));
+ const levelIndex = campaignMode ? (stage*6 + currentNation) : wins;
+ generateBlockages(levelIndex);
+ if(campaignMode)applyCampaignBattle();
+ else rebalanceArmies();
+ squads=[];arrows=[];particles=[];selected=null;drag=null;down=null;
+ gold=240;redGold=240;food=750;redFood=750;research=90;tech=0;amount=.5;
+ paused=true;ended=false;auto=false;speed=1;clock=0;aiClock=0;autoClock=0;enemyGrace=0;
+ $('overlay').classList.remove('hidden');
+ $('difficultyBox').classList.remove('hidden');
+ $('modalTitle').textContent=twoPlayer?'👥 2-Player Tactical Clash':'🏰 Battle of Greenvale';
+ $('modalText').textContent='Equal starting troop power! Upgrade towers strategically—pure upgrading leaves you open to rushes, while skipping upgrades loses late game. Neutral Archer Towers (🏹) fire on BOTH sides until captured.';
+ $('begin').textContent='▶ Start Battle';
+ $('speed').textContent='Speed 1×';
+ $('pause').textContent='⏸ Pause';
+ $('auto').textContent='🤖 Auto Attack: OFF';
+ updateModeUI();
+ setAmount(.5);
+ ui();
+ message('Select a tower to attack or upgrade.');
+}
+
+function updateModeUI(){
+ const mBtn=$('modeToggle'), cBtn=$('campaignModeSelect'), m1=$('modalMode1P'), m2=$('modalMode2P'), db=$('diffBtns'), rg=$('redGoldWrap');
+ if(mBtn)mBtn.textContent=twoPlayer?'👥 2P Local':'🤖 1P vs Bot';
+ if(cBtn)cBtn.textContent=twoPlayer?'👥 Mode: 2P Local':'🤖 Mode: 1P vs Bot';
+ if(m1)m1.classList.toggle('primary',!twoPlayer);
+ if(m2)m2.classList.toggle('primary',twoPlayer);
+ if(db)db.style.opacity=twoPlayer?'0.45':'1';
+ if(rg)rg.style.display=twoPlayer?'inline':'none';
+}
+
+function setAmount(v){
+ amount=v;
+ document.querySelectorAll('.amount').forEach(b=>b.classList.toggle('primary',+b.dataset.v===v));
+ $('strategy').textContent='Sending '+Math.round(v*100)+'% of troops';
+}
+
+function ui(){
+ // 1) Top meter strictly reflects TROOP strength only
+ let blue=troopOnlyStrength(1),red=troopOnlyStrength(2),pct=blue+red?Math.round(blue/(blue+red)*100):50;
+ $('blueMeter').style.width=pct+'%';
+ $('bluePct').textContent='🔵 Blue '+pct+'% · '+Math.floor(blue)+' troops';
+ $('redPct').textContent='Red '+(100-pct)+'% · '+Math.floor(red)+' troops 🔴';
+ $('winStreakBadge').textContent=twoPlayer?'👥 2-Player Mode':'🏆 Wins: '+wins+' (Lvl '+(1+wins)+')';
+ $('gold').textContent=Math.floor(gold);
+ if($('redGold'))$('redGold').textContent=Math.floor(redGold);
+ $('food').textContent=Math.floor(food);
+ $('research').textContent=Math.floor(research);
+ $('owned').textContent=towers.filter(t=>t.owner===1).length+' / '+towers.length;
+ $('army').textContent=Math.floor(armyCount(1));
+ $('enemyArmy').textContent=Math.floor(armyCount(2));
+ let income=towers.filter(t=>t.owner===1).reduce((v,t)=>v+(t.main?2.0:.5)*t.level,0);
+ let harvest=towers.filter(t=>t.owner===1).reduce((v,t)=>v+(t.main?3.6:.8)*t.level,0);
+ $('economy').innerHTML='🏰 Tower income: <b>+'+income.toFixed(1)+'/sec</b><br>🍞 Food production: <b>+'+harvest.toFixed(1)+'/sec</b>';
+ if(selected){
+  let t=selected,canControl=(t.owner===1)||(twoPlayer&&t.owner===2);
+  let pGold=t.owner===2?redGold:gold;
+  $('selection').innerHTML='<b>'+specs[t.type].icon+' '+t.n+'</b> <span class="badge">'+(t.owner===1?'BLUE':t.owner===2?'RED':'NEUTRAL')+'</span><p>🪖 '+Math.floor(t.count)+' '+specs[t.type].name+'<br>⬆ Level '+t.level+' · +'+rate(t).toFixed(2)+' troops/sec<br>⚔️ Unit strength '+troopPower(t).toFixed(2)+'×</p>';
+  $('upgrade').disabled=!canControl||pGold<cost(t)||t.level>=8;
+  $('upgrade').textContent='⬆ Upgrade ('+cost(t)+' Gold)';
+ }else{
+  $('selection').textContent='Tap any tower to inspect its army and strength.';
+  $('upgrade').disabled=true;
+  $('upgrade').textContent='⬆ Upgrade Tower';
+ }
+ $('techInfo').textContent='Research level '+tech+' · '+(tech>=4?'MAX LEVEL':'Next '+(75+tech*60)+' research points');
+ $('tech').disabled=research<75+tech*60||tech>=4;
+}
+
+function burst(x,y,color,n){for(let i=0;i<n;i++)particles.push({x,y,vx:rnd(-90,90),vy:rnd(-105,70),life:rnd(.3,.9),color})}
+
+function send(from,to,ratio=amount){
+ if(paused||ended||!from||!to||from===to||from.owner===0)return false;
+ let n=Math.floor(from.count*ratio);
+ if(n<2)return false;
+ if(from.owner===1){
+  let max=Math.floor(food/.03);
+  n=Math.min(n,max);
+  if(n<2){message('🍞 Not enough food to supply this march.');return false}
+  food-=n*.03;
+ }else if(from.owner===2&&twoPlayer){
+  let max=Math.floor(redFood/.03);
+  n=Math.min(n,max);
+  if(n<2)return false;
+  redFood-=n*.03;
+ }
+ from.count-=n;
+ const sp=specs[from.type];
+ const wps=computeWaypoints(from,to);
+ let totalDist=0;
+ for(let i=0;i<wps.length-1;i++)totalDist+=distance(wps[i],wps[i+1]);
+ const powerMult = from.owner===1 ? (1+tech*.10) : (twoPlayer ? 1 : (1 + Math.min(0.35, wins*0.04)));
+ squads.push({
+  owner:from.owner,from:from.id,to:to.id,
+  x:from.x,y:from.y,waypoints:wps,totalDist:Math.max(1,totalDist),
+  progress:0,count:n,type:from.type,speed:sp.speed,
+  power:troopPower(from)*powerMult,seed:Math.random()*1000
+ });
+ if(from.owner===1)message('⚔️ Blue sent '+n+' '+sp.name+' to '+to.n);
+ else if(twoPlayer)message('⚔️ Red sent '+n+' '+sp.name+' to '+to.n);
+ return true;
+}
+
+function resolve(s){
+ if(s.count<1)return;
+ const t=towers[s.to];
+ if(t.owner===s.owner){
+  let made=convertAtTower(t,s.count*s.power);
+  burst(t.x,t.y,'#a5e8ff',10);
+  if(s.owner===1)message('🔄 Reinforcements arrived at '+t.n+' (+'+made+').');
+  return;
+ }
+ let attack=s.count*s.power,defense=towerDefenseStrength(t);
+ if(attack>defense){
+  let previous=t.owner;
+  t.owner=s.owner;t.reserve=0;t.count=0;
+  convertAtTower(t,Math.max(troopPower(t),(attack-defense)*.75));
+  burst(t.x,t.y,s.owner===1?'#6bd6ff':'#ff7d79',40);
+  if(s.owner===1){
+   gold+=35;research+=20;
+   message('🏆 Blue captured '+t.n+'! +35 Gold.');
+  }else{
+   redGold+=35;
+   message('⚠️ Red captured '+t.n+'!');
+  }
+  if(selected===t)selected=null;
+ }else{
+  const remDef=defense-attack;
+  t.count=Math.max(1,Math.ceil(remDef/(troopPower(t)*(1+0.14*t.level)*(t.main?1.22:1))));
+  burst(t.x,t.y,'#ffd28b',25);
+  if(s.owner===1)message('⚔️ Attack repelled by '+t.n+'!');
+ }
+ checkEnd();
+}
+
+function checkEnd(){
+ if(!towers.some(t=>t.owner===2))finish(true);
+ else if(!towers.some(t=>t.owner===1))finish(false);
+}
+
+function finish(win){
+ if(win&&!twoPlayer){
+  wins++;
+  try{localStorage.setItem('roe_wins_v22',String(wins));}catch(e){}
+ }
+ if(win&&campaignMode&&!twoPlayer){
+  conquered.add(key(stage,currentNation));
+  try{localStorage.setItem('roe_campaign_india_v1',JSON.stringify([...conquered]))}catch(e){}
+ }
+ ended=true;paused=true;
+ $('overlay').classList.remove('hidden');
+ $('difficultyBox').classList.add('hidden');
+ if(twoPlayer){
+  $('modalTitle').textContent=win?'🔵 BLUE VICTORY!':'🔴 RED VICTORY!';
+  $('modalText').textContent=(win?'Blue':'Red')+' conquered the enemy kingdom! Tap below to start a rematch.';
+ }else{
+  $('modalTitle').textContent=win?'🏆 VICTORY! (Win Streak: '+wins+')':'💀 DEFEAT';
+  $('modalText').textContent=win?'Difficulty increased for your next battle! Enemy commanders will react faster and upgrade smarter.':'Balance tower upgrades with active troop defense, and capture Archer Towers early!';
+ }
+ $('begin').textContent=campaignMode&&!twoPlayer?'🌍 World Map':'↻ Play Again';
+}
+
+function updateArcherTowers(dt){
+ for(const t of towers){
+  if(t.type!=='archer')continue;
+  t.fireCd=Math.max(0,(t.fireCd||0)-dt);
+  if(t.fireCd>0)continue;
+  const range=specs.archer.range + t.level*12;
+  // 6) Uncaptured (owner===0) shoots BOTH Blue and Red squads; captured shoots opposing squads only
+  let targetSquad=null, bestDist=range;
+  for(const s of squads){
+   if(s.count<1)continue;
+   if(t.owner!==0 && s.owner===t.owner)continue;
+   const d=distance(t,s);
+   if(d<=bestDist){bestDist=d;targetSquad=s;}
+  }
+  if(targetSquad){
+   t.fireCd = Math.max(0.32, 0.85 - t.level*0.07);
+   const dmg = (1.6 + t.level*0.65);
+   arrows.push({x:t.x,y:t.y-22,tx:targetSquad.x,ty:targetSquad.y,target:targetSquad,dmg,owner:t.owner,life:0.28});
+  }
+ }
+ for(let i=arrows.length-1;i>=0;i--){
+  const a=arrows[i];
+  a.life-=dt;
+  if(a.target&&a.target.count>0){a.tx=a.target.x;a.ty=a.target.y;}
+  a.x+=(a.tx-a.x)*Math.min(1,dt*14);
+  a.y+=(a.ty-a.y)*Math.min(1,dt*14);
+  if(a.life<=0){
+   if(a.target&&a.target.count>0){
+    const killed=a.dmg/Math.max(0.8,a.target.power);
+    a.target.count=Math.max(0,a.target.count-killed);
+    burst(a.tx,a.ty,a.owner===1?'#6bd6ff':a.owner===2?'#ff7d79':'#ffe37a',5);
+   }
+   arrows.splice(i,1);
+  }
+ }
+}
+
+function getSquadPosAndAngle(s){
+ const wps=s.waypoints;
+ if(!wps||wps.length<2){
+  const a=towers[s.from],b=towers[s.to];
+  return {x:a.x+(b.x-a.x)*s.progress,y:a.y+(b.y-a.y)*s.progress,angle:Math.atan2(b.y-a.y,b.x-a.x)};
+ }
+ let targetD=s.progress*s.totalDist, acc=0;
+ for(let i=0;i<wps.length-1;i++){
+  const seg=distance(wps[i],wps[i+1]);
+  if(acc+seg>=targetD||i===wps.length-2){
+   const localT=seg>0?Math.min(1,Math.max(0,(targetD-acc)/seg)):1;
+   return {
+    x:wps[i].x+(wps[i+1].x-wps[i].x)*localT,
+    y:wps[i].y+(wps[i+1].y-wps[i].y)*localT,
+    angle:Math.atan2(wps[i+1].y-wps[i].y,wps[i+1].x-wps[i].x)
+   };
+  }
+  acc+=seg;
+ }
+ return {x:wps[0].x,y:wps[0].y,angle:0};
+}
+
+function tick(dt){
+ if(paused||ended)return;
+ dt=Math.min(dt,.05)*speed;
+ clock+=dt;aiClock+=dt;autoClock+=dt;
+ const winScale = twoPlayer ? 1 : (1 + Math.min(0.45, wins*0.05));
+
+ for(const t of towers){
+  if(t.owner!==1&&t.owner!==2)continue;
+  if(t.owner===1){
+   gold=Math.min(99999,gold+dt*(t.main?2.0:.5)*t.level);
+   food=Math.min(99999,food+dt*(t.main?3.6:.8)*t.level);
+   research=Math.min(99999,research+dt*(t.main?.30:.055)*t.level);
+  }else{
+   redGold=Math.min(99999,redGold+dt*(t.main?2.0:.5)*t.level*winScale);
+   redFood=Math.min(99999,redFood+dt*(t.main?3.6:.8)*t.level*winScale);
+  }
+  const prodMult = t.owner===2 && !twoPlayer ? ((difficulty==='easy'?.82:difficulty==='hard'?1.06:.95)*winScale) : 1;
+  t.acc+=dt*rate(t)*prodMult;
+  if(t.acc>=1){
+   let n=Math.floor(t.acc);
+   t.acc-=n;
+   if(t.owner===1){n=Math.min(n,Math.floor(food/.20));food-=n*.20;}
+   else if(twoPlayer){n=Math.min(n,Math.floor(redFood/.20));redFood-=n*.20;}
+   t.count=Math.min(1000,t.count+n);
+  }
+ }
+
+ for(let i=squads.length-1;i>=0;i--){
+  const s=squads[i];
+  if(s.count<1){squads.splice(i,1);continue;}
+  const spdMult = (s.owner===2 && !twoPlayer) ? ((difficulty==='easy'?.82:difficulty==='normal'?.95:1.05)*(1+Math.min(0.25,wins*0.03))) : 1;
+  s.progress+=dt*s.speed*spdMult/s.totalDist;
+  const pos=getSquadPosAndAngle(s);
+  s.x=pos.x;s.y=pos.y;s.angle=pos.angle;
+  if(s.progress>=1){resolve(s);squads.splice(i,1);}
+ }
+
+ updateArcherTowers(dt);
+
+ for(let i=particles.length-1;i>=0;i--){
+  const p=particles[i];
+  p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=130*dt;p.life-=dt;
+  if(p.life<=0)particles.splice(i,1);
+ }
+
+ if(enemyGrace>0)enemyGrace=Math.max(0,enemyGrace-dt);
+
+ // Smart Bot AI (disabled in 2P Local mode)
+ const baseAiInterval = difficulty==='easy'?6.5 : difficulty==='hard'?3.0 : 4.6;
+ const aiInterval = Math.max(1.8, baseAiInterval / (1 + wins*0.08));
+
+ if(!twoPlayer && enemyGrace<=0 && aiClock>=aiInterval){
+  aiClock=0;
+  // Punish greedy player who over-upgrades while leaving towers low on troops
+  const vulnerableBlue = towers.filter(t=>t.owner===1 && t.count < 22 + t.level*6);
+  const reds=towers.filter(t=>t.owner===2&&t.count>20);
+  if(reds.length){
+   const targets=towers.filter(t=>t.owner!==2);
+   let from,target;
+   let moves=[];
+   for(const r of reds)for(const t of targets){
+    const advantage=towerDefenseStrength(r)*.72/(towerDefenseStrength(t)+1);
+    const proximity=distance(r,t);
+    const greedyBonus = vulnerableBlue.includes(t) ? 1.4 : 0;
+    const archerBonus = t.type==='archer' ? 0.65 : 0;
+    const score=advantage*3 - proximity/520 + (t.main?.25:0) + greedyBonus + archerBonus;
+    moves.push({from:r,target:t,score});
+   }
+   moves.sort((a,b)=>b.score-a.score);
+   const poolSize = difficulty==='easy' ? Math.min(4,moves.length) : difficulty==='normal' ? Math.min(2,moves.length) : 1;
+   const pick = moves[Math.floor(Math.random()*poolSize)];
+   if(pick && (pick.score>0.4 || Math.random()<0.45)){from=pick.from;target=pick.target;}
+   if(from&&target)send(from,target,difficulty==='hard'?.72:difficulty==='easy'?.50:.62);
+  }
+  // Bot upgrades using its own gold economy fairly
+  let upgTarget=towers.filter(t=>t.owner===2&&t.level<7&&t.count>32).sort((a,b)=>a.level-b.level)[0];
+  if(upgTarget && redGold>=cost(upgTarget)){
+   redGold-=cost(upgTarget);
+   upgTarget.level++;
+   burst(upgTarget.x,upgTarget.y,'#ff9c88',16);
+  }
+ }
+
+ if(auto&&autoClock>=2.8){
+  autoClock=0;
+  let own=towers.filter(t=>t.owner===1&&t.count>25).sort((a,b)=>b.count*troopPower(b)-a.count*troopPower(a));
+  if(own.length){
+   let targets=towers.filter(t=>t.owner!==1).sort((a,b)=>distance(a,own[0])-distance(b,own[0]));
+   if(targets.length)send(own[0],targets[0],.75);
+  }
+ }
+}
+
+function drawBlockages(){
+ for(const b of blockages){
+  ctx.save();
+  ctx.translate(b.x,b.y);
+  ctx.fillStyle='#08161baa';
+  ctx.beginPath();
+  ctx.roundRect(-b.w/2+4,-b.h/2+6,b.w,b.h,10);
+  ctx.fill();
+  const grad=ctx.createLinearGradient(-b.w/2,-b.h/2,b.w/2,b.h/2);
+  grad.addColorStop(0,'#5d6975');
+  grad.addColorStop(1,'#38424d');
+  ctx.fillStyle=grad;
+  ctx.strokeStyle='#9cb0c2';
+  ctx.lineWidth=2.5;
+  ctx.beginPath();
+  ctx.roundRect(-b.w/2,-b.h/2,b.w,b.h,10);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle='#dce9f5';
+  ctx.font='bold 10px system-ui';
+  ctx.textAlign='center';
+  ctx.fillText('⛔',0,4);
+  ctx.restore();
+ }
+}
+
+function background(){
+ let g=ctx.createLinearGradient(0,0,1000,650);
+ g.addColorStop(0,'#284e3b');g.addColorStop(1,'#284a3e');
+ ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ for(let i=0;i<75;i++){
+  let x=(i*139+83)%1000,y=(i*223+51)%650;
+  ctx.fillStyle=i%3?'#46765b55':'#193b3a88';
+  ctx.beginPath();ctx.arc(x,y,5+i%7,0,Math.PI*2);ctx.fill();
+ }
+ ctx.strokeStyle='#d7d6b625';ctx.lineWidth=4;
+ for(let i=0;i<towers.length;i++)for(let j=i+1;j<towers.length;j++){
+  if(distance(towers[i],towers[j])<330 && !blockages.some(b=>segIntersectsRect(towers[i].x,towers[i].y,towers[j].x,towers[j].y,b))){
+   ctx.beginPath();ctx.moveTo(towers[i].x,towers[i].y);ctx.lineTo(towers[j].x,towers[j].y);ctx.stroke();
+  }
+ }
+ drawBlockages();
+}
+
+function soldier(x,y,type,owner,size=1,phase=0){
+ const color=owner===1?'#4bb9ff':'#ff646a';
+ ctx.save();ctx.translate(x,y);ctx.scale(size,size);
+ let bob=Math.sin(clock*10+phase)*1.5;ctx.translate(0,bob);
+ if(type==='elephant'){
+  ctx.fillStyle=owner===1?'#89bbdc':'#bd8b8a';ctx.fillRect(-8,-5,16,11);ctx.fillRect(3,4,4,8);ctx.fillRect(-7,4,4,8);ctx.fillRect(8,-2,6,3);ctx.fillStyle='#e5d8bd';ctx.fillRect(12,0,3,8);ctx.fillStyle=color;ctx.fillRect(-3,-12,6,8);
+ }else if(type==='cavalry'){
+  ctx.fillStyle='#bda077';ctx.fillRect(-7,-2,14,8);ctx.fillRect(4,-7,5,7);ctx.fillStyle='#e1c8a2';ctx.fillRect(-5,6,2,7);ctx.fillRect(4,6,2,7);ctx.fillStyle=color;ctx.fillRect(-3,-11,6,9);ctx.fillStyle='#f6dfbc';ctx.beginPath();ctx.arc(0,-14,3,0,7);ctx.fill();
+ }else{
+  ctx.fillStyle=color;ctx.fillRect(-4,-6,8,11);ctx.fillStyle='#ffe1b9';ctx.beginPath();ctx.arc(0,-10,4,0,7);ctx.fill();ctx.strokeStyle='#e5e7ee';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(6,-8);ctx.lineTo(8,7);ctx.stroke();ctx.fillStyle='#344a64';ctx.fillRect(-4,5,3,6);ctx.fillRect(2,5,3,6);
+ }
+ ctx.restore();
+}
+
+function drawTower(t){
+ let col=t.owner===1?'#4bb9ff':t.owner===2?'#f27073':'#d8dde6';
+ ctx.save();ctx.translate(t.x,t.y);
+
+ // Archer Tower attack range ring
+ if(t.type==='archer'){
+  const range=specs.archer.range+t.level*12;
+  ctx.strokeStyle=t.owner===0?'#ffe37a55':t.owner===1?'#4bb9ff44':'#ff7d7944';
+  ctx.lineWidth=1.5;
+  ctx.setLineDash([6,6]);
+  ctx.beginPath();ctx.arc(0,0,range,0,Math.PI*2);ctx.stroke();
+  ctx.setLineDash([]);
+ }
+
+ ctx.fillStyle='#071a20aa';ctx.beginPath();ctx.ellipse(0,19,51,17,0,0,7);ctx.fill();
+ ctx.fillStyle=t.main?'#7d8596':t.type==='elephant'?'#8d7b66':t.type==='cavalry'?'#a48a69':t.type==='archer'?'#6d8275':'#899eaa';
+ ctx.strokeStyle=col;ctx.lineWidth=4;
+
+ if(t.main){
+  ctx.fillRect(-32,-28,64,57);ctx.strokeRect(-32,-28,64,57);
+  for(let x=-35;x<36;x+=17){ctx.fillStyle='#b9c2ce';ctx.fillRect(x,-38,13,13);}
+ }else if(t.type==='archer'){
+  ctx.beginPath();ctx.moveTo(-22,28);ctx.lineTo(-15,-32);ctx.lineTo(15,-32);ctx.lineTo(22,28);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle='#d8c7a3';ctx.fillRect(-20,-37,40,8);
+ }else if(t.type==='cavalry'){
+  ctx.beginPath();ctx.moveTo(-37,-8);ctx.lineTo(0,-37);ctx.lineTo(37,-8);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle='#654e3e';ctx.fillRect(-29,-7,58,32);
+ }else if(t.type==='elephant'){
+  ctx.fillRect(-31,-14,62,43);ctx.strokeRect(-31,-14,62,43);
+  ctx.fillStyle='#bdab8c';ctx.fillRect(-17,-28,34,15);
+ }else{
+  ctx.fillRect(-26,-21,52,50);ctx.strokeRect(-26,-21,52,50);
+  ctx.fillStyle='#becbd1';ctx.fillRect(-30,-30,15,13);ctx.fillRect(15,-30,15,13);
+ }
+
+ ctx.fillStyle='#111d29';ctx.fillRect(-10,2,20,27);
+ ctx.fillStyle=col;ctx.fillRect(0,-55,3,22);
+ ctx.beginPath();ctx.moveTo(3,-55);ctx.lineTo(26,-47);ctx.lineTo(3,-41);ctx.fill();
+ ctx.font='22px serif';ctx.textAlign='center';ctx.fillText(specs[t.type].icon,0,-40);
+ ctx.font='bold 16px system-ui';ctx.fillStyle='#fff';ctx.fillText(Math.floor(t.count),0,3);
+ ctx.font='bold 13px system-ui';ctx.shadowColor='#000';ctx.shadowBlur=5;
+ ctx.fillStyle=t.owner===1?'#125b9e':t.owner===2?'#982b35':'#555c65';
+ ctx.beginPath();ctx.roundRect(-29,-88,58,22,7);ctx.fill();
+ ctx.shadowBlur=0;ctx.strokeStyle='#ffffffbb';ctx.lineWidth=1;ctx.stroke();
+ ctx.fillStyle='#fff';ctx.fillText('LEVEL '+t.level,0,-72);
+ ctx.font='bold 13px system-ui';ctx.fillStyle='#fff';ctx.shadowColor='#000';ctx.shadowBlur=5;
+ ctx.fillText(t.n,0,64);
+ ctx.restore();
+
+ if(selected===t){
+  ctx.strokeStyle='#ffe77b';ctx.lineWidth=3;ctx.setLineDash([6,5]);
+  ctx.beginPath();ctx.arc(t.x,t.y,51,0,7);ctx.stroke();ctx.setLineDash([]);
+ }
+ if(t.owner!==0){
+  let count=Math.min(4,Math.ceil(t.count/30));
+  for(let i=0;i<count;i++)soldier(t.x-21+i*14,t.y+41,t.type,t.owner,.52,i);
+ }
+}
+
+function drawSquad(s){
+ const pos=getSquadPosAndAngle(s);
+ ctx.save();ctx.translate(pos.x,pos.y);ctx.rotate(pos.angle);
+ let n=Math.min(16,Math.max(3,Math.ceil(s.count/8)));
+ for(let i=0;i<n;i++){
+  let row=Math.floor(i/4),col=i%4;
+  soldier(-row*17+(i%2)*3,(col-1.5)*16,s.type,s.owner,s.type==='elephant'?.85:.9,s.seed+i);
+ }
+ ctx.restore();
+ ctx.fillStyle='#071a2bdb';ctx.fillRect(pos.x-23,pos.y-43,46,20);
+ ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='bold 13px system-ui';
+ ctx.fillText(Math.floor(s.count),pos.x,pos.y-28);
+}
+
+function drawArrows(){
+ for(const a of arrows){
+  ctx.save();
+  ctx.strokeStyle=a.owner===1?'#6bd6ff':a.owner===2?'#ff7d79':'#ffe37a';
+  ctx.lineWidth=2.5;
+  const ang=Math.atan2(a.ty-a.y,a.tx-a.x);
+  ctx.beginPath();
+  ctx.moveTo(a.x,a.y);
+  ctx.lineTo(a.x-Math.cos(ang)*14,a.y-Math.sin(ang)*14);
+  ctx.stroke();
+  ctx.restore();
+ }
+}
+
+function positionUpgrade(){
+ let b=$('quickUpgrade');
+ const canControl=selected && (selected.owner===1 || (twoPlayer && selected.owner===2));
+ if(!canControl||paused||ended){b.classList.add('hidden');return;}
+ let r=c.getBoundingClientRect(),ar=c.parentElement.getBoundingClientRect();
+ b.classList.remove('hidden');
+ let px=r.left-ar.left+(selected.x*camera.scale+camera.ox)*r.width/c.width;
+ let py=r.top-ar.top+((selected.y-120)*camera.scale+camera.oy)*r.height/c.height;
+ let bw=b.offsetWidth||150,bh=b.offsetHeight||40;
+ px=Math.max(bw/2+6,Math.min(ar.width-bw/2-6,px));
+ if(py<bh/2+8)py=r.top-ar.top+((selected.y+108)*camera.scale+camera.oy)*r.height/c.height;
+ py=Math.max(bh/2+6,Math.min(ar.height-bh/2-6,py));
+ b.style.left=px+'px';b.style.top=py+'px';
+ let price=cost(selected),pGold=selected.owner===2?redGold:gold;
+ $('upgradeNext').textContent='↑'+Math.min(8,selected.level+1);
+ $('upgradePrice').textContent=selected.level>=8?'MAX':price;
+ $('upgradeTroopPrice').textContent=selected.level>=8?'MAX':troopUpgradeCost(selected);
+ $('upgradeGold').disabled=selected.level>=8||pGold<price;
+ $('upgradeTroops').disabled=selected.level>=8||selected.count<troopUpgradeCost(selected);
+}
+
+function render(){
+ updateCamera();
+ positionUpgrade();
+ ctx.setTransform(1,0,0,1,0,0);
+ ctx.fillStyle="#183b32";
+ ctx.fillRect(0,0,c.width,c.height);
+ ctx.save();
+ ctx.setTransform(camera.scale,0,0,camera.scale,camera.ox,camera.oy);
+ background();
+ for(let t of towers)drawTower(t);
+ for(let s of squads)drawSquad(s);
+ drawArrows();
+ for(let p of particles){ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,4,4);}
+ ctx.globalAlpha=1;
+ if(drag){
+  ctx.strokeStyle='#ffe77b';ctx.lineWidth=5;ctx.setLineDash([11,7]);
+  ctx.beginPath();ctx.moveTo(drag.from.x,drag.from.y);ctx.lineTo(drag.x,drag.y);ctx.stroke();ctx.setLineDash([]);
+  let a=Math.atan2(drag.y-drag.from.y,drag.x-drag.from.x);
+  ctx.fillStyle='#ffe77b';ctx.beginPath();ctx.moveTo(drag.x,drag.y);ctx.lineTo(drag.x-18*Math.cos(a-.55),drag.y-18*Math.sin(a-.55));ctx.lineTo(drag.x-18*Math.cos(a+.55),drag.y-18*Math.sin(a+.55));ctx.fill();
+  const hover=dragTarget(drag.x,drag.y,drag.from);
+  if(hover){
+   ctx.save();ctx.strokeStyle='#61ffab';ctx.fillStyle='#61ffab22';ctx.lineWidth=5;ctx.setLineDash([]);
+   ctx.beginPath();ctx.arc(hover.x,hover.y,62,0,Math.PI*2);ctx.fill();ctx.stroke();
+   ctx.fillStyle='#d6ffe7';ctx.textAlign='center';ctx.font='bold 17px system-ui';
+   ctx.fillText('RELEASE ✓',hover.x,hover.y-105);ctx.restore();
+  }else{
+   ctx.save();ctx.strokeStyle='#ffdc6c';ctx.lineWidth=3;ctx.beginPath();ctx.arc(drag.x,drag.y,17,0,Math.PI*2);ctx.stroke();ctx.restore();
+  }
+ }
+ ctx.fillStyle='#0a1e2cc9';ctx.fillRect(12,12,340,45);
+ ctx.textAlign='left';ctx.fillStyle='#fff';ctx.font='bold 14px system-ui';
+ ctx.fillText(twoPlayer?'👥 2P Mode: Both Blue & Red can drag/upgrade':'⚔️ Capture Archer Towers & enemy Main Castle',20,30);
+ ctx.font='12px system-ui';
+ ctx.fillText('Tap or drag your tower → target tower',20,47);
+ ctx.restore();
+}
+
+function dragTarget(x,y,from){
+ let options=towers.filter(t=>t!==from).map(t=>({t,d:distance(t,{x,y})})).sort((a,b)=>a.d-b.d);
+ return options.length&&options[0].d<=68?options[0].t:null;
+}
+function coords(e){
+ let r=c.getBoundingClientRect();
+ return{x:((e.clientX-r.left)*c.width/r.width-camera.ox)/camera.scale,y:((e.clientY-r.top)*c.height/r.height-camera.oy)/camera.scale};
+}
+
+function canOwnControl(t){return t && (t.owner===1 || (twoPlayer && t.owner===2));}
+
+c.addEventListener('pointerdown',e=>{
+ if(paused||ended)return;
+ e.preventDefault();
+ c.setPointerCapture(e.pointerId);
+ let p=coords(e),t=getTower(p.x,p.y);
+ down={p,t};
+ if(!t){selected=null;drag=null;ui();return;}
+ if(canOwnControl(t)){
+  // In 2P mode, if Blue tower is selected and user taps Red tower directly, send attack instead of switching selection
+  if(twoPlayer && selected && canOwnControl(selected) && selected.owner!==t.owner){
+   return;
+  }
+  drag={from:t,x:p.x,y:p.y};
+  selected=t;
+ }else if(!selected || !canOwnControl(selected)){
+  selected=t;
+ }
+ ui();
+});
+
+c.addEventListener('pointermove',e=>{if(drag){let p=coords(e);drag.x=p.x;drag.y=p.y;}});
+
+c.addEventListener('pointerup',e=>{
+ if(!down)return;
+ let p=coords(e),target=(drag?dragTarget(p.x,p.y,drag.from):null)||getTower(p.x,p.y),moved=distance(p,down.p)>22;
+ if(drag&&moved&&target&&target!==drag.from){
+  send(drag.from,target);drag=null;down=null;ui();return;
+ }
+ drag=null;
+ if(target){
+  if(selected && canOwnControl(selected) && target!==selected && (!twoPlayer || target.owner!==selected.owner)){
+   send(selected,target);
+  }else{
+   selected=target;
+   message((target.owner===1?'Blue':target.owner===2?'Red':'Neutral')+' '+target.n+': '+Math.floor(target.count)+' '+specs[target.type].name);
+  }
+ }
+ down=null;ui();
+});
+c.addEventListener('pointercancel',()=>{drag=null;down=null;ui();});
+
+function troopUpgradeCost(t){
+ const infantryBase=Math.ceil(22+t.level*16)*(t.main?1.75:1);
+ const factor=t.type==='cavalry'?0.80:t.type==='elephant'?0.65:1;
+ return Math.ceil(infantryBase*factor);
+}
+
+function upgradeSelected(method){
+ if(!selected || !canOwnControl(selected) || selected.level>=8)return;
+ let t=selected,g=cost(t),n=troopUpgradeCost(t);
+ if(method==='gold'){
+  if(t.owner===1){if(gold<g){message('Not enough Blue gold. Need '+g+'.');return;}gold-=g;}
+  else{if(redGold<g){message('Not enough Red gold. Need '+g+'.');return;}redGold-=g;}
+ }else{
+  if(t.count<n){message('Not enough troops in '+t.n+'. Need '+n+'.');return;}
+  t.count-=n;
+ }
+ t.level++;
+ burst(t.x,t.y,'#ffe39a',22);
+ message('⬆ '+t.n+' upgraded to level '+t.level+'!');
+ ui();
+}
+
+document.addEventListener('pointerdown',e=>{
+ if(!selected||!$('campaign').classList.contains('hidden'))return;
+ if(e.target.closest('#quickUpgrade')||e.target===c)return;
+ if(e.target.closest('button,select,.overlay'))return;
+ selected=null;drag=null;ui();
+});
+
+$('upgrade').onclick=()=>upgradeSelected('gold');
+$('upgradeGold').onclick=e=>{e.stopPropagation();upgradeSelected('gold');};
+$('upgradeTroops').onclick=e=>{e.stopPropagation();upgradeSelected('troops');};
+$('tech').onclick=()=>{let v=75+tech*60;if(research>=v&&tech<4){research-=v;tech++;message('🧪 Research level '+tech+': marching armies gain +'+(tech*10)+'% attack power.');ui();}};
+document.querySelectorAll('.amount').forEach(b=>b.onclick=()=>setAmount(+b.dataset.v));
+$('auto').onclick=()=>{auto=!auto;$('auto').textContent='🤖 Auto Attack: '+(auto?'ON':'OFF');};
+$('pause').onclick=()=>{if(ended)return;paused=!paused;$('pause').textContent=paused?'▶ Resume':'⏸ Pause';};
+$('speed').onclick=()=>{speed=speed===1?2:speed===2?3:1;$('speed').textContent='Speed '+speed+'×';};
+$('restart').onclick=()=>{if(confirm('Start a new battle?'))reset();};
+
+function toggleTwoPlayer(forceVal){
+ twoPlayer = typeof forceVal==='boolean' ? forceVal : !twoPlayer;
+ if(twoPlayer)campaignMode=false;
+ updateModeUI();
+ reset();
+ if(twoPlayer)$('campaign').classList.add('hidden');
+}
+$('modeToggle').onclick=()=>toggleTwoPlayer();
+$('campaignModeSelect').onclick=()=>toggleTwoPlayer(true);
+$('modalMode1P').onclick=()=>toggleTwoPlayer(false);
+$('modalMode2P').onclick=()=>toggleTwoPlayer(true);
+
+document.querySelectorAll('[data-difficulty]').forEach(b=>b.onclick=()=>{
+ difficulty=b.dataset.difficulty;
+ document.querySelectorAll('[data-difficulty]').forEach(x=>x.classList.toggle('primary',x===b));
+ ui();
+});
+
+$('begin').onclick=()=>{
+ if(ended&&campaignMode&&!twoPlayer){showCampaign();return;}
+ if(ended)reset();
+ if(!campaignMode)rebalanceArmies();
+ enemyGrace=twoPlayer?0:{easy:14,normal:7,hard:3}[difficulty];
+ paused=false;
+ $('overlay').classList.add('hidden');
+ $('pause').textContent='⏸ Pause';
+ message(twoPlayer?'2-Player Battle started! Blue vs Red!':'Battle started! Watch out for neutral Archer Towers!');
+ ui();
+};
+
+function loop(now){
+ let dt=(now-last)/1000;last=now;
+ tick(dt);render();
+ if(Math.floor(now/180)!==Math.floor((now-dt*1000)/180))ui();
+ requestAnimationFrame(loop);
+}
+
+const campaignStages=[
+ {name:'District',regions:['Home Fort','North Farms','East Market','South Ridge','West Quarry','River Camp','Old Citadel'],required:5},
+ {name:'State',regions:['Home District','Northern District','Eastern District','Southern District','Western District','Capital District','Frontier District'],required:5},
+ {name:'India',regions:['Home State','North Region','West Region','Central Region','East Region','South Region','National Capital'],required:5},
+ {name:'Borders',regions:['Home Nation','Western Frontier','Northern Frontier','Eastern Frontier','Southern Sea','Island Passage','Final Stronghold'],required:6}
+];
+const polygons=['60,45 280,25 330,150 220,220 70,190','285,25 520,35 540,180 330,150','540,35 760,50 780,210 540,180','70,195 220,225 300,365 60,395','225,225 335,155 540,185 520,390 305,365','545,185 785,215 760,395 525,390','330,155 540,185 525,390 305,365 225,225'];
+const centers=[[173,115],[414,90],[655,120],[154,310],[398,285],[658,290],[355,213]];
+let conquered=new Set();try{conquered=new Set(JSON.parse(localStorage.getItem('roe_campaign_india_v1')||'[]'))}catch(e){}
+let currentNation=1,campaignMode=false,stage=0;
+let battleProfile=null;
+const key=(st,i)=>st+':'+i;
+const cleared=st=>campaignStages[st].regions.slice(1).filter((_,i)=>conquered.has(key(st,i+1))).length;
+const unlocked=st=>st===0||cleared(st-1)>=campaignStages[st-1].required;
+const adjacent=(a,b)=>a===0||b===0||Math.abs(a-b)===1||[ [1,4],[2,4],[3,4],[4,5],[4,6],[2,6],[5,6] ].some(([x,y])=>a===x&&b===y||a===y&&b===x);
+
+function showCampaign(){
+ twoPlayer=false;updateModeUI();paused=true;
+ $('campaign').classList.remove('hidden');$('overlay').classList.add('hidden');
+ renderNations();
+}
+
+function renderNations(){
+ const st=campaignStages[stage];const tabs=$('stageTabs');tabs.innerHTML='';
+ campaignStages.forEach((v,i)=>{
+  const b=document.createElement('button');
+  b.textContent=['🏘️','🏞️','🇮🇳','🌐'][i]+' '+v.name;
+  b.disabled=!unlocked(i);
+  if(stage===i)b.classList.add('primary');
+  b.onclick=()=>{stage=i;renderNations();};
+  tabs.appendChild(b);
+ });
+ const grid=$('nationGrid');grid.className='districtMap';grid.innerHTML='';
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ svg.setAttribute('viewBox','0 0 840 430');svg.setAttribute('role','img');svg.setAttribute('aria-label',st.name+' territory map');
+ const ns='http://www.w3.org/2000/svg';
+ st.regions.forEach((name,i)=>{
+  const owned=i===0||conquered.has(key(stage,i));
+  const accessible=owned||st.regions.some((_,j)=>(j===0||conquered.has(key(stage,j)))&&adjacent(i,j));
+  const poly=document.createElementNS(ns,'polygon');
+  poly.setAttribute('points',polygons[i]);
+  poly.setAttribute('class',owned?'owned':accessible?'target':'locked');
+  if(!owned&&accessible){poly.style.cursor='pointer';poly.addEventListener('click',()=>startRegion(i));}
+  svg.appendChild(poly);
+  const [x,y]=centers[i];
+  const label=document.createElementNS(ns,'text');
+  label.setAttribute('x',x);label.setAttribute('y',y);label.setAttribute('text-anchor','middle');
+  const lines=name.split(' ');
+  const line1=document.createElementNS(ns,'tspan');line1.setAttribute('x',x);line1.textContent=(owned?'🔵 ':accessible?'⚔️ ':'🔒 ')+lines.slice(0,1).join(' ');label.appendChild(line1);
+  const line2=document.createElementNS(ns,'tspan');line2.setAttribute('x',x);line2.setAttribute('dy','19');line2.textContent=lines.slice(1).join(' ');label.appendChild(line2);
+  svg.appendChild(label);
+ });
+ grid.appendChild(svg);
+ $('campaignStatus').textContent='Win Streak: '+wins+' · Enemy AI scales with every win! · '+st.name+' conquered: '+(cleared(stage)+1)+'/7 · Capture '+st.required+' areas to unlock next stage.';
+}
+
+function startRegion(i){
+ currentNation=i;campaignMode=true;twoPlayer=false;
+ difficulty=$('campaignDifficulty').value;
+ reset();
+ $('campaign').classList.add('hidden');
+ $('difficultyBox').classList.add('hidden');
+ $('modalTitle').textContent='⚔️ '+campaignStages[stage].regions[i];
+ $('modalText').textContent='Mission: '+battleProfile.tier+' · Win Streak '+wins+' · Equal starting troop strength ('+Math.floor(troopOnlyStrength(1))+' vs '+Math.floor(troopOnlyStrength(2))+'). Beware of level blockages and neutral Archer Towers!';
+ $('begin').textContent='▶ Fight';
+}
+
+$('worldMap').textContent='🇮🇳 District Map';
+$('worldMap').onclick=showCampaign;
+$('campaignReset').onclick=()=>{if(confirm('Reset all conquered kingdoms and win streak?')){conquered.clear();wins=0;localStorage.removeItem('roe_campaign_india_v1');localStorage.removeItem('roe_wins_v22');renderNations();}};
+
+reset();showCampaign();requestAnimationFrame(loop);
+})();
+
+(function(){
+ const btn=document.getElementById('fullScreenBattle');
+ const arena=document.querySelector('.arena');
+ if(!btn||!arena)return;
+ btn.addEventListener('click',async()=>{
+   try{
+     if(document.fullscreenElement){await document.exitFullscreen();}
+     else if(arena.requestFullscreen){await arena.requestFullscreen();}
+     else if(arena.webkitRequestFullscreen){arena.webkitRequestFullscreen();}
+   }catch(e){btn.title='Fullscreen not supported in this browser';}
+ });
+ document.addEventListener('fullscreenchange',()=>{btn.textContent=document.fullscreenElement?'⤢':'⛶';});
+})();
+</script></body></html>
