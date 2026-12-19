@@ -15,11 +15,32 @@ main{max-width:1200px;margin:20px auto;padding:0 16px;display:grid;grid-template
 .fighter{font-size:clamp(72px,15vw,130px);position:relative;filter:drop-shadow(0 8px 8px #000);animation:bob .8s ease-in-out infinite alternate}.fighter.attacker{animation:charge .75s ease-in-out both}.fighter.defender{animation:hit .9s ease-in-out both}.vs{font-size:25px;font-weight:1000;color:var(--gold);text-shadow:0 0 18px #f5ca64}.weapon{position:absolute;font-size:44px;right:-20px;top:8px;transform:rotate(-25deg)}.blast{position:absolute;font-size:clamp(65px,15vw,140px);opacity:0;animation:blast .75s .35s ease-out both;filter:drop-shadow(0 0 22px #ffb347)}.battle-caption{position:absolute;bottom:20px;left:10px;right:10px;text-align:center;font-size:clamp(15px,3vw,22px);font-weight:950;color:#ffe4a3;text-shadow:0 3px 10px #000}.battle-close{position:absolute;top:12px;right:12px;background:#ffffff18}.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;animation:flash .4s .35s}.shake{animation:shake .35s .4s}
 @keyframes fade{from{opacity:0}to{opacity:1}}@keyframes bob{to{transform:translateY(-9px)}}@keyframes charge{0%{transform:translateX(0)}55%{transform:translateX(34px) scale(1.12)}100%{transform:translateX(28px)}}@keyframes hit{0%,35%{transform:translateX(0) rotate(0)}65%{transform:translateX(28px) rotate(18deg)}100%{transform:translateX(70px) rotate(60deg);opacity:0}}@keyframes blast{0%{opacity:0;transform:scale(.1) rotate(-30deg)}35%{opacity:1;transform:scale(1.35) rotate(10deg)}100%{opacity:0;transform:scale(1.9)}}@keyframes flash{0%{opacity:0}20%{opacity:.6}100%{opacity:0}}@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 @media(max-width:800px){main{grid-template-columns:1fr;max-width:650px}.side{order:2}.board-wrap{padding:8px}.sq .piece{font-size:clamp(28px,9vw,56px)}header{padding:12px}.board-head{font-size:11px}}
+
+/* Stable board footprint: pieces and battle effects never resize the chess grid. */
+.board-wrap{min-width:0}.board{width:min(100%,min(66vh,660px));height:auto;aspect-ratio:1;flex:none;margin-inline:auto;contain:layout paint}
+.sq{aspect-ratio:1;overflow:hidden}.piece{pointer-events:none}
+#battle{padding:12px}.arena{isolation:isolate}
+.arena:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at center,#233d5d 0,#070d18 72%);z-index:-1}
+.fighter.attacker{z-index:2}.fighter.defender{z-index:2}
+.weapon{font-size:clamp(34px,7vw,64px);right:-30px;top:0}
+.effect-layer{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.effect-layer .bolt{position:absolute;font-size:clamp(50px,12vw,110px);filter:drop-shadow(0 0 18px #9eeaff);animation:boltStrike .8s ease-out both}
+.effect-layer .bullet{position:absolute;font-size:clamp(35px,7vw,65px);animation:bulletFire .65s ease-out both}
+.effect-layer .stomp{position:absolute;font-size:clamp(85px,18vw,170px);animation:stomp .8s ease-in both}
+.effect-layer .spark{position:absolute;font-size:clamp(55px,10vw,100px);animation:magicBurst .9s ease-out both}
+.effect-layer.queen-flash{background:#fff;animation:queenFlash .9s ease-out both}
+@keyframes boltStrike{0%{opacity:0;transform:translateY(-100px) scale(.5)}25%{opacity:1}100%{opacity:0;transform:translateY(90px) scale(1.4)}}
+@keyframes bulletFire{0%{opacity:0;transform:translateX(-100px) scale(.5)}25%{opacity:1}100%{opacity:0;transform:translateX(240px) scale(1.25)}}
+@keyframes stomp{0%{opacity:0;transform:translateY(-160px) scale(.7)}45%{opacity:1;transform:translateY(0) scale(1.15)}70%{transform:translateY(10px) scale(1.25)}100%{opacity:0;transform:translateY(45px) scale(1.5)}}
+@keyframes magicBurst{0%{opacity:0;transform:scale(.15) rotate(-40deg)}45%{opacity:1;transform:scale(1.4) rotate(15deg)}100%{opacity:0;transform:scale(2.2) rotate(35deg)}}
+@keyframes queenFlash{0%{opacity:0}12%{opacity:.98}38%{opacity:.65}100%{opacity:0}}
+@media(max-width:800px){.board{width:min(100%,min(62vh,660px))}.board-wrap{display:flex;flex-direction:column}.sq .piece{font-size:clamp(28px,9vw,56px)}}
+@media(prefers-reduced-motion:reduce){.fighter,.blast,.effect-layer *{animation-duration:.01ms!important}}
 </style></head><body>
 <header><div class="brand">♟ A2Z <span>CHESS ARENA</span></div><a href="index.html">← Entertainment</a></header>
 <main><section class="board-wrap"><div class="board-head"><span>LOCAL TWO-PLAYER • CLASSIC RULES</span><span id="moveCount">MOVE 1</span></div><div class="board" id="board" aria-label="Chess board"></div><div class="actions"><button class="primary" id="newGame">↻ New Game</button><button id="undo">↶ Undo</button><button id="soundBtn">🔊 Sound ON</button><button id="flip">⇅ Flip Board</button></div><div class="legend">Select a piece, then tap a highlighted square. Legal moves only. Captures trigger a short cinematic piece-versus-piece animation and sound effect.</div></section>
 <aside class="side"><div class="status" id="status"><span class="turn">White</span> to move</div><h2>Battle log</h2><div class="moves" id="moves"><div class="legend">Your moves will appear here…</div></div><div class="note">♙ Pawn • ♖ Rook • ♘ Knight • ♗ Bishop • ♕ Queen • ♔ King<br>Castling, en passant, check, checkmate and promotion are supported. This is a local pass-and-play game on one device.</div></aside></main>
-<div id="battle"><div class="arena" id="arena"><button class="battle-close" id="skip">Skip ✕</button><div class="fighter attacker" id="attacker">♙</div><div class="vs">VS</div><div class="fighter defender" id="defender">♟</div><div class="blast" id="blast">💥</div><div class="flash"></div><div class="battle-caption" id="caption">CAPTURE!</div></div></div>
+<div id="battle"><div class="arena" id="arena"><button class="battle-close" id="skip">Skip ✕</button><div class="fighter attacker" id="attacker">♙</div><div class="vs">VS</div><div class="fighter defender" id="defender">♟</div><div class="blast" id="blast">💥</div><div class="effect-layer" id="effectLayer"></div><div class="flash"></div><div class="battle-caption" id="caption">CAPTURE!</div></div></div>
 <script>
 const game=new Chess(), board=document.getElementById('board'), statusEl=document.getElementById('status');
 const glyph={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟'};
@@ -33,6 +54,27 @@ function render(){board.innerHTML='';let squares=order();squares.forEach((sq,i)=
 function updateStatus(){let msg=game.in_checkmate()?'CHECKMATE — '+(game.turn()==='w'?'Black':'White')+' wins!':game.in_draw()?'DRAW — game over':game.in_check()?(game.turn()==='w'?'White':'Black')+' is in CHECK':(game.turn()==='w'?'White':'Black')+' to move';statusEl.textContent=msg;document.getElementById('moveCount').textContent='MOVE '+(Math.floor(game.history().length/2)+1);let h=game.history();let rows='';for(let i=0;i<h.length;i+=2)rows+='<div class="move-row"><span>'+(i/2+1)+'.</span><span>'+h[i]+'</span><span>'+(h[i+1]||'')+'</span></div>';document.getElementById('moves').innerHTML=rows||'<div class="legend">Your moves will appear here…</div>'}
 function tap(sq){if(game.game_over())return;let p=game.get(sq);if(selected&&legal.some(m=>m.to===sq)){makeMove(selected,sq);return}if(p&&p.color===game.turn()){selected=sq;legal=game.moves({square:sq,verbose:true});sfx('move')}else{selected=null;legal=[]}render()}
 function makeMove(from,to){let target=game.get(to);let promotion='q';if(game.get(from)?.type==='p'&&(to[1]==='8'||to[1]==='1')){let ans=prompt('Promote pawn to: q (Queen), r (Rook), b (Bishop), n (Knight)','q');promotion=(ans||'q').toLowerCase();if(!['q','r','b','n'].includes(promotion))promotion='q'}let moving=game.get(from);let move=game.move({from,to,promotion});if(!move)return;lastMove={from,to};selected=null;legal=[];if(target){sfx('capture');showBattle(moving,target)}else{sfx('move')}render()}
-function showBattle(a,d){let panel=document.getElementById('battle'),att=document.getElementById('attacker'),def=document.getElementById('defender'),blast=document.getElementById('blast'),arena=document.getElementById('arena');let key=p=>p.color+p.type;att.textContent=glyph[key(a)];def.textContent=glyph[key(d)];att.className='fighter attacker';def.className='fighter defender';blast.style.animation='none';void blast.offsetWidth;blast.style.animation='';let weapon={p:'🗡️',r:'💣',n:'⚔️',b:'✨',q:'⚡',k:'👑'};let w=document.createElement('span');w.className='weapon';w.textContent=weapon[a.type];att.append(w);document.getElementById('caption').textContent=names[a.type].toUpperCase()+' TAKES '+names[d.type].toUpperCase()+'!';panel.classList.add('show');arena.classList.remove('shake');void arena.offsetWidth;arena.classList.add('shake');tone(105,.24,'sawtooth',.14);tone(55,.35,'triangle',.15,.1);tone(880,.12,'square',.03,.17);setTimeout(()=>{panel.classList.remove('show');w.remove()},1350)}
+function showBattle(a,d){
+ const panel=document.getElementById('battle'),att=document.getElementById('attacker'),def=document.getElementById('defender'),blast=document.getElementById('blast'),arena=document.getElementById('arena'),layer=document.getElementById('effectLayer');
+ const key=p=>p.color+p.type;att.textContent=glyph[key(a)];def.textContent=glyph[key(d)];att.className='fighter attacker';def.className='fighter defender';layer.className='effect-layer';layer.innerHTML='';
+ blast.style.animation='none';void blast.offsetWidth;blast.style.animation='';
+ const weapon={p:'🔫',r:'💥',n:'🔫',b:'✨',q:'⚡',k:'🛡️'};
+ let w=document.createElement('span');w.className='weapon';w.textContent=weapon[a.type];att.append(w);
+ const caption={p:'PAWN FIRES — TARGET CAPTURED!',r:'ROOK STOMPS THE OPPONENT!',n:'KNIGHT SHOTGUN BLAST!',b:'BISHOP CASTS A LIGHTNING SPELL!',q:'QUEEN UNLEASHES FULL-SCREEN LIGHTNING!',k:'KING’S ROYAL ENERGY STRIKE!'};
+ document.getElementById('caption').textContent=caption[a.type];
+ const add=(symbol,cls,left,top)=>{let e=document.createElement('span');e.className=cls;e.textContent=symbol;e.style.left=left;e.style.top=top;layer.append(e)};
+ if(a.type==='q'){layer.classList.add('queen-flash');for(let i=0;i<9;i++)add('⚡','bolt',(8+i*10)+'%',(i%3*10)+'%');}
+ else if(a.type==='b'){add('✨','spark','40%','28%');add('⚡','bolt','54%','4%');}
+ else if(a.type==='r'){add('🦶','stomp','43%','4%');add('💥','spark','48%','52%');}
+ else if(a.type==='n'){add('🔫','bullet','34%','43%');add('💥','spark','65%','38%');}
+ else if(a.type==='p'){add('🔫','bullet','34%','43%');add('💥','spark','65%','38%');}
+ else {add('👑','spark','43%','24%');add('⚡','bolt','52%','3%');}
+ panel.classList.add('show');arena.classList.remove('shake');void arena.offsetWidth;arena.classList.add('shake');
+ if(a.type==='q'){tone(90,.45,'sawtooth',.16);tone(1200,.5,'sine',.08,.08);tone(650,.45,'triangle',.08,.2)}
+ else if(a.type==='b'){tone(520,.22,'sine',.07);tone(980,.32,'sawtooth',.08,.12)}
+ else if(a.type==='r'){tone(65,.4,'sawtooth',.18);tone(48,.35,'triangle',.16,.12)}
+ else {tone(95,.16,'sawtooth',.17);tone(55,.28,'triangle',.16,.1);tone(880,.1,'square',.04,.18)}
+ setTimeout(()=>{panel.classList.remove('show');w.remove();layer.innerHTML='';layer.className='effect-layer'},1500);
+}
 document.getElementById('newGame').onclick=()=>{game.reset();selected=null;legal=[];lastMove=null;render()};document.getElementById('undo').onclick=()=>{game.undo();selected=null;legal=[];lastMove=null;render()};document.getElementById('flip').onclick=()=>{flipped=!flipped;render()};document.getElementById('soundBtn').onclick=e=>{sound=!sound;e.target.textContent=sound?'🔊 Sound ON':'🔇 Sound OFF';if(sound)sfx('move')};document.getElementById('skip').onclick=()=>document.getElementById('battle').classList.remove('show');render();
 </script></body></html>
