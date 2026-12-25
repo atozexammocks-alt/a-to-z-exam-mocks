@@ -1781,6 +1781,138 @@ async function extract(){
     totalDetected = 0;
     uploadedCount = 0;
   } else {
+    totalDetected = qs.length;
+  }
+  lastExtractedPdfFile = f;
+  render();
+  
+  try {
+    if(f.size > 250*1024*1024) throw Error("This PDF is over 250 MB. Split it into smaller files to avoid browser memory failure.");
+    $("status").textContent = "📄 Reading PDF structure…";
+    let u = new Uint8Array(await f.arrayBuffer());
+    sourcePdfBytes = u.slice().buffer;
+    sourcePdfDoc = null;
+    
+    if(!folderPaths.length){ try{ await loadFolders("private", $("ePath"), $("eStatus")); }catch(_){} }
+    let libraryList = folderPaths.length ? folderPaths.join(" | ") : "(No Library folders available yet)";
+    if(!window.pdfjsLib) throw Error("PDF viewer failed to load.");
+    pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js";
+    let pdfDoc = await getSourcePdfDoc();
+    let totalPages = pdfDoc.numPages || 1;
+    let lim = Number($("max").value) || 0;
+    
+    // Build small page segments to keep each response complete and recoverable.
+    var segments = [];
+    if(mode === "range"){
+      var startP = Math.max(1, Math.min(totalPages, Number($("pageStart").value) || 1));
+      var endP = Math.max(startP, Math.min(totalPages, Number($("pageEnd").value) || totalPages));
+      segments.push({start: startP, end: endP, desc: "pages " + startP + "–" + endP});
+    } else {
+      // Process in small batches. If one page is bad, it is isolated and later pages still run.
+      var chunkSpan = totalPages <= 8 ? 1 : 2;
+      for(var s = 1; s <= totalPages; s += chunkSpan){
+        var e = Math.min(totalPages, s + chunkSpan - 1);
+        segments.push({start: s, end: e, desc: "pages " + s + "–" + e});
+      }
+    }
+    
+    var allExtractedQuestions = [];
+    var failedPdfPages = [];
+    function isFatalGeminiError(err){
+      return /API key|permission denied|HTTP 401|HTTP 403|HTTP 429|All Gemini models failed|quota|billing/i.test(String(err && err.message ? err.message : err));
+    }
+    async function extractSegmentReliably(seg, remainingLimit){
+      try {
+        var chunk = await splitPdfRangeBase64(seg.start, seg.end);
+        return await extractNativePdfBatch(key, chunk.base64, seg.start, seg.end, totalPages, remainingLimit, libraryList, chunk.images || null);
+      } catch(batchError) {
+        if(isFatalGeminiError(batchError)) throw batchError;
+        var batchMessage = String(batchError && batchError.message ? batchError.message : batchError);
+        if(seg.end <= seg.start){
+          failedPdfPages.push({page:seg.start,error:batchMessage});
+          console.warn("[A2Z PDF Import] Skipping unreadable page",seg.start,batchMessage);
+          return [];
+        }
+        var mid = Math.floor((seg.start + seg.end) / 2);
+        $("status").textContent = "↻ Issue on pages " + seg.start + "–" + seg.end + "; isolating page and continuing…";
+        var left = await extractSegmentReliably({start:seg.start,end:mid}, remainingLimit);
+        var rightLimit = remainingLimit ? Math.max(1, remainingLimit - left.length) : 250;
+        var right = (remainingLimit && left.length >= remainingLimit) ? [] : await extractSegmentReliably({start:mid+1,end:seg.end}, rightLimit);
+        return left.concat(right);
+      }
+    }
+    for(var si = 0; si < segments.length; si++){
+      if(lim && allExtractedQuestions.length >= lim) break;
+      var seg = segments[si];
+      var progressText = segments.length > 1 ? (" [" + (si + 1) + "/" + segments.length + " " + seg.desc + "]") : "";
+      $("status").textContent = "🤖 AI (" + ACTIVE_GEMINI_MODEL + ") is reading " + seg.desc + progressText + "…";
+      $("batchProgress").textContent = segments.length > 1 ? (" Batch " + (si + 1) + "/" + segments.length + " (" + seg.desc + ")") : "";
+      var remainingLimit = lim ? Math.max(1, lim - allExtractedQuestions.length) : 250;
+      var segList = [];
+      try {
+        segList = await extractSegmentReliably(seg, remainingLimit);
+      } catch(segmentError) {
+        if(isFatalGeminiError(segmentError)) throw segmentError;
+        failedPdfPages.push({page:seg.start,error:String(segmentError && segmentError.message ? segmentError.message : segmentError)});
+        console.warn("[A2Z PDF Import] Batch skipped; continuing with next batch",seg,segmentError);
+      }
+      if(Array.isArray(segList) && segList.length){
+        segList.forEach(function(item){
+          var rawP = Number(item.page);
+          if(!item.page || isNaN(rawP) || rawP < seg.start || rawP > seg.end) item.page = seg.start;
+          allExtractedQuestions.push(item);
+        });
+      }
+    }
+    
+    if(!allExtractedQuestions || !allExtractedQuestions.length){
+      var failedSummary = failedPdfPages.length ? " Unreadable page(s): " + failedPdfPages.map(function(x){return x.page;}).join(", ") + "." : "";
+      throw Error("No questions detected in the selected pages. Make sure the PDF contains readable exam questions." + failedSummary);
+    }
+    
+    $("status").textContent = "🔍 Processing and normalizing " + allExtractedQuestions.length + " questions…";
+    allExtractedQuestions = repairObviousMergedQuestions(allExtractedQuestions);
+    
+    for(var ni = 0; ni < allExtractedQuestions.length; ni++){
+      var rawQ = allExtractedQuestions[ni];
+      var absolutePage = Math.max(1, Math.min(totalPages, Number(rawQ.page || 1)));
+      var nq = normalizePageQuestion(rawQ, ni, absolutePage);
+      nq.sourcePage = String(absolutePage);
+      nq.qType = inferQuestionType(nq);
+      nq.text = questionTextWithoutDuplicatedTable(nq);
+      
+      cleanQuestionOptions(nq);
+      var recovered = recoverOptionsFromStem(nq.text, nq.options);
+      nq.text = recovered.text;
+      nq.options = recovered.options;
+      nq.qType = inferQuestionType(nq);
+      nq.answer = normaliseMCQAnswer(nq, nq.answer || nq.finalAnswer || "");
+      nq.finalAnswer = nq.answer;
+      nq._chronologicalIndex = qs.length + 1;
+      applyFlagChoice(nq, nq.flagChoice);
+      
+      if(!String(nq.text || "").trim()) continue;
+      
+      // Prevent duplicates ONLY by question text content, NEVER by question number alone!
+      // (This ensures Section B, Part 2, and multi-segment questions like 19-37 are NEVER dropped!)
+      function qFingerprint(questionText, questionOptions){
+        var stem = String(questionText || "").normalize("NFKC").replace(/[^\p{L}\p{N}]+/gu, "").toLowerCase();
+        var opts = (Array.isArray(questionOptions) ? questionOptions : []).map(function(v){
+          return String(v || "").normalize("NFKC").replace(/[^\p{L}\p{N}]+/gu, "").toLowerCase();
+        }).join("|");
+        return stem + "::" + opts;
+      }
+      var fp = qFingerprint(nq.text, nq.options);
+      if(fp && qs.some(function(x){ return String(x.sourcePage || x.page || "") === String(nq.sourcePage || nq.page || "") && qFingerprint(x.text, x.options) === fp; })) continue;
+      
+      // If question number is repeated across sections or segments, assign unique chronological number
+      if(qs.some(x => String(x.no || "").trim().toLowerCase() === String(nq.no || "").trim().toLowerCase())){
+        nq.no = String(qs.length + 1);
+      }
+      
+      qs.push(nq);
+    }
+    
     var destinationMode=$("defaultLibraryMode").value||"private";
     var duplicateScanError="";
     $("status").textContent="🔎 Checking extracted questions against Library…";
@@ -1798,10 +1930,10 @@ async function extract(){
     $("generateSolutions").disabled = false;
     if(failedPdfPages.length){
       var failedList = failedPdfPages.map(function(x){return x.page;}).filter(function(v,i,a){return a.indexOf(v)===i;}).sort(function(a,b){return a-b;});
-      $("status").textContent = "⚠️ Extracted " + qs.length + " question(s); "+duplicateCount+" possible duplicate(s) found. Could not read PDF page(s): " + failedList.join(", ") + ". Other pages were processed; retry those pages separately."+(duplicateScanError?" Library duplicate scan unavailable: "+duplicateScanError:"");
+      $("status").textContent = "⚠️ Extracted " + qs.length + " question(s). Could not read PDF page(s): " + failedList.join(", ") + ". Other pages were processed; retry those pages separately.";
       showSaveToast("⚠️ " + qs.length + " questions extracted; " + failedList.length + " page(s) need retry.",true);
     } else {
-      $("status").textContent = duplicateScanError ? ("✔ Extracted "+qs.length+" question(s), but Library duplicate scan could not run: "+duplicateScanError) : ("✔ Extracted " + qs.length + " question(s). "+duplicateCount+" possible duplicate(s) found in Library; review the yellow warnings below."); 
+      $("status").textContent = duplicateScanError ? ("✔ Extracted "+qs.length+" question(s), but Library duplicate scan could not run: "+duplicateScanError) : ("✔ Extracted " + qs.length + " question(s). "+duplicateCount+" possible duplicate(s) found in Library; review the yellow warnings below.");
       showSaveToast(duplicateScanError?"⚠️ Questions extracted; Library duplicate scan unavailable.":"✔ "+qs.length+" questions extracted. "+duplicateCount+" possible Library duplicate(s) flagged.",!!duplicateScanError);
     }
     
