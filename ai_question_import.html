@@ -3,7 +3,9 @@
 <style>
 body{margin:0;background:#060911;color:#f8fafc;font:13px system-ui}.nav{height:52px;background:#0b1120;border-bottom:1px solid #1e293b;display:flex;align-items:center;justify-content:space-between;padding:0 12px}.nav a{color:#cbd5e1;text-decoration:none;border:1px solid #334155;padding:7px 10px;border-radius:6px;font-weight:800}.wrap{max-width:1400px;margin:auto;padding:14px}.hero,.card{background:#0b1120;border:1px solid #334155;border-radius:10px;padding:12px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}.btn,input,select,textarea{background:#0f172a;color:#fff;border:1px solid #334155;border-radius:7px;padding:8px}.btn{font-weight:800;cursor:pointer;pointer-events:auto!important;user-select:none;-webkit-user-select:none;touch-action:manipulation}.blue{background:#0369a1;border-color:#38bdf8}.green{background:#047857;border-color:#10b981}.red{background:#991b1b;border-color:#ef4444}.purple{background:#6d28d9;border-color:#a78bfa}.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:12px}.q{font-size:14px;line-height:1.6;white-space:pre-wrap;margin-top:8px}.math-content mjx-container:not([display="true"]){display:inline-block!important;margin:0 2px!important;vertical-align:-0.15em!important}.math-content mjx-container[display="true"]{margin:.5em 0!important;text-align:center!important}.opt{padding:6px;background:#07101f;border:1px solid #1e293b;border-radius:5px;margin-top:5px}.options-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:8px;align-items:start}.options-grid>.opt{min-width:0;overflow-wrap:anywhere;margin-top:0}.options-grid .option-edit-row{grid-template-columns:minmax(0,1fr) auto!important}@media(max-width:480px){.options-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.options-grid .opt{font-size:12px}}.muted{color:#94a3b8}.pathbox{margin-top:8px;padding:8px;background:#07101f;border:1px solid #334155;border-radius:7px}.pathrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.pathrow select{flex:1;min-width:220px}.pathhint{font-size:10px;color:#94a3b8}.figure-required{margin-top:8px;padding:8px;border:1px solid #f59e0b;background:#451a03;color:#fde68a;border-radius:7px;font-weight:900}.figure-preview{margin-top:8px;padding:8px;border:1px dashed #f59e0b;background:#1c1917;border-radius:7px}.figure-preview img{max-width:100%;max-height:360px;display:block;margin:auto;border-radius:5px}.suggestbox{margin-top:7px;padding:7px;border:1px dashed #38bdf8;background:#082f49;border-radius:7px}.flag-suggest{margin-top:7px;padding:6px;border:1px solid #334155;background:#07101f;border-radius:7px}.flag-suggest-title{font-size:10px;color:#cbd5e1;font-weight:900;margin-bottom:5px}.flag-suggest-actions{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.flag-suggest-btn{padding:5px 3px;border:1px solid #334155;background:#0f172a;color:#cbd5e1;border-radius:5px;font-size:9px;font-weight:800;cursor:pointer;text-align:center}.flag-suggest-btn.active{border-color:#38bdf8;box-shadow:0 0 0 1px #38bdf8 inset}.flag-suggest-btn.easy.active{background:#064e3b;color:#a7f3d0;border-color:#10b981}.flag-suggest-btn.hard.active{background:#7f1d1d;color:#fecaca;border-color:#ef4444}.flag-suggest-btn.important.active{background:#78350f;color:#fde68a;border-color:#f59e0b}.flag-suggest-btn.normal.active{background:#1e3a8a;color:#bfdbfe;border-color:#3b82f6}.flag-suggest-btn.nonimportant.active{background:#334155;color:#e2e8f0;border-color:#64748b}@media(max-width:700px){.flag-suggest-actions{grid-template-columns:repeat(3,1fr)}}.suggest-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.import-progress{pointer-events:none;position:fixed;top:60px;left:50%;transform:translateX(-50%);z-index:1001;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100vw - 20px);padding:7px 8px;background:rgba(11,17,32,.96);border:1px solid #475569;border-radius:11px;box-shadow:0 10px 30px rgba(0,0,0,.45);backdrop-filter:blur(6px)}.progress-chip{background:#07101f;border:1px solid #334155;border-radius:8px;padding:7px 10px;font-size:11px;font-weight:800;white-space:nowrap}.progress-chip b{color:#38bdf8}@media(max-width:700px){.import-progress{top:58px;gap:5px;padding:5px;max-width:calc(100vw - 10px)}.progress-chip{padding:6px 7px;font-size:10px}}.toast{position:fixed;right:16px;bottom:16px;z-index:1000;min-width:260px;max-width:calc(100vw - 32px);background:#052e1b;border:1px solid #10b981;color:#ecfdf5;border-radius:10px;padding:10px 13px;box-shadow:0 12px 35px rgba(0,0,0,.45);font-weight:800;display:none}.toast.show{display:block;animation:toastIn .18s ease-out}.toast.error{background:#450a0a;border-color:#ef4444}.save-progress{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(12px);background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:10px;padding:9px 14px;font-size:12px;font-weight:800;z-index:10050;opacity:0;pointer-events:none;transition:.18s}.save-progress.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .saved-popup{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.94);z-index:3000;display:none;min-width:280px;max-width:calc(100vw - 40px);padding:18px 24px;text-align:center;background:#052e1b;border:2px solid #10b981;color:#ecfdf5;border-radius:14px;box-shadow:0 18px 55px rgba(0,0,0,.55);font-size:17px;font-weight:900;pointer-events:none}.saved-popup.show{display:block;animation:savedPopupIn .16s ease-out}.saved-popup.error{background:#450a0a;border-color:#ef4444;color:#fef2f2}@keyframes savedPopupIn{from{opacity:0;transform:translate(-50%,-50%) scale(.90)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}@keyframes toastIn{from{transform:translateY(8px);opacity:0}to{transform:translateY(0);opacity:1}}.settings{display:grid;grid-template-columns:180px 1fr 180px;gap:8px;margin-top:10px}.aiq-review-card{padding:0;overflow:hidden}.review-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-width:0}.review-left{padding:16px;background:#08101d;min-width:0}.student-review{min-width:0;padding:16px;border-left:1px solid #334155}.review-left,.student-review{width:100%;box-sizing:border-box}.review-left{padding:16px;background:#08101d;min-width:0}.review-title{font-size:15px;font-weight:900;margin-bottom:8px}.student-review{min-width:0;padding:16px;border-top:1px solid #334155}.student-head{display:flex;justify-content:space-between;gap:8px;align-items:center;padding-bottom:9px;border-bottom:1px solid #334155}.student-text{padding:10px 0;border-bottom:1px solid #334155}.student-image{padding-top:10px}.student-image-title{font-weight:900;margin-bottom:6px}.student-image .figure-preview{margin-top:0}.student-image .figure-preview img{max-height:430px}.keep-tools{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;padding:9px;border:1px solid #334155;border-radius:8px;background:#07101f}.keep-tools b{width:100%;font-size:10px;color:#94a3b8}.keep-state{font-size:10px;font-weight:900;color:#38bdf8;width:100%}.keep-tools .btn.selected{box-shadow:0 0 0 2px #fff inset}.review-meta{padding:8px 12px;border-top:1px solid #334155}@media(max-width:850px){.review-layout{grid-template-columns:1fr}.review-left{border-right:0;border-bottom:1px solid #334155}.student-review{border-left:0}.student-head{align-items:flex-start;flex-direction:column}}textarea{width:100%;max-width:100%;box-sizing:border-box;resize:vertical;overflow:auto;white-space:pre-wrap}.field{display:flex;flex-direction:column;gap:3px}.field label{font-size:10px;color:#94a3b8;font-weight:800}@media(max-width:700px){.grid,.settings{grid-template-columns:1fr}}
-.review-controls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.control-block label{display:block;font-size:12px;font-weight:700;margin-bottom:4px}.control-block select,.control-block input{width:100%;box-sizing:border-box;background:#0f172a;border:1px solid #334155;color:#fff;border-radius:6px;padding:8px;font-size:13px}.control-block.full{grid-column:1/-1}@media(max-width:850px){.review-controls{grid-template-columns:1fr}.control-block.full{grid-column:auto}}.visual-blocks{display:grid;gap:7px;margin-top:8px}.visual-slot{padding:8px;border:1px dashed #38bdf8;border-radius:7px;background:#061827}.visual-slot img{max-width:100%;max-height:260px;display:block;margin:6px auto}.option-visual{margin-top:5px;padding:6px;border:1px dashed #a78bfa;border-radius:6px;background:#120d24}.option-visual img{max-width:100%;max-height:220px;display:block;margin:5px auto}.inline-figure-tools{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}.figure-missing{font-size:11px;color:#fbbf24;font-weight:800}.insert-figure-row{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin-top:7px}.mini-btn{padding:5px 7px;font-size:11px}.figure-index{font-size:10px;color:#94a3b8;font-weight:800}@media(max-width:700px){.visual-slot img,.option-visual img{max-height:180px}}.table-preview{margin-top:8px;overflow:auto;border:1px solid #334155;border-radius:7px;background:#020617}.table-preview table{border-collapse:collapse;width:100%;font-size:12px}.table-preview th,.table-preview td{border:1px solid #475569;padding:6px 8px;vertical-align:top}.table-preview th{background:#172033;font-weight:900}.matrix-preview{margin-top:8px;padding:10px;overflow:auto;border:1px solid #334155;border-radius:7px;background:#020617}.visual-type-badge{display:inline-block;margin-left:5px;padding:2px 6px;border-radius:999px;border:1px solid #475569;font-size:9px;font-weight:900;color:#cbd5e1}.visual-type-table{border-color:#10b981;color:#a7f3d0}.visual-type-matrix{border-color:#38bdf8;color:#bae6fd}.visual-type-graph{border-color:#a78bfa;color:#ddd6fe}.visual-type-diagram{border-color:#f59e0b;color:#fde68a}.visual-type-function{border-color:#60a5fa;color:#bfdbfe}.visual-region-card{margin-top:7px;padding:7px;border:1px dashed #64748b;border-radius:7px;background:#07101f}.visual-region-card img{max-width:100%;max-height:260px;display:block;margin:6px auto}.visual-region-tools{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}.visual-region-missing{font-size:13px;color:#fde68a;font-weight:900;background:#451a03;border:2px solid #f59e0b;border-radius:8px;padding:10px;margin:8px 0;display:block}.question-figure-alert{margin:9px 0;padding:11px;border:2px solid #f59e0b;border-radius:9px;background:#451a03;color:#fde68a;font-weight:900}.question-figure-alert .alert-sub{font-size:11px;font-weight:600;margin-top:4px;color:#fed7aa}.question-figure-choice{margin:10px 0 12px;padding:10px;border:1px dashed #f59e0b;border-radius:9px;background:#211708}.question-figure-choice-title{font-weight:900;color:#fde68a;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.figure-type-note{font-size:10px;font-weight:700;color:#cbd5e1}.question-figure-choice-note{font-size:11px;color:#fed7aa;margin-top:5px;line-height:1.5}.figure-action-row{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}.figure-action-row .btn{font-size:12px}.btn-figure-generate{background:#6d28d9;border-color:#c4b5fd}.btn-figure-crop{background:#047857;border-color:#6ee7b7}.extraction-assets{margin-top:8px;padding:8px;border:1px solid #334155;border-radius:7px;background:#07101f}.extraction-assets-title{font-weight:900;color:#cbd5e1;margin-bottom:5px}.table-edit-grid{display:grid;gap:5px;margin-top:6px}.table-edit-grid textarea{min-height:38px}.visual-controls{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}.visual-controls select{min-width:130px}.solution-preview{white-space:normal;overflow-wrap:anywhere}.question-code{white-space:pre;overflow:auto;max-width:100%;padding:10px;border:1px solid #334155;border-radius:8px;background:#020617;color:#e2e8f0;font:12px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}.question-code code{white-space:pre}.solution-code{white-space:pre;overflow:auto;max-width:100%;padding:10px;border:1px solid #334155;border-radius:8px;background:#020617;color:#e2e8f0;font:12px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}.solution-code code{white-space:pre}.solution-preview mjx-container[display="true"]{margin:.65em 0!important;text-align:left!important}.solution-preview br+br{display:block;content:"";margin-top:.55em}.review-left button,.student-review button,.pathbox button,.ai-solution-box button{pointer-events:auto!important;position:relative;z-index:2}.review-left input,.review-left select,.review-left textarea{pointer-events:auto!important;position:relative;z-index:2}.import-review-settings label{display:flex;gap:5px;align-items:center;font-size:11px;color:#cbd5e1;max-width:100%}.import-review-settings input{accent-color:#0ea5e9}</style><script>
+.review-controls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.control-block label{display:block;font-size:12px;font-weight:700;margin-bottom:4px}.control-block select,.control-block input{width:100%;box-sizing:border-box;background:#0f172a;border:1px solid #334155;color:#fff;border-radius:6px;padding:8px;font-size:13px}.control-block.full{grid-column:1/-1}@media(max-width:850px){.review-controls{grid-template-columns:1fr}.control-block.full{grid-column:auto}}.visual-blocks{display:grid;gap:7px;margin-top:8px}.visual-slot{padding:8px;border:1px dashed #38bdf8;border-radius:7px;background:#061827}.visual-slot img{max-width:100%;max-height:260px;display:block;margin:6px auto}.option-visual{margin-top:5px;padding:6px;border:1px dashed #a78bfa;border-radius:6px;background:#120d24}.option-visual img{max-width:100%;max-height:220px;display:block;margin:5px auto}.inline-figure-tools{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}.figure-missing{font-size:11px;color:#fbbf24;font-weight:800}.insert-figure-row{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin-top:7px}.mini-btn{padding:5px 7px;font-size:11px}.figure-index{font-size:10px;color:#94a3b8;font-weight:800}@media(max-width:700px){.visual-slot img,.option-visual img{max-height:180px}}.table-preview{margin-top:8px;overflow:auto;border:1px solid #334155;border-radius:7px;background:#020617}.table-preview table{border-collapse:collapse;width:100%;font-size:12px}.table-preview th,.table-preview td{border:1px solid #475569;padding:6px 8px;vertical-align:top}.table-preview th{background:#172033;font-weight:900}.matrix-preview{margin-top:8px;padding:10px;overflow:auto;border:1px solid #334155;border-radius:7px;background:#020617}.visual-type-badge{display:inline-block;margin-left:5px;padding:2px 6px;border-radius:999px;border:1px solid #475569;font-size:9px;font-weight:900;color:#cbd5e1}.visual-type-table{border-color:#10b981;color:#a7f3d0}.visual-type-matrix{border-color:#38bdf8;color:#bae6fd}.visual-type-graph{border-color:#a78bfa;color:#ddd6fe}.visual-type-diagram{border-color:#f59e0b;color:#fde68a}.visual-type-function{border-color:#60a5fa;color:#bfdbfe}.visual-region-card{margin-top:7px;padding:7px;border:1px dashed #64748b;border-radius:7px;background:#07101f}.visual-region-card img{max-width:100%;max-height:260px;display:block;margin:6px auto}.visual-region-tools{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}.visual-region-missing{font-size:13px;color:#fde68a;font-weight:900;background:#451a03;border:2px solid #f59e0b;border-radius:8px;padding:10px;margin:8px 0;display:block}.question-figure-alert{margin:9px 0;padding:11px;border:2px solid #f59e0b;border-radius:9px;background:#451a03;color:#fde68a;font-weight:900}.question-figure-alert .alert-sub{font-size:11px;font-weight:600;margin-top:4px;color:#fed7aa}.question-figure-choice{margin:10px 0 12px;padding:10px;border:1px dashed #f59e0b;border-radius:9px;background:#211708}.question-figure-choice-title{font-weight:900;color:#fde68a;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.figure-type-note{font-size:10px;font-weight:700;color:#cbd5e1}.question-figure-choice-note{font-size:11px;color:#fed7aa;margin-top:5px;line-height:1.5}.figure-action-row{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}.figure-action-row .btn{font-size:12px}.btn-figure-generate{background:#6d28d9;border-color:#c4b5fd}.btn-figure-crop{background:#047857;border-color:#6ee7b7}.extraction-assets{margin-top:8px;padding:8px;border:1px solid #334155;border-radius:7px;background:#07101f}.extraction-assets-title{font-weight:900;color:#cbd5e1;margin-bottom:5px}.table-edit-grid{display:grid;gap:5px;margin-top:6px}.table-edit-grid textarea{min-height:38px}.visual-controls{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}.visual-controls select{min-width:130px}.solution-preview{white-space:normal;overflow-wrap:anywhere}.question-code{white-space:pre;overflow:auto;max-width:100%;padding:10px;border:1px solid #334155;border-radius:8px;background:#020617;color:#e2e8f0;font:12px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}.question-code code{white-space:pre}.solution-code{white-space:pre;overflow:auto;max-width:100%;padding:10px;border:1px solid #334155;border-radius:8px;background:#020617;color:#e2e8f0;font:12px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}.solution-code code{white-space:pre}.solution-preview mjx-container[display="true"]{margin:.65em 0!important;text-align:left!important}.solution-preview br+br{display:block;content:"";margin-top:.55em}.review-left button,.student-review button,.pathbox button,.ai-solution-box button{pointer-events:auto!important;position:relative;z-index:2}.review-left input,.review-left select,.review-left textarea{pointer-events:auto!important;position:relative;z-index:2}.import-review-settings label{display:flex;gap:5px;align-items:center;font-size:11px;color:#cbd5e1;max-width:100%}.import-review-settings input{accent-color:#0ea5e9}
+.duplicate-alert{margin:9px 0;padding:11px;border:2px solid #f59e0b;background:#451a03;color:#fef3c7;border-radius:9px}.duplicate-alert strong{color:#fde68a}.duplicate-old{margin-top:7px;padding:8px;background:#1c1917;border:1px solid #92400e;border-radius:7px;white-space:pre-wrap;max-height:180px;overflow:auto}.duplicate-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.duplicate-alert .muted{color:#fcd34d}
+</style><script>
 window.MathJax = {
   tex: {
     inlineMath: [["\\(", "\\)"], ["$", "$"]],
@@ -55,6 +57,7 @@ window.MathJax = {
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-storage-compat.js"></script><script>
 const cfg={apiKey:"AIzaSyAE7T5cToJKcoUQcj_-GZrQfBBF7Q_KMX0",authDomain:"physicsvault-80a10.firebaseapp.com",projectId:"physicsvault-80a10",storageBucket:"physicsvault-80a10.firebasestorage.app",messagingSenderId:"1043166507399",appId:"1:1043166507399:web:634efdac6f109273d42322"},$=id=>document.getElementById(id),email=()=>String(localStorage.getItem("ExamVault_Teacher_Email")||"").trim().toLowerCase(),tid=e=>e.replace(/[^a-zA-Z0-9_-]/g,"_"),norm=v=>String(v||"").split("/").map(x=>x.trim()).filter(Boolean).join(" / "),esc=s=>String(s??"").replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m])),KEY="A2Z_GEMINI_API_KEY";
 let qs=[],editing=-1,sourcePdfFile=null,lastExtractedPdfFile=null,sourcePdfDoc=null,sourcePdfBytes=null,cropStart=null,cropEnd=null,cropPage=1,folderPaths=[],folderTrees={private:[],central:[],group:[]},cropSelecting=false,cropVisualStart=null,cropVisualEnd=null,cropTarget="question",totalDetected=0,uploadedCount=0,toastTimer=null;
+let duplicateLibraryQuestions=[],duplicateScanMode="",duplicateScanReady=false;
 async function getSourcePdfDoc(){if(sourcePdfDoc)return sourcePdfDoc;if(!sourcePdfFile)throw Error("Original PDF is not available. Select the same PDF again.");if(!window.pdfjsLib)throw Error("PDF.js failed to load.");pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js";if(!sourcePdfBytes)sourcePdfBytes=await sourcePdfFile.arrayBuffer();sourcePdfDoc=await pdfjsLib.getDocument({data:new Uint8Array(sourcePdfBytes.slice(0))}).promise;return sourcePdfDoc;}
 function tree(d){if(Array.isArray(d.libraryTree)&&d.libraryTree.length)return d.libraryTree;return(Array.isArray(d.mainFolders)?d.mainFolders:[]).map(n=>({name:String(n),children:(d.subFolders&&Array.isArray(d.subFolders[n])?d.subFolders[n]:[]).map(x=>({name:String(x),children:[]}))}));}
 function paths(ns,p="",o=[]){(ns||[]).forEach(n=>{let x=String(n.name||"").trim(),z=p?p+" / "+x:x;if(x){o.push(z);paths(n.children,z,o)}});return o}
@@ -673,6 +676,50 @@ function normalizeQuestionSourceMetadata(q){
   }
   return q;
 }
+
+// Compare extracted questions against existing questions in the selected Library.
+function duplicateTextKey(value){
+ return String(value||"").normalize("NFKC").toLowerCase().replace(/<[^>]*>/g," ").replace(/\\\(|\\\)|\\\[|\\\]/g," ").replace(/\\(?:text|mathrm|mathbf|mathit|frac|sqrt|left|right|begin|end)\b/g," ").replace(/[^\p{L}\p{N}]+/gu," ").replace(/\s+/g," ").trim();
+}
+function duplicateSimilarity(a,b){
+ var A=duplicateTextKey(a),B=duplicateTextKey(b);if(!A||!B)return 0;if(A===B)return 1;
+ if(Math.min(A.length,B.length)>24&&(A.includes(B)||B.includes(A)))return Math.min(A.length,B.length)/Math.max(A.length,B.length);
+ var sa=new Set(A.split(" ")),sb=new Set(B.split(" ")),common=0;sa.forEach(function(t){if(sb.has(t))common++;});
+ var j=common/(sa.size+sb.size-common||1),contain=common/Math.min(sa.size,sb.size||1);
+ return Math.min(sa.size,sb.size)>=6?Math.max(j,contain*0.88):j;
+}
+function questionTextForDuplicate(q){return String(q&&(q.text||q.qText||q.questionText||q.question)||"").trim();}
+async function loadDuplicateLibrary(mode){
+ var em=email();if(!em)throw Error("Teacher login not found; sign in before checking Library duplicates.");
+ var db=await firebaseReady(),snap=await db.collection("questions").get();
+ var all=snap.docs.map(function(d){return Object.assign({id:d.id},d.data()||{});});
+ duplicateLibraryQuestions=all.filter(function(q){
+  if(q.isDeleted===true)return false;
+  var owner=String(q.ownerEmail||q.creatorEmail||q.createdBy||q.teacherEmail||"").trim().toLowerCase();
+  var central=q.central===true||q.isCentral===true||q.libraryMode==="central"||q.targetLibrary==="central";
+  var group=q.group===true||q.libraryMode==="group"||q.targetLibrary==="group";
+  if(mode==="private")return !central&&!group&&(!owner||owner===em);
+  if(mode==="central")return central;if(mode==="group")return group;return false;
+ });
+ duplicateScanMode=mode;duplicateScanReady=true;
+}
+function findLibraryDuplicate(q){
+ if(!duplicateScanReady)return null;var text=questionTextForDuplicate(q),key=duplicateTextKey(text),best=null;
+ if(key.split(" ").length<4)return null;
+ duplicateLibraryQuestions.forEach(function(old){var oldText=questionTextForDuplicate(old);if(!oldText)return;var score=duplicateSimilarity(text,oldText);
+  if(score>=0.76&&(!best||score>best.score))best={id:old.id||"",text:oldText,path:String(old.folderPath||old.folder||""),score:score};
+ });return best;
+}
+function refreshQuestionDuplicate(i){var q=qs[i];if(!q)return;q._duplicateMatch=findLibraryDuplicate(q);q._duplicateDecision="";}
+function duplicateAlertHtml(q,i){
+ var d=q._duplicateMatch;if(!d||q._duplicateDecision==="keep")return "";
+ return '<div class="duplicate-alert"><div><strong>⚠️ Possible duplicate detected in your Library</strong> — '+Math.round(d.score*100)+'% text match</div>'+
+ '<div class="muted" style="margin-top:4px">Already present in '+(duplicateScanMode==="central"?"Central":duplicateScanMode==="group"?"Group":"Private")+' Library'+(d.path?' • 📁 '+esc(d.path):'')+'. Compare both versions before saving.</div>'+
+ '<div class="duplicate-old"><b>Existing Library question:</b><br>'+esc(d.text)+'</div>'+
+ '<div class="duplicate-actions"><button type="button" class="btn red mini-btn" data-a="duplicate-skip" data-i="'+i+'">Skip — already exists</button><button type="button" class="btn green mini-btn" data-a="duplicate-keep" data-i="'+i+'">Keep as a separate question</button></div>'+
+ '<div class="muted" style="margin-top:6px">Edit the scanned text above and press “Apply Text” to re-check. This warning does not change the existing Library question.</div></div>';
+}
+
 function render(){
   qs.forEach(normalizeQuestionSourceMetadata);
   updateProgress();
@@ -698,7 +745,7 @@ function render(){
       '<input id="path-edit-'+i+'" type="text" value="'+esc(activePath)+'" aria-label="Editable folder path for question '+esc(q.no)+'" style="box-sizing:border-box;width:100%;margin-top:7px;background:#0f172a;border:1px solid #475569;color:#fff;border-radius:7px;padding:9px">'+
       '<div class="row" style="margin-top:7px"><button type="button" class="btn purple" data-a="apply-path" data-i="'+i+'">✓ Apply Edited Path</button><button type="button" class="btn" data-a="use-ai-path" data-i="'+i+'">↩ Keep AI Path</button></div>'+
       '<div class="pathhint">'+(q._manualFolderPath?'✏️ Manual path active; this exact path will be saved.':'🤖 AI path selected; you can override it whenever you want.')+'</div>'+flagSuggestionHtml(i,q,flagChoice)+'</div></div>';
-    var left='<div class="review-left"><div class="review-title">Q'+esc(q.no)+' — OCR Text</div>'+
+    var left='<div class="review-left"><div class="review-title">Q'+esc(q.no)+' — OCR Text</div>'+duplicateAlertHtml(q,i)+
       '<textarea class="main-ocr-editor" data-ocr-i="'+i+'" spellcheck="false">'+esc(q.text||"")+'</textarea>'+
       '<div class="row" style="margin-top:8px"><button type="button" class="btn blue" data-a="apply-text" data-i="'+i+'">✓ Apply Text</button><button type="button" class="btn purple" data-a="refresh-question" data-i="'+i+'" style="font-weight:900" title="PDF से इस सवाल को दोबारा स्कैन और री-एक्सट्रैक्ट करें">🔄 Re-extract with AI</button></div>'+
       '<div class="review-controls"><div class="control-block full"><label>Question Type — select or correct the detected type</label><select class="q-type-control" data-i="'+i+'">'+
@@ -907,7 +954,7 @@ async function saveQ(i){
     pendingQuestion.cropImage=pendingQuestion.cropImage||"";
     pendingQuestion.figureImage=pendingQuestion.figureImage||"";
   }
-  let q=qs[i];if(!q)throw Error("Question data is missing. Please re-open this question and try again.");var primaryQuestionImage=q.cropImage||q.figureImage||(Array.isArray(q.visualRegions)&&q.visualRegions.find(function(v){return v&&v.image})||{}).image||(Array.isArray(q.contentBlocks)&&q.contentBlocks.find(function(v){return v&&v.image})||{}).image;if(!q.cropImage&&(q.contentMode==="image"||q.contentMode==="both")&&primaryQuestionImage)q.cropImage=primaryQuestionImage;if(!String(q.text||"").trim()&&!(q.cropImage&&(q.contentMode==="image"||q.contentMode==="both")))throw Error("Question text is empty. For an image-only question, crop the complete question and select Image Only before saving.");if((q.contentMode==="image"||q.contentMode==="both")&&!q.cropImage)throw Error("Image + Text is selected, but no question image was found. Use Re-crop Question or add the question figure before saving.");let em = email();
+  let q=qs[i];if(!q)throw Error("Question data is missing. Please re-open this question and try again.");if(q._duplicateMatch&&q._duplicateDecision!=="keep")throw Error("Possible duplicate found in your Library. Choose Skip if it already exists, or Keep as a separate question if you want to save it anyway.");var primaryQuestionImage=q.cropImage||q.figureImage||(Array.isArray(q.visualRegions)&&q.visualRegions.find(function(v){return v&&v.image})||{}).image||(Array.isArray(q.contentBlocks)&&q.contentBlocks.find(function(v){return v&&v.image})||{}).image;if(!q.cropImage&&(q.contentMode==="image"||q.contentMode==="both")&&primaryQuestionImage)q.cropImage=primaryQuestionImage;if(!String(q.text||"").trim()&&!(q.cropImage&&(q.contentMode==="image"||q.contentMode==="both")))throw Error("Question text is empty. For an image-only question, crop the complete question and select Image Only before saving.");if((q.contentMode==="image"||q.contentMode==="both")&&!q.cropImage)throw Error("Image + Text is selected, but no question image was found. Use Re-crop Question or add the question figure before saving.");let em = email();
   if(!em){
     em = prompt("Teacher email is required to save to Library. Please enter your email:") || "";
     em = String(em).trim().toLowerCase();
@@ -1734,138 +1781,11 @@ async function extract(){
     totalDetected = 0;
     uploadedCount = 0;
   } else {
-    totalDetected = qs.length;
-  }
-  lastExtractedPdfFile = f;
-  render();
-  
-  try {
-    if(f.size > 250*1024*1024) throw Error("This PDF is over 250 MB. Split it into smaller files to avoid browser memory failure.");
-    $("status").textContent = "📄 Reading PDF structure…";
-    let u = new Uint8Array(await f.arrayBuffer());
-    sourcePdfBytes = u.slice().buffer;
-    sourcePdfDoc = null;
-    
-    if(!folderPaths.length){ try{ await loadFolders("private", $("ePath"), $("eStatus")); }catch(_){} }
-    let libraryList = folderPaths.length ? folderPaths.join(" | ") : "(No Library folders available yet)";
-    if(!window.pdfjsLib) throw Error("PDF viewer failed to load.");
-    pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js";
-    let pdfDoc = await getSourcePdfDoc();
-    let totalPages = pdfDoc.numPages || 1;
-    let lim = Number($("max").value) || 0;
-    
-    // Build small page segments to keep each response complete and recoverable.
-    var segments = [];
-    if(mode === "range"){
-      var startP = Math.max(1, Math.min(totalPages, Number($("pageStart").value) || 1));
-      var endP = Math.max(startP, Math.min(totalPages, Number($("pageEnd").value) || totalPages));
-      segments.push({start: startP, end: endP, desc: "pages " + startP + "–" + endP});
-    } else {
-      // Process in small batches. If one page is bad, it is isolated and later pages still run.
-      var chunkSpan = totalPages <= 8 ? 1 : 2;
-      for(var s = 1; s <= totalPages; s += chunkSpan){
-        var e = Math.min(totalPages, s + chunkSpan - 1);
-        segments.push({start: s, end: e, desc: "pages " + s + "–" + e});
-      }
-    }
-    
-    var allExtractedQuestions = [];
-    var failedPdfPages = [];
-    function isFatalGeminiError(err){
-      return /API key|permission denied|HTTP 401|HTTP 403|HTTP 429|All Gemini models failed|quota|billing/i.test(String(err && err.message ? err.message : err));
-    }
-    async function extractSegmentReliably(seg, remainingLimit){
-      try {
-        var chunk = await splitPdfRangeBase64(seg.start, seg.end);
-        return await extractNativePdfBatch(key, chunk.base64, seg.start, seg.end, totalPages, remainingLimit, libraryList, chunk.images || null);
-      } catch(batchError) {
-        if(isFatalGeminiError(batchError)) throw batchError;
-        var batchMessage = String(batchError && batchError.message ? batchError.message : batchError);
-        if(seg.end <= seg.start){
-          failedPdfPages.push({page:seg.start,error:batchMessage});
-          console.warn("[A2Z PDF Import] Skipping unreadable page",seg.start,batchMessage);
-          return [];
-        }
-        var mid = Math.floor((seg.start + seg.end) / 2);
-        $("status").textContent = "↻ Issue on pages " + seg.start + "–" + seg.end + "; isolating page and continuing…";
-        var left = await extractSegmentReliably({start:seg.start,end:mid}, remainingLimit);
-        var rightLimit = remainingLimit ? Math.max(1, remainingLimit - left.length) : 250;
-        var right = (remainingLimit && left.length >= remainingLimit) ? [] : await extractSegmentReliably({start:mid+1,end:seg.end}, rightLimit);
-        return left.concat(right);
-      }
-    }
-    for(var si = 0; si < segments.length; si++){
-      if(lim && allExtractedQuestions.length >= lim) break;
-      var seg = segments[si];
-      var progressText = segments.length > 1 ? (" [" + (si + 1) + "/" + segments.length + " " + seg.desc + "]") : "";
-      $("status").textContent = "🤖 AI (" + ACTIVE_GEMINI_MODEL + ") is reading " + seg.desc + progressText + "…";
-      $("batchProgress").textContent = segments.length > 1 ? (" Batch " + (si + 1) + "/" + segments.length + " (" + seg.desc + ")") : "";
-      var remainingLimit = lim ? Math.max(1, lim - allExtractedQuestions.length) : 250;
-      var segList = [];
-      try {
-        segList = await extractSegmentReliably(seg, remainingLimit);
-      } catch(segmentError) {
-        if(isFatalGeminiError(segmentError)) throw segmentError;
-        failedPdfPages.push({page:seg.start,error:String(segmentError && segmentError.message ? segmentError.message : segmentError)});
-        console.warn("[A2Z PDF Import] Batch skipped; continuing with next batch",seg,segmentError);
-      }
-      if(Array.isArray(segList) && segList.length){
-        segList.forEach(function(item){
-          var rawP = Number(item.page);
-          if(!item.page || isNaN(rawP) || rawP < seg.start || rawP > seg.end) item.page = seg.start;
-          allExtractedQuestions.push(item);
-        });
-      }
-    }
-    
-    if(!allExtractedQuestions || !allExtractedQuestions.length){
-      var failedSummary = failedPdfPages.length ? " Unreadable page(s): " + failedPdfPages.map(function(x){return x.page;}).join(", ") + "." : "";
-      throw Error("No questions detected in the selected pages. Make sure the PDF contains readable exam questions." + failedSummary);
-    }
-    
-    $("status").textContent = "🔍 Processing and normalizing " + allExtractedQuestions.length + " questions…";
-    allExtractedQuestions = repairObviousMergedQuestions(allExtractedQuestions);
-    
-    for(var ni = 0; ni < allExtractedQuestions.length; ni++){
-      var rawQ = allExtractedQuestions[ni];
-      var absolutePage = Math.max(1, Math.min(totalPages, Number(rawQ.page || 1)));
-      var nq = normalizePageQuestion(rawQ, ni, absolutePage);
-      nq.sourcePage = String(absolutePage);
-      nq.qType = inferQuestionType(nq);
-      nq.text = questionTextWithoutDuplicatedTable(nq);
-      
-      cleanQuestionOptions(nq);
-      var recovered = recoverOptionsFromStem(nq.text, nq.options);
-      nq.text = recovered.text;
-      nq.options = recovered.options;
-      nq.qType = inferQuestionType(nq);
-      nq.answer = normaliseMCQAnswer(nq, nq.answer || nq.finalAnswer || "");
-      nq.finalAnswer = nq.answer;
-      nq._chronologicalIndex = qs.length + 1;
-      applyFlagChoice(nq, nq.flagChoice);
-      
-      if(!String(nq.text || "").trim()) continue;
-      
-      // Prevent duplicates ONLY by question text content, NEVER by question number alone!
-      // (This ensures Section B, Part 2, and multi-segment questions like 19-37 are NEVER dropped!)
-      function qFingerprint(questionText, questionOptions){
-        var stem = String(questionText || "").normalize("NFKC").replace(/[^\p{L}\p{N}]+/gu, "").toLowerCase();
-        var opts = (Array.isArray(questionOptions) ? questionOptions : []).map(function(v){
-          return String(v || "").normalize("NFKC").replace(/[^\p{L}\p{N}]+/gu, "").toLowerCase();
-        }).join("|");
-        return stem + "::" + opts;
-      }
-      var fp = qFingerprint(nq.text, nq.options);
-      if(fp && qs.some(function(x){ return String(x.sourcePage || x.page || "") === String(nq.sourcePage || nq.page || "") && qFingerprint(x.text, x.options) === fp; })) continue;
-      
-      // If question number is repeated across sections or segments, assign unique chronological number
-      if(qs.some(x => String(x.no || "").trim().toLowerCase() === String(nq.no || "").trim().toLowerCase())){
-        nq.no = String(qs.length + 1);
-      }
-      
-      qs.push(nq);
-    }
-    
+    var destinationMode=$("defaultLibraryMode").value||"private";
+    $("status").textContent="🔎 Checking extracted questions against Library…";
+    await loadDuplicateLibrary(destinationMode);
+    qs.forEach(function(q){q._duplicateMatch=findLibraryDuplicate(q);q._duplicateDecision="";});
+    var duplicateCount=qs.filter(function(q){return !!q._duplicateMatch;}).length;
     totalDetected = qs.length;
     render();
     $("generateSolutions").style.display = "inline-block";
@@ -1875,8 +1795,8 @@ async function extract(){
       $("status").textContent = "⚠️ Extracted " + qs.length + " question(s). Could not read PDF page(s): " + failedList.join(", ") + ". Other pages were processed; retry those pages separately.";
       showSaveToast("⚠️ " + qs.length + " questions extracted; " + failedList.length + " page(s) need retry.",true);
     } else {
-      $("status").textContent = "✔ Successfully extracted " + qs.length + " question(s)! Review each question below.";
-      showSaveToast("✔ " + qs.length + " questions extracted successfully!");
+      $("status").textContent = "✔ Extracted " + qs.length + " question(s). "+duplicateCount+" possible duplicate(s) found in Library; review the yellow warnings below."; 
+      showSaveToast("✔ " + qs.length + " questions extracted. "+duplicateCount+" possible Library duplicate(s) flagged.");
     }
     
   } catch(e) {
@@ -2395,7 +2315,9 @@ window.addEventListener("click",async function(e){
   if(!Number.isFinite(i)||!qs[i])return;
   try{
     var a=b.dataset.a;
-    if(a==="apply-path"){
+    if(a==="duplicate-skip"){var skippedNo=qs[i].no;qs.splice(i,1);render();showSaveToast("Q"+skippedNo+" skipped — already in the Library.");}
+    else if(a==="duplicate-keep"){qs[i]._duplicateDecision="keep";render();showSaveToast("Q"+qs[i].no+" will be saved separately.");}
+    else if(a==="apply-path"){
       var pathInput=$("path-edit-"+i),manual=norm(pathInput&&pathInput.value||"");
       if(!manual)return alert("Enter a folder path. Use / between folder names.");
       qs[i].folderPath=manual;qs[i]._manualFolderPath=true;
@@ -2445,7 +2367,7 @@ window.addEventListener("click",async function(e){
     }
     else if(a==="apply-text"){
       var ta=document.querySelector('textarea.main-ocr-editor[data-ocr-i="'+i+'"]');
-      if(ta){qs[i].text=normalizeAngstromText(ta.value);render();showSaveToast("✔ Q"+qs[i].no+" text updated.");}
+      if(ta){qs[i].text=normalizeAngstromText(ta.value);refreshQuestionDuplicate(i);render();showSaveToast("✔ Q"+qs[i].no+" text updated and duplicate check refreshed.");}
     }
     else if(a==="add-option"){
       qs[i].options=Array.isArray(qs[i].options)?qs[i].options:[];qs[i].options.push("");render();
