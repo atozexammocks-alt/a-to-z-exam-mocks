@@ -745,6 +745,7 @@ function duplicateCompareOptionsHtml(q){
 }
 function duplicateCompareStudentHtml(q,label){
  q=q||{};
+ if(!String(q.text||'').trim())q=Object.assign({},q,{text:questionTextForDuplicate(q)});
  var visuals=canonicalVisuals(q);
  var textHtml=renderQuestionWithInlineFigures(Object.assign({},q,{text:questionTextWithoutDuplicatedTable(q)}));
  var optionsHtml=(Array.isArray(q.options)?q.options:[]).map(function(o,oi){return renderOptionHtml(q,o,oi,false);}).join("");
