@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Upload PYQ Paper · A to Z Exam Mocks</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#060911;color:#f8fafc;font:14px system-ui,-apple-system,Segoe UI,sans-serif}.wrap{max-width:850px;margin:30px auto;padding:18px}.top,.panel{background:#0b1120;border:1px solid #263449;border-radius:16px;padding:22px;margin-bottom:16px}.top a{color:#38bdf8;text-decoration:none;font-weight:800}.muted{color:#94a3b8;font-size:12px;line-height:1.6}h1{font-size:24px;margin:15px 0 6px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}label{display:block;color:#cbd5e1;font-size:12px;font-weight:800;margin:10px 0 5px}input,select{width:100%;padding:12px;background:#070d19;border:1px solid #334155;border-radius:8px;color:#fff}input[type=file]{padding:10px}.btn{background:#0284c7;color:#fff;border:0;border-radius:8px;padding:13px 18px;font-weight:900;cursor:pointer;margin-top:14px;width:100%}.btn:disabled{opacity:.45;cursor:wait}.status{white-space:pre-wrap;background:#070d19;border:1px solid #263449;border-radius:10px;padding:13px;margin-top:14px;color:#bae6fd;font-size:12px;line-height:1.6}.bar{height:8px;background:#1e293b;border-radius:9px;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;width:0;background:#10b981}.note{color:#fbbf24;font-size:11px;line-height:1.6;margin-top:10px}@media(max-width:600px){.grid{grid-template-columns:1fr}.wrap{padding:10px}.top,.panel{padding:16px}}
+</style></head><body><main class="wrap"><section class="top"><a href="teacher.html">← Teacher Dashboard</a><h1>📚 Upload Previous Year Paper</h1><p class="muted">Upload a PDF once. The system stores the original paper, extracts question text/options page-by-page, and publishes an online attempt in the PYQ Hub.</p></section>
+<section class="panel"><div class="grid"><div><label>Exam / Paper name *</label><input id="exam" placeholder="NEET / AIPMT / CBSE" required></div><div><label>Year *</label><input id="year" type="number" min="1950" max="2100" placeholder="2026" required></div><div><label>Subject</label><input id="subject" value="Physics" placeholder="Physics / Chemistry / Mathematics"></div><div><label>Duration (minutes)</label><input id="duration" type="number" min="1" max="600" value="60"></div></div><label>Paper PDF *</label><input id="pdf" type="file" accept="application/pdf,.pdf"><p class="note">Scanned PDFs are supported through page-image AI extraction. Please review the extracted questions before students rely on the paper. Answer keys are not guessed: without an answer key, students can attempt the paper but automatic scoring will not be authoritative.</p><button class="btn" id="upload">Upload PDF &amp; Create PYQ Test</button><div class="bar"><i id="progress"></i></div><div class="status" id="status">Ready. Choose a PDF to begin.</div></section></main>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+import{getFirestore,collection,doc,setDoc,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+import{getAuth,signInAnonymously}from"https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+import{getStorage,ref,uploadBytes,getDownloadURL}from"https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js";
+const cfg={apiKey:"AIzaSyAE7T5cToJKcoUQcj_GZrQF7Q_KMX0",authDomain:"physicsvault-80a10.firebaseapp.com",projectId:"physicsvault-80a10",storageBucket:"physicsvault-80a10.firebasestorage.app",messagingSenderId:"1043166507399",appId:"1:1043166507399:web:634efdac6f109273d42322"};
+const app=initializeApp(cfg),db=getFirestore(app),auth=getAuth(app),storage=getStorage(app);
+const $=id=>document.getElementById(id),say=t=>$("status").textContent=t,progress=n=>$("progress").style.width=Math.max(0,Math.min(100,n))+"%";
+if(!localStorage.getItem("ExamVault_Teacher_Email")){say("Teacher login not detected. Please sign in from Teacher Portal first.");$("upload").disabled=true}
+pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js";
+$("upload").onclick=async()=>{
+ const exam=$("exam").value.trim(),year=Number($("year").value),subject=$("subject").value.trim()||"General",duration=Number($("duration").value)||60,file=$("pdf").files[0];
+ if(!exam||!year||!file){say("Please enter exam name, year and select a PDF.");return}
+ if(file.type!=="application/pdf"&&!file.name.toLowerCase().endsWith(".pdf")){say("Only PDF files are supported.");return}
+ if(file.size>25*1024*1024){say("PDF is larger than 25 MB. Please compress it and upload again.");return}
+ const btn=$("upload");btn.disabled=true;let paperRef=null;
+ try{
+  await signInAnonymously(auth);
+  const paperId=doc(collection(db,"pyq_papers")).id,teacher=(localStorage.getItem("ExamVault_Teacher_Email")||"").toLowerCase();
+  say("1/4 Uploading original PDF to Firebase Storage…");progress(5);
+  const pdfPath="pyq-papers/"+paperId+"/"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+  const pdfRef=ref(storage,pdfPath);await uploadBytes(pdfRef,file,{contentType:"application/pdf",customMetadata:{exam,year:String(year),subject}});const pdfUrl=await getDownloadURL(pdfRef);
+  say("2/4 Reading PDF pages…");const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
+  if(pdf.numPages>120)throw new Error("This PDF has "+pdf.numPages+" pages. Maximum supported in one upload is 120.");
+  const questions=[],pageImages={};let extractedPages=0;
+  for(let n=1;n<=pdf.numPages;n++){
+   const page=await pdf.getPage(n),viewport=page.getViewport({scale:1.45}),canvas=document.createElement("canvas");canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
+   await page.render({canvasContext:canvas.getContext("2d"),viewport}).promise;
+   const imageDataUrl=canvas.toDataURL("image/jpeg",.82);
+   say("3/4 AI extraction: page "+n+" of "+pdf.numPages+"…");progress(10+Math.round(n/pdf.numPages*75));
+   const response=await fetch("/api/gemini-extract",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({imageDataUrl})});
+   if(!response.ok){const err=await response.json().catch(()=>({}));throw new Error("Page "+n+" extraction failed: "+(err.error||response.statusText))}
+   const data=await response.json(),items=Array.isArray(data.items)?data.items:[];
+   if(items.length){
+    if(!pageImages[n]){
+     const blob=await(await fetch(imageDataUrl)).blob(),imgRef=ref(storage,"pyq-papers/"+paperId+"/pages/page-"+n+".jpg");await uploadBytes(imgRef,blob,{contentType:"image/jpeg"});pageImages[n]=await getDownloadURL(imgRef);
+    }
+    for(const item of items){
+     const opts=[item.optA,item.optB,item.optC,item.optD].filter(x=>String(x??"").trim());
+     const qText=String(item.qText||"").trim();if(!qText)continue;
+     questions.push({id:"pyq_"+n+"_"+(item.qNo||questions.length+1),questionText:qText,options:opts,optionA:item.optA||"",optionB:item.optB||"",optionC:item.optC||"",optionD:item.optD||"",topic:item.topic||subject,subject,type:opts.length>=2?"MCQ":"SHORT_ANSWER",questionImage:pageImages[n],source:"PYQ",isPYQ:true,pyqYear:year,examSource:exam,marks:1});
+    }
+   }
+   canvas.width=1;canvas.height=1;
+  }
+  if(!questions.length)throw new Error("No questions were detected. This PDF may be image-protected or contain an unsupported layout. Try a clearer PDF.");
+  const title=exam+" "+year+" — "+subject+" PYQ";
+  say("4/4 Saving paper and creating online test…");progress(94);
+  const paperData={title,exam,year,subject,duration,pdfName:file.name,pdfPath,pdfUrl,pageCount:pdf.numPages,questionCount:questions.length,questions,answerKeyAvailable:false,status:"published",createdBy:teacher,createdAt:serverTimestamp(),testId:paperId};
+  await setDoc(doc(db,"published_tests",paperId),{title,time:duration,duration,questions,totalMarks:questions.length,isPYQ:true,pyqExam:exam,pyqYear:year,pyqSubject:subject,sourcePdfUrl:pdfUrl,answerKeyAvailable:false,price:0,createdAt:serverTimestamp(),createdBy:teacher});
+  await setDoc(doc(db,"pyq_papers",paperId),paperData);
+  progress(100);say("✓ Published successfully!
+"+title+"
+Questions extracted: "+questions.length+"
+PDF pages: "+pdf.numPages+"
+Students can now open it from Student Portal → Previous Year Papers.
+
+Note: answer key was not found/imported, so automatic score is not verified.");
+ }catch(e){console.error(e);say("Upload failed: "+(e.message||e)+"
+If the PDF was uploaded before failure, it may remain in Storage; you can retry after correcting the issue.");}finally{btn.disabled=false}
+};
+</script></body></html>
