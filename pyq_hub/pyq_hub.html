@@ -27,7 +27,8 @@ body{background:radial-gradient(circle at 50% -10%,#10213b 0,#060911 42%);color:
 <main class="container">
 <section class="hero"><h1>Previous Year Questions — Physics</h1><p>Select the exam and year. This first version keeps the source links curated and prioritises official exam websites. Later we can connect an automatic collector and question-level practice database. Official answer keys are shown beside the papers where available.</p>
 <div class="filters"><select id="exam"><option value="all">All Exams</option><option>JEE Main</option><option>JEE Advanced</option><option>NEET</option></select><select id="year"><option value="all">All Years</option></select><select id="session"><option value="all">All Sessions / Papers</option></select><input id="search" type="search" placeholder="Search year, paper, session..."><button class="search" onclick="render()">🔎 Search</button><button class="reset" onclick="resetFilters()">Reset</button></div></section>
-<div class="summary"><span id="count">0 papers</span><span>Physics only</span></div><section id="results" class="results"></section>
+<section class="library" style="margin-top:18px"><h2>🧪 Uploaded &amp; Online Attempt Papers</h2><p>Teacher द्वारा अपलोड किए गए पेपर यहाँ अपने exam और year के साथ दिखेंगे। पेपर खोलकर सीधे online attempt करें।</p><div class="filters" style="grid-template-columns:1fr 1fr"><select id="uploadedExam"><option value="all">All uploaded exams</option></select><select id="uploadedYear"><option value="all">All years</option></select></div><div id="uploadedPapers" class="results" style="margin-top:14px"><div class="empty">Loading uploaded papers…</div></div></section>
+<div class="summary"><span id="count">0 papers</span><span>Curated official links</span></div><section id="results" class="results"></section>
 <div class="note"><b>Download + Answer Key:</b> “View PDF” and “Download” are shown only where a direct official PDF has been verified. For JEE Main 2026 Session-II, the official NTA final answer key PDF is linked directly and contains Question ID → Correct Option ID for each shift. For JEE Advanced 2026/2025, official final-key PDFs are linked by Paper 1/Paper 2. No guessed answer-key mappings are used.</div>
 <section class="library">
 <h2>📚 My PYQ Library</h2>
@@ -99,4 +100,28 @@ window.selectAllPages=()=>{document.querySelectorAll(".pagepick").forEach(d=>{le
 window.selectRange=()=>{let a=+$("fromPage").value,b=+$("toPage").value||a;if(!a||!b||!currentPdf)return;for(let n=Math.max(1,a);n<=Math.min(currentPdf.numPages,b);n++){let d=document.querySelector('.pagepick[data-page="'+n+'"]');if(d&&!selectedPages.has(n))togglePage(n,d)}}
 window.saveSelectedPages=async()=>{if(!currentPdf||!selectedPages.size){alert("पहले कम से कम एक page select करो.");return}$("pdfStatus").textContent="Creating selected PDF...";try{let src=currentPdf.getData?await currentPdf.getData():null;if(!src)throw new Error("PDF data unavailable");let out=await PDFLib.PDFDocument.create(),input=await PDFLib.PDFDocument.load(src),pages=[...selectedPages].sort((a,b)=>a-b),copied=await out.copyPages(input,pages.map(n=>n-1));copied.forEach(p=>out.addPage(p));let bytes=await out.save(),blob=new Blob([bytes],{type:"application/pdf"}),url=URL.createObjectURL(blob),name=currentFileName.replace(/\.pdf$/i,"")+" — selected "+pages.join("-")+".pdf";let a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);let meta=libItems();meta.unshift({name,pages:pages.length+" page"+(pages.length>1?"s":""),time:Date.now()});localStorage.setItem("az_pyq_library",JSON.stringify(meta.slice(0,50)));renderLibrary();$("pdfStatus").textContent="Saved/downloaded: "+name}catch(e){$("pdfStatus").textContent="Could not create PDF: "+e.message}}
 $("localPdf").addEventListener("change",e=>{if(e.target.files[0])openPdfFile(e.target.files[0])});renderLibrary();
+</script>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+import{getFirestore,collection,getDocs}from"https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+import{getAuth,signInAnonymously}from"https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+const cfg={apiKey:"AIzaSyAE7T5cToJKcoUQcj_GZrQF7Q_KMX0",authDomain:"physicsvault-80a10.firebaseapp.com",projectId:"physicsvault-80a10",storageBucket:"physicsvault-80a10.firebasestorage.app",messagingSenderId:"1043166507399",appId:"1:1043166507399:web:634efdac6f109273d42322"};
+const app=initializeApp(cfg,"uploadedPyqHub"),db=getFirestore(app),auth=getAuth(app);
+const esc=s=>String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+let uploaded=[];
+function renderUploaded(){
+ const e=document.getElementById("uploadedExam").value,y=document.getElementById("uploadedYear").value;
+ const a=uploaded.filter(p=>(e==="all"||p.exam===e)&&(y==="all"||String(p.year)===y));
+ const root=document.getElementById("uploadedPapers");
+ root.innerHTML=a.length?a.map(p=>'<article class="card"><div><div class="title">'+esc(p.title||p.exam+" "+p.year)+'</div><div class="meta"><span class="tag">'+esc(p.exam)+'</span><span class="tag">'+esc(p.year)+'</span><span class="tag">'+esc(p.subject||"General")+'</span><span class="tag">'+(p.questionCount||p.questions?.length||0)+' questions</span></div><div class="desc">Online practice paper · '+(p.pageCount||"")+' PDF pages · '+(p.answerKeyAvailable?"Answer key available":"Answer key not added")+'</div></div><div class="actions"><a class="btn primary" href="../test_player.html?id='+encodeURIComponent(p.testId||p.id)+'">▶ Attempt Online</a>'+(p.pdfUrl?'<a class="btn" target="_blank" rel="noopener" href="'+esc(p.pdfUrl)+'">Original PDF</a>':"")+'</div></article>').join(""):'<div class="empty">No uploaded papers match these filters.</div>';
+}
+try{
+ await signInAnonymously(auth);
+ const snap=await getDocs(collection(db,"pyq_papers"));
+ uploaded=snap.docs.map(d=>({id:d.id,...d.data()})).filter(p=>p.status==="published").sort((a,b)=>Number(b.year||0)-Number(a.year||0));
+ const exams=[...new Set(uploaded.map(p=>p.exam).filter(Boolean))].sort(),years=[...new Set(uploaded.map(p=>String(p.year)).filter(Boolean))].sort((a,b)=>Number(b)-Number(a));
+ exams.forEach(v=>document.getElementById("uploadedExam").add(new Option(v,v)));
+ years.forEach(v=>document.getElementById("uploadedYear").add(new Option(v,v)));
+ document.getElementById("uploadedExam").onchange=renderUploaded;document.getElementById("uploadedYear").onchange=renderUploaded;renderUploaded();
+}catch(e){document.getElementById("uploadedPapers").innerHTML='<div class="empty">Uploaded papers could not be loaded. Firebase permissions/network check करें. '+esc(e.message)+'</div>';console.error(e)}
 </script></body></html>
