@@ -10,7 +10,7 @@ import{initializeApp}from"https://www.gstatic.com/firebasejs/10.8.0/firebase-app
 import{getFirestore,collection,doc,setDoc,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 import{getAuth,signInAnonymously}from"https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 import{getStorage,ref,uploadBytes,getDownloadURL}from"https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js";
-const cfg={apiKey:"AIzaSyAE7T5cToJKcoUQcj_GZrQF7Q_KMX0",authDomain:"physicsvault-80a10.firebaseapp.com",projectId:"physicsvault-80a10",storageBucket:"physicsvault-80a10.firebasestorage.app",messagingSenderId:"1043166507399",appId:"1:1043166507399:web:634efdac6f109273d42322"};
+const cfg={apiKey:"AIzaSyAE7T5cToJKcoUQcj_-GZrQF7Q_KMX0",authDomain:"physicsvault-80a10.firebaseapp.com",projectId:"physicsvault-80a10",storageBucket:"physicsvault-80a10.firebasestorage.app",messagingSenderId:"1043166507399",appId:"1:1043166507399:web:634efdac6f109273d42322"};
 const app=initializeApp(cfg),db=getFirestore(app),auth=getAuth(app),storage=getStorage(app);
 const $=id=>document.getElementById(id),say=t=>$("status").textContent=t,progress=n=>$("progress").style.width=Math.max(0,Math.min(100,n))+"%";
 if(!localStorage.getItem("ExamVault_Teacher_Email")){say("Teacher login not detected. Please sign in from Teacher Portal first.");$("upload").disabled=true}
@@ -33,7 +33,7 @@ $("upload").onclick=async()=>{
   for(let n=1;n<=pdf.numPages;n++){
    const page=await pdf.getPage(n),viewport=page.getViewport({scale:1.45}),canvas=document.createElement("canvas");canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
    await page.render({canvasContext:canvas.getContext("2d"),viewport}).promise;
-   const imageDataUrl=canvas.toDataURL("image/jpeg",.82);
+   const imageDataUrl=canvas.toDataURL("image/jpeg",.68);
    say("3/4 AI extraction: page "+n+" of "+pdf.numPages+"…");progress(10+Math.round(n/pdf.numPages*75));
    const response=await fetch("/api/gemini-extract",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({imageDataUrl})});
    if(!response.ok){const err=await response.json().catch(()=>({}));throw new Error("Page "+n+" extraction failed: "+(err.error||response.statusText))}
@@ -56,14 +56,7 @@ $("upload").onclick=async()=>{
   const paperData={title,exam,year,subject,duration,pdfName:file.name,pdfPath,pdfUrl,pageCount:pdf.numPages,questionCount:questions.length,questions,answerKeyAvailable:false,status:"published",createdBy:teacher,createdAt:serverTimestamp(),testId:paperId};
   await setDoc(doc(db,"published_tests",paperId),{title,time:duration,duration,questions,totalMarks:questions.length,isPYQ:true,pyqExam:exam,pyqYear:year,pyqSubject:subject,sourcePdfUrl:pdfUrl,answerKeyAvailable:false,price:0,createdAt:serverTimestamp(),createdBy:teacher});
   await setDoc(doc(db,"pyq_papers",paperId),paperData);
-  progress(100);say("✓ Published successfully!
-"+title+"
-Questions extracted: "+questions.length+"
-PDF pages: "+pdf.numPages+"
-Students can now open it from Student Portal → Previous Year Papers.
-
-Note: answer key was not found/imported, so automatic score is not verified.");
- }catch(e){console.error(e);say("Upload failed: "+(e.message||e)+"
-If the PDF was uploaded before failure, it may remain in Storage; you can retry after correcting the issue.");}finally{btn.disabled=false}
+  progress(100);say(`✓ Published successfully!\n${title}\nQuestions extracted: ${questions.length}\nPDF pages: ${pdf.numPages}\nStudents can now open it from Student Portal → Previous Year Papers.\n\nNote: answer key was not found/imported, so automatic score is not verified.`);
+ }catch(e){console.error(e);say(`Upload failed: ${e.message||e}\nIf the PDF was uploaded before failure, it may remain in Storage; you can retry after correcting the issue.`);}finally{btn.disabled=false}
 };
 </script></body></html>
