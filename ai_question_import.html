@@ -13,6 +13,15 @@ body{margin:0;background:#060911;color:#f8fafc;font:13px system-ui}.nav{height:5
 #duplicateCompareModal .dc-panel{min-width:0;background:#07101f;border:1px solid #334155;border-radius:10px;padding:12px;overflow:hidden}
 #duplicateCompareModal .dc-panel h3{font-size:14px;color:#7dd3fc;margin-bottom:10px}
 #duplicateCompareModal .dc-question{font-size:14px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+#duplicateCompareModal .dc-student-preview{min-width:0;background:#08101d;border:1px solid #334155;border-radius:8px;padding:10px;overflow:hidden}
+#duplicateCompareModal .dc-student-preview .student-head{display:flex;justify-content:space-between;gap:8px;align-items:center;padding-bottom:9px;border-bottom:1px solid #334155}
+#duplicateCompareModal .dc-student-preview .student-text{padding:10px 0;border-bottom:1px solid #334155}
+#duplicateCompareModal .dc-student-preview .q{white-space:normal;overflow-wrap:anywhere}
+#duplicateCompareModal .dc-student-preview .opt{white-space:normal;overflow-wrap:anywhere}
+#duplicateCompareModal .dc-student-preview .table-preview,#duplicateCompareModal .dc-student-preview .matrix-preview{max-width:100%;overflow:auto}
+#duplicateCompareModal .dc-student-preview img{max-width:100%;height:auto;object-fit:contain}
+#duplicateCompareModal .dc-student-preview mjx-container{max-width:100%;overflow-x:auto;overflow-y:hidden}
+
 #duplicateCompareModal .dc-options{margin-top:10px;display:grid;gap:7px}
 #duplicateCompareModal .dc-option{padding:8px;background:#0f172a;border:1px solid #334155;border-radius:7px;white-space:pre-wrap}
 #duplicateCompareModal .dc-meta{font-size:11px;color:#94a3b8;margin-top:10px}
@@ -734,6 +743,20 @@ function duplicateCompareOptionsHtml(q){
  if(!opts.length)return '<div class="dc-meta">No options stored for this question.</div>';
  return '<div class="dc-options">'+opts.map(function(o,i){return '<div class="dc-option"><b>'+String.fromCharCode(65+i)+'.</b> '+esc(String(o||''))+'</div>';}).join('')+'</div>';
 }
+function duplicateCompareStudentHtml(q,label){
+ q=q||{};
+ var visuals=canonicalVisuals(q);
+ var textHtml=renderQuestionWithInlineFigures(Object.assign({},q,{text:questionTextWithoutDuplicatedTable(q)}));
+ var optionsHtml=(Array.isArray(q.options)?q.options:[]).map(function(o,oi){return renderOptionHtml(q,o,oi,false);}).join("");
+ var tables=q.tableRows&&q.tableRows.length?renderTableHtml(q.tableRows):(!q.tableRows?.length&&questionHasReconstructedTable(q)?renderReconstructedTablesOnly(q):"");
+ var matrix=q.matrixLatex?renderMatrixHtml(q.matrixLatex):"";
+ var visualHtml=renderVisualRegions(q,false);
+ var inlineHtml=renderInlineVisuals(q,"student");
+ var image=q.cropImage?'<div class="student-image"><div class="student-image-title">Question Image</div><img src="'+esc(q.cropImage)+'" alt="Question image" style="max-width:100%;max-height:430px;display:block;margin:auto"></div>':"";
+ var figure=!visuals.length&&q.figureImage?'<div class="student-image"><div class="student-image-title">Figure / Diagram</div><img src="'+esc(q.figureImage)+'" alt="Question figure" style="max-width:100%;max-height:430px;display:block;margin:auto"></div>':"";
+ var generated=q._generatedFigureCandidate?'<div class="student-image"><div class="student-image-title">AI Generated Figure</div><img src="'+esc(q._generatedFigureCandidate)+'" alt="AI generated figure" style="max-width:100%;max-height:380px;display:block;margin:auto"></div>':"";
+ return '<div class="dc-student-preview"><div class="student-head"><b>🎓 '+esc(label)+' — Student View</b><span class="muted">Rendered preview</span></div><div class="student-text"><b style="color:#38bdf8">'+esc(String(q.no||""))+'</b><div class="q math-content">'+textHtml+'</div>'+optionsHtml+tables+matrix+visualHtml+inlineHtml+'</div>'+image+figure+generated+'</div>';
+}
 async function openDuplicateCompare(i){
  var q=qs[i],d=q&&q._duplicateMatch;if(!q||!d)return;
  var old=d.question||duplicateLibraryQuestions.find(function(x){return String(x.id||'')===String(d.id||'');})||{text:d.text};
@@ -741,9 +764,10 @@ async function openDuplicateCompare(i){
  body.dataset.index=String(i);q._compareOpen=true;
  var pageNo=Math.max(1,Number(q.sourcePage||q.page||1)||1);
  body.innerHTML='<div class="dc-grid">'+
- '<section class="dc-panel"><h3>📚 Existing question — '+(duplicateScanMode==='central'?'Central':duplicateScanMode==='group'?'Group':'Private')+' Library</h3><div class="dc-question">'+esc(questionTextForDuplicate(old))+'</div>'+duplicateCompareOptionsHtml(old)+'<div class="dc-meta">Folder: '+esc(String(old.folderPath||old.folder||d.path||'Not specified'))+' · Similarity: '+Math.round(d.score*100)+'%</div>'+(old.answer?'<div class="dc-meta">Answer: '+esc(String(old.answer))+'</div>':'')+'</section>'+
- '<section class="dc-panel"><h3>📄 New question — PDF Import (Q'+esc(String(q.no||i+1))+')</h3><div class="dc-question">'+esc(questionTextForDuplicate(q))+'</div>'+duplicateCompareOptionsHtml(q)+'<div class="dc-meta">Source PDF page: '+pageNo+'</div><div class="dc-pdf-wrap"><b>Original PDF page '+pageNo+'</b><div id="dcPdfStatus" class="dc-meta">Loading original PDF page…</div><canvas id="dcPdfCanvas" class="dc-pdf-canvas"></canvas></div></section>'+
+ '<section class="dc-panel"><h3>📚 Existing question — '+(duplicateScanMode==='central'?'Central':duplicateScanMode==='group'?'Group':'Private')+' Library</h3>'+duplicateCompareStudentHtml(old,'Existing question')+'<div class="dc-meta">Folder: '+esc(String(old.folderPath||old.folder||d.path||'Not specified'))+' · Similarity: '+Math.round(d.score*100)+'%</div>'+(old.answer?'<div class="dc-meta">Answer: '+esc(String(old.answer))+'</div>':'')+'</section>'+
+ '<section class="dc-panel"><h3>📄 New question — PDF Import (Q'+esc(String(q.no||i+1))+')</h3>'+duplicateCompareStudentHtml(q,'New question')+'<div class="dc-pdf-wrap"><b>Original PDF page '+pageNo+'</b><div id="dcPdfStatus" class="dc-meta">Loading original PDF page…</div><canvas id="dcPdfCanvas" class="dc-pdf-canvas"></canvas></div></section>'+
  '</div><div class="dc-actions"><button type="button" class="btn green" data-dc-action="keep">✓ Keep new question</button><button type="button" class="btn red" data-dc-action="skip">✕ Remove new question</button><button type="button" class="btn" data-dc-close>Close comparison</button></div>';
+ typesetMath();
  modal.style.display='block';document.body.style.overflow='hidden';
  try{
   var pdf=await getSourcePdfDoc();pageNo=Math.max(1,Math.min(pdf.numPages,pageNo));
