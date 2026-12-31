@@ -1,6 +1,6 @@
 import formidable from "formidable";
 import crypto from "node:crypto";
-import { getServices, json } from "../lib/subjective.js";
+import { getServices, json, signedFileUrl } from "../lib/subjective.js";
 
 export const config = { api: { bodyParser: false } };
 const MAX_BYTES = 15 * 1024 * 1024;
@@ -31,7 +31,7 @@ export default async function handler(req, res) {
       await file.save(await (await import("node:fs/promises")).readFile(upload.filepath), {
         resumable: false, metadata: { contentType: upload.mimetype, metadata: { testId, submissionId } }
       });
-      const fileUrl = "gs://" + bucket.name + "/" + storagePath;
+      const fileUrl = await signedFileUrl(bucket, storagePath);
       await db.collection("subjective_submissions").doc(submissionId).set({
         testId, testName: String(test.title || "Subjective Test"), studentName, rollNo,
         fileUrl, storagePath, mimeType: upload.mimetype, fileSize: upload.size,
