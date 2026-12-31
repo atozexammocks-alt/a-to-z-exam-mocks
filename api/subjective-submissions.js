@@ -8,7 +8,7 @@ const allowed = new Set(["application/pdf", "image/jpeg", "image/png", "image/we
 
 export default async function handler(req, res) {
   try {
-    const { db, bucket } = getServices();
+    const { db, supabase, bucketName } = getServices();
     if (req.method === "POST") {
       const form = formidable({ maxFileSize: MAX_BYTES, maxFiles: 1, multiples: false, keepExtensions: true });
       const [fields, files] = await new Promise((resolve, reject) => form.parse(req, (err, f, x) => err ? reject(err) : resolve([f, x])));
@@ -27,14 +27,15 @@ export default async function handler(req, res) {
       const accessCode = crypto.randomBytes(24).toString("base64url");
       const ext = upload.mimetype === "application/pdf" ? "pdf" : upload.mimetype.split("/")[1].replace("jpeg", "jpg");
       const storagePath = "subjective_submissions/" + testId + "/" + submissionId + "." + ext;
-      const file = bucket.file(storagePath);
-      await file.save(await (await import("node:fs/promises")).readFile(upload.filepath), {
-        resumable: false, metadata: { contentType: upload.mimetype, metadata: { testId, submissionId } }
+      const bytes = await (await import("node:fs/promises")).readFile(upload.filepath);
+      const { error: uploadError } = await supabase.storage.from(bucketName).upload(storagePath, bytes, {
+        contentType: upload.mimetype, upsert: false
       });
-      const fileUrl = await signedFileUrl(bucket, storagePath);
+      if (uploadError) throw uploadError;
+      const fileUrl = await signedFileUrl(supabase, bucketName, storagePath);
       await db.collection("subjective_submissions").doc(submissionId).set({
         testId, testName: String(test.title || "Subjective Test"), studentName, rollNo,
-        fileUrl, storagePath, mimeType: upload.mimetype, fileSize: upload.size,
+        fileUrl, storagePath, storageBucket: bucketName, mimeType: upload.mimetype, fileSize: upload.size,
         submittedAt: new Date().toISOString(), status: "pending_ai", aiReport: null,
         teacherMarks: null, teacherFeedback: "", isApproved: false,
         accessCodeHash: crypto.createHash("sha256").update(accessCode).digest("hex")
