@@ -3,6 +3,15 @@
   "functions": {
     "api/gemini-extract.js": {
       "maxDuration": 30
+    },
+    "api/check-answer-sheet.js": {
+      "maxDuration": 60
+    },
+    "api/subjective-submissions.js": {
+      "maxDuration": 30
+    },
+    "api/subjective-review.js": {
+      "maxDuration": 30
     }
   }
 }

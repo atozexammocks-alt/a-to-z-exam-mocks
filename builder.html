@@ -1057,8 +1057,9 @@ window.publishNow=async function(){
      status:"published",visibility:"public",price:0
    });
    const link=new URL("test_player.html?id="+encodeURIComponent(ref.id),location.href).href;
+   const subjectiveLink=new URL("student-upload.html?testId="+encodeURIComponent(ref.id),location.href).href;
    try{await navigator.clipboard.writeText(link)}catch(e){}
-   alert("✔ Test Published successfully!\n\nTest: "+title.trim()+"\nQuestions: "+selectedIds.length+"\nDuration: "+Math.round(duration)+" minutes\n\nStudent link:\n"+link+"\n\nLink clipboard में copy करने की कोशिश की गई है।");
+   alert("✔ Test Published successfully!\n\nTest: "+title.trim()+"\nQuestions: "+selectedIds.length+"\nDuration: "+Math.round(duration)+" minutes\n\nObjective test link:\n"+link+"\n\nSubjective answer upload link (share with students):\n"+subjectiveLink+"\n\nObjective test link clipboard में copy करने की कोशिश की गई है।");
  }catch(e){console.error("Publish test failed:",e);alert("Publish failed: "+(e?.message||String(e)));}
  finally{if(btn){btn.disabled=false;btn.textContent="🚀 Publish Now";}}
 };

@@ -1,0 +1,10 @@
+{
+  "name": "a-to-z-exam-mocks",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.1",
+    "firebase-admin": "^13.0.2",
+    "formidable": "^3.5.2"
+  }
+}
