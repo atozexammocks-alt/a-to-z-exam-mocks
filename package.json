@@ -1,0 +1,9 @@
+{
+  "name": "a-to-z-exam-mocks",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "firebase-admin": "^13.0.2",
+    "formidable": "^3.5.2"
+  }
+}
