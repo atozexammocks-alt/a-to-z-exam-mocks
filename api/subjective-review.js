@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { getServices, json, teacherDocId, signSession, verifySession, requireTestOwner, signedFileUrl } from "./_subjective.js";
+import { getServices, json, teacherDocId, signSession, verifySession, requireTestOwner, signedFileUrl } from "../lib/subjective.js";
 
 export default async function handler(req, res) {
   try {
