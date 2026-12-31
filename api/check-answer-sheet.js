@@ -1,4 +1,4 @@
-import { getServices, json, verifySession, requireTestOwner } from "./_subjective.js";
+import { getServices, json, verifySession, requireTestOwner } from "../lib/subjective.js";
 
 export default async function handler(req, res) {
   try {
