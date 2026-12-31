@@ -1,6 +1,6 @@
 import formidable from "formidable";
 import crypto from "node:crypto";
-import { getServices, json } from "./_subjective.js";
+import { getServices, json } from "../lib/subjective.js";
 
 export const config = { api: { bodyParser: false } };
 const MAX_BYTES = 15 * 1024 * 1024;
