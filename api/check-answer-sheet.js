@@ -4,7 +4,7 @@ export default async function handler(req, res) {
   try {
     if (req.method !== "POST") return json(res, 405, { error: "Method not allowed." });
     const email = verifySession(req);
-    const { db, bucket } = getServices();
+    const { db, supabase, bucketName } = getServices();
     const submissionId = String(req.body?.submissionId || "");
     if (!submissionId) return json(res, 400, { error: "submissionId is required." });
     const ref = db.collection("subjective_submissions").doc(submissionId);
@@ -16,7 +16,9 @@ export default async function handler(req, res) {
     if (!markingScheme) return json(res, 400, { error: "This test has no model answer key. Add and save the marking scheme in Teacher Checker first." });
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) return json(res, 500, { error: "GEMINI_API_KEY is not configured on Vercel." });
-    const [bytes] = await bucket.file(item.storagePath).download();
+    const { data: fileData, error: downloadError } = await supabase.storage.from(item.storageBucket || bucketName).download(item.storagePath);
+    if (downloadError) throw downloadError;
+    const bytes = Buffer.from(await fileData.arrayBuffer());
     if (bytes.length > 20 * 1024 * 1024) return json(res, 413, { error: "Answer sheet is too large for AI processing." });
     const mimeType = item.mimeType || "application/pdf";
     const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
