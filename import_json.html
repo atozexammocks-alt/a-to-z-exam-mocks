@@ -255,7 +255,8 @@ function normalizeQuestion(q,i,defaults){
     let value=typeof o==="string"?o:String(o?.text??o?.value??"");
     // Claude should omit option labels; defensively strip a duplicated leading A./B)/etc. label.
     const expected=String.fromCharCode(65+j);
-    value=value.replace(new RegExp("^\\\\s*(?:\\\\(?"+expected+"\\\\)?[\\\\.)\\\\]:]|\\\\("+expected+"\\\\))\\\\s*","i"),"");
+    const labelMatch=value.match(/^\\s*\\(?([A-D])\\)?(?:[.)\\]:])\\s*/i);
+    if(labelMatch&&labelMatch[1].toUpperCase()===expected)value=value.slice(labelMatch[0].length);
     return value.trim();
   }):[];
   const optionSvg=Array.isArray(optsRaw)?optsRaw.map(o=>typeof o==="object"&&o?String(o.svg??o.figure_svg??""):""):[];
