@@ -83,6 +83,15 @@ input[type=file]{max-width:100%}textarea{min-height:150px;resize:vertical;font:1
 <script>
 const PDF_TO_JSON_PROMPT = `I have uploaded a question-paper PDF. Extract EVERY question from EVERY page into one complete, downloadable, valid JSON file for A to Z Exam Mocks.
 
+CRITICAL LARGE-PDF PREFLIGHT — DO NOT SKIP
+- First determine the exact physical page count of the uploaded PDF before extracting questions.
+- IMPORTANT CLAUDE.AI LIMIT: PDFs of 100 pages or fewer can be analyzed for both text AND visual elements. PDFs from 101 to 1000 pages are processed as TEXT ONLY; visual elements such as diagrams, graphs and figures are not analyzed. Therefore, if this uploaded PDF has MORE THAN 100 pages, DO NOT begin extraction and do NOT claim that figures were inspected. Tell me clearly that this PDF must be split into smaller PDF files to preserve visual analysis. Recommend chunks of 10–20 physical pages each (never more than 100 pages per file), with page ranges and filenames such as Part_01_Pages_001-020.pdf. Wait for me to upload the first part.
+- Even when a PDF is 100 pages or fewer, do not try to extract a very long paper in one response. Process it in explicit page-range batches of 5–10 pages, keeping the original physical page numbers. Do not silently stop after the first few pages.
+- At the beginning, create a coverage ledger with every physical page number and status: NOT STARTED / IN PROGRESS / COMPLETED / NEEDS REVIEW. Never mark a page completed until every question on that page has been checked.
+- Process batches sequentially from first page to last page. At the end of each batch, report the exact page range completed, question numbers/count for each page, batch question total, and the next page range. If response/output limits prevent continuing, STOP cleanly and tell me the exact next page to process. Do not say the whole PDF is complete.
+- Keep a cumulative question register across batches so question numbers are not lost or duplicated. At the end, merge all batch records into ONE valid JSON file, preserving original order. The final total must equal the sum of all completed page counts.
+- If the chat cannot retain the cumulative data reliably, create one downloadable JSON file per batch and, only after all batches are processed, merge those files into one final JSON. Never fabricate missing batches or pretend a partial file is complete.
+
 MANDATORY LANGUAGE SELECTION — ASK BEFORE EXTRACTING ANYTHING
 Before reading/extracting the questions, ask me exactly which language output I want:
 1. English only (DEFAULT if I do not explicitly choose another option)
@@ -217,7 +226,7 @@ Return exactly one top-level object with a questions array. Use this schema for 
 
 FINAL VALIDATION BEFORE DELIVERY
 - Count the questions on EACH PDF page before extraction, then reconcile the extracted list against that page-by-page count. EVERY printed question must be present.
-- Do NOT impose a question limit, sample only some pages, stop after a convenient number, or reduce the number of questions to save time/tokens. Continue in batches internally if needed, then combine ALL batches into ONE complete JSON file.
+- Do NOT impose a question limit, sample only some pages, stop after a convenient number, or reduce the number of questions to save time/tokens. Follow the large-PDF preflight and explicit page-range batching rules above. Do not claim completion until every physical page is marked COMPLETED or NEEDS REVIEW in the coverage ledger.
 - Report page-wise question counts and total questions found versus total questions exported. These totals MUST match. If any question cannot be read, include a placeholder object with its page/question reference and explain the issue; never silently omit it.
 - Confirm the selected output language and ensure bilingual/parallel translations are not mistakenly counted as separate questions.
 - Check question numbering, options, symbols, equations, units and values.
