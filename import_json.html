@@ -258,11 +258,11 @@ function safeQuestionMarkup(value){const source=markdownTableToHtml(String(value
 function tableMarkupFrom(q){const v=q.table_html??q.tableHtml??q.matching_table_html??q.matchingTableHtml??q.table??q.matching_table??q.matchingTable??q.table_data??q.tableData??null;if(v==null||v==="")return "";if(typeof v==="string")return markdownTableToHtml(v);let h=[],rows=[];if(Array.isArray(v))rows=v;else if(typeof v==="object"){h=Array.isArray(v.headers)?v.headers:(Array.isArray(v.columns)?v.columns:[]);rows=Array.isArray(v.rows)?v.rows:(Array.isArray(v.data)?v.data:[]);}if(!rows.length)return "";if(!h.length&&rows[0]&&!Array.isArray(rows[0])&&typeof rows[0]==="object")h=Object.keys(rows[0]);const cells=row=>Array.isArray(row)?row:h.map(k=>row?.[k]??"");return "<table>"+(h.length?"<thead><tr>"+h.map(x=>"<th>"+esc(x)+"</th>").join("")+"</tr></thead>":"")+"<tbody>"+rows.map(row=>"<tr>"+cells(row).map(x=>"<td>"+esc(typeof x==="object"?JSON.stringify(x):x)+"</td>").join("")+"</tr>").join("")+"</tbody></table>";}
 function normalizeQuestion(q,i,defaults){
   if(!q||typeof q!=="object"||Array.isArray(q))throw Error("Question "+(i+1)+" must be an object.");
-  const textEn=String(q.question_text_en??q.question_text??q.questionText??q.qText??q.text??q.question??"").trim();
+  const textEn=String(q.question_text_en||q.question_text||q.questionText||q.qText||q.text||q.question||"").trim();
 const textHi=String(q.question_text_hi??q.question_hi??"").trim();
 const readingEn=String(q.reading_passage_en??q.reading_passage??q.readingPassage??q.passage??"");
 const readingHi=String(q.reading_passage_hi??q.reading_hi??"");
-  const optsRaw=q.options_en??q.options??q.choices??q.answers??[];
+  const optsRaw=(Array.isArray(q.options_en)&&q.options_en.length?q.options_en:Array.isArray(q.options)&&q.options.length?q.options:Array.isArray(q.choices)&&q.choices.length?q.choices:Array.isArray(q.answers)?q.answers:(q.options&&typeof q.options==="object"?Object.keys(q.options).sort().map(k=>q.options[k]):[]));
 const optsHiRaw=q.options_hi??[];
   const options=Array.isArray(optsRaw)?optsRaw.map((o,j)=>{
     let value=typeof o==="string"?o:String(o?.text??o?.value??"");
@@ -272,7 +272,7 @@ const optsHiRaw=q.options_hi??[];
     if(labelMatch&&labelMatch[1].toUpperCase()===expected)value=value.slice(labelMatch[0].length);
     return value.trim();
   }):[];
-  const optionSvg=Array.isArray(optsRaw)?optsRaw.map(o=>typeof o==="object"&&o?String(o.svg??o.figure_svg??""):""):[];
+  const optionSvg=Array.isArray(optsRaw)?optsRaw.map(o=>typeof o==="object"&&o?String(o.svg??o.figure_svg??o.image??""):""):[];
   const qSvg=figureValue(q.svg??q.figure_svg??q.question_svg??q.diagram_svg??"").replace(/^\x60{3}(?:svg|xml)?\s*/i,"").replace(/\s*\x60{3}\s*$/,"").replace(/&lt;/g,"<").replace(/&gt;/g,">");
   const explanationEn=String(q.explanation_en??q.explanation??q.solution??"");
 const explanationHi=String(q.explanation_hi??"");
