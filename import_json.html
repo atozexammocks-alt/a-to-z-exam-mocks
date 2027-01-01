@@ -521,7 +521,8 @@ function renderFolderBrowser(){
  $("folderPath").value=selected;
 }
 window.folderBrowserOpen=function(encodedPath){folderBrowserPath=normalizePath(decodeURIComponent(encodedPath));renderFolderBrowser();};
-window.folderBrowserBackToRoot=function(){const parts=folderBrowserPath?folderBrowserPath.split(" / "):[];parts.pop();folderBrowserPath=parts.join(" / ");renderFolderBrowser();};
+window.folderBrowserBackToRoot=function(){folderBrowserPath="";renderFolderBrowser();};
+window.folderBrowserBackToParent=function(){const parts=folderBrowserPath?folderBrowserPath.split(" / "):[];parts.pop();folderBrowserPath=parts.join(" / ");renderFolderBrowser();};
 async function refreshFolderBrowser(){const em=email();if(!em){$("folderGrid").innerHTML='<div class="muted">Teacher login नहीं मिला। पहले Teacher Portal में login करें।</div>';return;}try{const db=await loadFirebase(),snap=await folderConfigRef(db,"private",em).get(),data=snap.exists?snap.data():{};folderTree=treeFromConfig(data);renderFolderBrowser();}catch(e){$("folderGrid").innerHTML='<div class="error">Private Library load नहीं हुई: '+esc(e.message)+'</div>';}}
 window.createImportFolder=async function(){
  const name=$("newFolderName").value.trim();if(!name)return alert("Folder name लिखें।");
