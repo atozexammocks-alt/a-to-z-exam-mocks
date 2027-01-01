@@ -22,11 +22,22 @@ export default async function handler(req, res) {
     }
     const encodedPath = path.split("/").map(encodeURIComponent).join("/");
     const signEndpoint = supabaseUrl + "/storage/v1/object/upload/sign/" + encodeURIComponent(bucket) + "/" + encodedPath;
-    const response = await fetch(signEndpoint, {
-      method: "POST",
-      headers: { "apikey": serviceKey, "Authorization": "Bearer " + serviceKey, "Content-Type": "application/json", "x-upsert": "true" },
-      body: JSON.stringify({})
-    });
+    let response;
+    try {
+      response = await fetch(signEndpoint, {
+        method: "POST",
+        headers: { "apikey": serviceKey, "Authorization": "Bearer " + serviceKey, "Content-Type": "application/json", "x-upsert": "true" },
+        body: JSON.stringify({})
+      });
+    } catch (networkError) {
+      const code = networkError?.cause?.code || networkError?.code || "FETCH_FAILED";
+      const host = new URL(supabaseUrl).hostname;
+      console.error("Supabase signing network error:", { code, host, message: networkError?.message });
+      const detail = (code === "ENOTFOUND" || code === "EAI_AGAIN")
+        ? "Cannot resolve Supabase host " + host + ". Copy the exact Project URL from Supabase → Project Settings → API and update Vercel SUPABASE_URL, then redeploy."
+        : "Cannot connect to Supabase host " + host + " (" + code + "). Check SUPABASE_URL and Supabase network availability.";
+      return res.status(502).json({ error: detail, code });
+    }
     const data = await response.json().catch(() => ({}));
     if (!response.ok || !data.token) {
       console.error("Supabase signed upload URL error:", response.status, data);
