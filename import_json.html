@@ -22,7 +22,7 @@ input,select,textarea{width:100%;background:#07101f;color:#f8fafc;border:1px sol
 input[type=file]{max-width:100%}textarea{min-height:150px;resize:vertical;font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace}
 .field{flex:1 1 190px;min-width:170px}.btn{border:1px solid #475569;border-radius:8px;background:#172033;color:#e2e8f0;padding:10px 14px;font-weight:900;cursor:pointer}.btn:disabled{opacity:.45;cursor:not-allowed}.blue{background:#075985;border-color:#0ea5e9}.green{background:#047857;border-color:#10b981}.purple{background:#5b21b6;border-color:#a78bfa}
 .compact-flow{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font-size:12px;font-weight:900;color:#e2e8f0}.compact-flow span{background:#07101f;border:1px solid #334155;border-radius:7px;padding:7px 9px}.compact-flow i{font-style:normal;color:#38bdf8;font-size:17px}.command-label{display:block;margin:12px 0 5px}.command-box{width:100%;min-height:125px;max-height:190px;background:#07101f;color:#cbd5e1;border:1px solid #334155;border-radius:8px;padding:10px;font:11px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace;resize:vertical}.command-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:8px}.process-toggle{margin-left:auto;background:#172033;border-color:#475569;font-size:12px;padding:7px 12px}.full-process{margin-top:12px}.workflow-steps{display:grid;gap:7px}.workflow-step{display:flex;align-items:flex-start;gap:12px;background:#07101f;border:1px solid #263449;border-radius:10px;padding:11px}.step-no{display:grid;place-items:center;flex:0 0 27px;height:27px;border-radius:50%;background:#075985;color:white;font-weight:900}.workflow-step p{margin:4px 0;color:#94a3b8;font-size:12px;line-height:1.5}.workflow-step a{display:inline-block;margin-top:3px}.flow-arrow{text-align:center;color:#38bdf8;font-size:20px;font-weight:900;line-height:1}.workflow-step .btn{margin-top:5px}.workflow-step .muted{margin-left:8px}.status{margin-top:8px;font-weight:800;color:#7dd3fc;overflow-wrap:anywhere}.error{color:#fca5a5}.success{color:#6ee7b7}
-.preview-list{display:grid;gap:12px}.qcard{background:#f8fafc;color:#111827;border-radius:10px;padding:14px;overflow:hidden}.qhead{display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid #cbd5e1;padding-bottom:8px;margin-bottom:10px}.qno{font-weight:900;color:#0369a1}.qbody{line-height:1.65;overflow-wrap:anywhere}.qbody svg,.opt svg{max-width:100%;height:auto}.qfigure,.optfigure{display:block;max-width:100%;max-height:340px;margin:10px auto;object-fit:contain;background:white}.option{border:1px solid #cbd5e1;border-radius:7px;padding:8px;margin:7px 0;display:flex;gap:8px;align-items:flex-start}.letter{font-weight:900;color:#0369a1;min-width:24px}.explanation{border-top:1px dashed #94a3b8;margin-top:10px;padding-top:10px}.pill{font-size:10px;background:#dbeafe;color:#1e40af;border-radius:999px;padding:3px 8px;font-weight:900}
+.preview-list{display:grid;gap:12px}.qcard{background:#f8fafc;color:#111827;border-radius:10px;padding:14px;overflow:hidden}.qhead{display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid #cbd5e1;padding-bottom:8px;margin-bottom:10px}.qhead-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.remove-q-btn{border:1px solid #dc2626;background:#fee2e2;color:#991b1b;border-radius:7px;padding:5px 9px;font-size:11px;font-weight:900;cursor:pointer}.qcard.invalid-q{outline:2px solid #f59e0b}.qno{font-weight:900;color:#0369a1}.qbody{line-height:1.65;overflow-wrap:anywhere}.qbody svg,.opt svg{max-width:100%;height:auto}.qfigure,.optfigure{display:block;max-width:100%;max-height:340px;margin:10px auto;object-fit:contain;background:white}.option{border:1px solid #cbd5e1;border-radius:7px;padding:8px;margin:7px 0;display:flex;gap:8px;align-items:flex-start}.letter{font-weight:900;color:#0369a1;min-width:24px}.explanation{border-top:1px dashed #94a3b8;margin-top:10px;padding-top:10px}.pill{font-size:10px;background:#dbeafe;color:#1e40af;border-radius:999px;padding:3px 8px;font-weight:900}
 @media(max-width:600px){.wrap{margin:10px auto;padding:0 9px}.panel{padding:10px}.qcard{padding:10px}h1{font-size:19px}.btn{padding:9px 10px}}
 </style>
 </head>
@@ -202,13 +202,26 @@ function normalize(q,i,defaults){
 }
 function renderMath(s){return esc(s).replace(/\n/g,"<br>");}
 function renderPreview(){
-  $("count").textContent=parsedQuestions.length+" question"+(parsedQuestions.length===1?"":"s");
+  $("count").textContent=parsedQuestions.length+" question"+(parsedQuestions.length===1?"":"s")+" kept for import";
+  if(!parsedQuestions.length){
+    $("previewList").innerHTML='<div class="muted">No questions kept. Parse a JSON file or add questions again.</div>';
+    $("importBtn").disabled=true;
+    return;
+  }
   $("previewList").innerHTML=parsedQuestions.map((q,i)=>{
     const opts=q.options.map((o,j)=>'<div class="option"><span class="letter">'+String.fromCharCode(65+j)+'.</span><div class="opt">'+renderMath(o)+(q.optionImages[j]?'<img class="optfigure" src="'+q.optionImages[j]+'" alt="Option '+String.fromCharCode(65+j)+' figure">':'')+'</div></div>').join("");
-    return '<article class="qcard"><div class="qhead"><span class="qno">Question '+(i+1)+' · '+esc(q.no)+'</span><span class="pill">'+esc(q.qType)+'</span></div><div class="qbody math-content">'+renderMath(q.text)+(q.qSvgUri?'<img class="qfigure" src="'+q.qSvgUri+'" alt="Question figure">':'')+'</div>'+(opts?'<div style="margin-top:10px">'+opts+'</div>':'')+(q.explanation?'<div class="explanation math-content"><b>Explanation:</b><div>'+renderMath(q.explanation)+'</div></div>':'')+'</article>';
+    const invalid=!q.text&&!q.qSvgUri;
+    return '<article class="qcard '+(invalid?'invalid-q':'')+'"><div class="qhead"><span class="qno">Question '+(i+1)+' · '+esc(q.no)+(invalid?' · ⚠ Missing question text':'')+'</span><div class="qhead-actions"><span class="pill">'+esc(q.qType)+'</span><button class="remove-q-btn" type="button" onclick="removeParsedQuestion('+i+')">✕ Remove</button></div></div><div class="qbody math-content">'+renderMath(q.text)+(q.qSvgUri?'<img class="qfigure" src="'+q.qSvgUri+'" alt="Question figure">':'')+'</div>'+(opts?'<div style="margin-top:10px">'+opts+'</div>':'')+(q.explanation?'<div class="explanation math-content"><b>Explanation:</b><div>'+renderMath(q.explanation)+'</div></div>':'')+'</article>';
   }).join("");
+  $("importBtn").disabled=false;
   if(window.MathJax?.typesetPromise){MathJax.typesetClear?.([$("previewList")]);MathJax.typesetPromise([$("previewList")]).catch(console.warn);}
 }
+window.removeParsedQuestion=function(index){
+  if(!Number.isInteger(index)||index<0||index>=parsedQuestions.length)return;
+  parsedQuestions.splice(index,1);
+  renderPreview();
+  status("parseStatus","Removed that question from this import. The original JSON file is unchanged.","success");
+};
 async function loadFirebase(){
   if(!firebase.apps.length)firebase.initializeApp(cfg);
   if(!firebase.auth().currentUser)await firebase.auth().signInAnonymously();
@@ -220,10 +233,9 @@ function parseRoot(){
   if(!items.length)throw Error("The JSON contains no questions.");
   const defaults={subject:$("subject").value.trim(),chapter:$("chapter").value.trim()};
   parsedQuestions=items.map((q,i)=>normalize(q,i,defaults));
-  const bad=parsedQuestions.findIndex(q=>!q.text&&!q.qSvgUri);
-  if(bad>=0)throw Error("Question "+(bad+1)+" has no question_text or question figure.");
-  renderPreview();$("importBtn").disabled=false;
-  status("parseStatus","✔ Parsed "+parsedQuestions.length+" question(s). Review the student-style preview below.","success");
+  renderPreview();
+  const invalidCount=parsedQuestions.filter(q=>!q.text&&!q.qSvgUri).length;
+  status("parseStatus","✔ Parsed "+parsedQuestions.length+" question(s). Remove any incorrect or unwanted question using its Remove button."+(invalidCount?" "+invalidCount+" question(s) have missing question text and should be removed or checked.":""),"success");
 }
 $("jsonFile").addEventListener("change",async e=>{
   const f=e.target.files?.[0];if(!f)return;
