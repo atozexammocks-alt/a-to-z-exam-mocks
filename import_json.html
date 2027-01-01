@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A to Z Exam Mocks — Import JSON</title>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"],["$","$"]],displayMath:[["\\[","\\]"],["$$","$$"]],processEscapes:true,packages:{"[+]":["ams","noerrors","noundefined"]}},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]},svg:{fontCache:"global"}};
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#060911;color:#e2e8f0;font:14px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+nav{height:52px;background:#0b1120;border-bottom:1px solid #1e293b;display:flex;align-items:center;justify-content:space-between;padding:0 16px;gap:8px}
+a{color:#7dd3fc;text-decoration:none;font-weight:800}.wrap{max-width:1100px;margin:18px auto;padding:0 14px}
+h1{font-size:22px;margin:0 0 5px}.muted{color:#94a3b8;font-size:12px;line-height:1.5}
+.panel{background:#0b1120;border:1px solid #263449;border-radius:12px;padding:14px;margin:14px 0}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.row>*{min-width:0}
+label{font-size:12px;color:#cbd5e1;font-weight:800;display:block;margin-bottom:5px}
+input,select,textarea{width:100%;background:#07101f;color:#f8fafc;border:1px solid #334155;border-radius:7px;padding:10px;font:inherit}
+input[type=file]{max-width:100%}textarea{min-height:150px;resize:vertical;font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace}
+.field{flex:1 1 190px;min-width:170px}.btn{border:1px solid #475569;border-radius:8px;background:#172033;color:#e2e8f0;padding:10px 14px;font-weight:900;cursor:pointer}.btn:disabled{opacity:.45;cursor:not-allowed}.blue{background:#075985;border-color:#0ea5e9}.green{background:#047857;border-color:#10b981}.purple{background:#5b21b6;border-color:#a78bfa}
+.status{margin-top:8px;font-weight:800;color:#7dd3fc;overflow-wrap:anywhere}.error{color:#fca5a5}.success{color:#6ee7b7}
+.preview-list{display:grid;gap:12px}.qcard{background:#f8fafc;color:#111827;border-radius:10px;padding:14px;overflow:hidden}.qhead{display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid #cbd5e1;padding-bottom:8px;margin-bottom:10px}.qno{font-weight:900;color:#0369a1}.qbody{line-height:1.65;overflow-wrap:anywhere}.qbody svg,.opt svg{max-width:100%;height:auto}.qfigure,.optfigure{display:block;max-width:100%;max-height:340px;margin:10px auto;object-fit:contain;background:white}.option{border:1px solid #cbd5e1;border-radius:7px;padding:8px;margin:7px 0;display:flex;gap:8px;align-items:flex-start}.letter{font-weight:900;color:#0369a1;min-width:24px}.explanation{border-top:1px dashed #94a3b8;margin-top:10px;padding-top:10px}.pill{font-size:10px;background:#dbeafe;color:#1e40af;border-radius:999px;padding:3px 8px;font-weight:900}
+@media(max-width:600px){.wrap{margin:10px auto;padding:0 9px}.panel{padding:10px}.qcard{padding:10px}h1{font-size:19px}.btn{padding:9px 10px}}
+</style>
+</head>
+<body>
+<nav><a href="teacher.html">🏠 A to Z Exam Mocks</a><div class="row"><a href="ai_question_import.html">PDF to Library</a><a href="library.html">Question Library</a></div></nav>
+<div class="wrap">
+<h1>📥 Import JSON</h1>
+<div class="muted">A separate importer for JSON. It does not modify or replace the existing PDF to Library workflow.</div>
+<div class="panel">
+  <div class="row">
+    <div class="field"><label>Upload .json file</label><input id="jsonFile" type="file" accept=".json,application/json"></div>
+    <div class="field"><label>Or paste JSON code</label><textarea id="jsonInput" placeholder='{"questions":[{"question_text":"...","options":["...","..."],"answer":"A"}]}'></textarea></div>
+  </div>
+  <div class="row" style="margin-top:10px">
+    <button class="btn blue" id="parseBtn">Parse JSON & Preview</button>
+    <button class="btn" id="clearBtn">Clear</button>
+  </div>
+  <div id="parseStatus" class="status">Choose a JSON file or paste JSON code.</div>
+</div>
+<div class="panel">
+  <div class="row">
+    <div class="field"><label>Save to Library</label><select id="libraryMode"><option value="private">Private Library</option><option value="central">Central Library</option><option value="group">Group Library</option></select></div>
+    <div class="field"><label>Folder path (use / between folders)</label><input id="folderPath" placeholder="Physics / Electromagnetic Induction"></div>
+    <div class="field"><label>Subject (default)</label><input id="subject" value="Physics"></div>
+    <div class="field"><label>Chapter (default)</label><input id="chapter" placeholder="e.g. Electromagnetic Induction"></div>
+  </div>
+  <div class="row" style="margin-top:10px">
+    <div class="field"><label>Teacher email</label><input id="teacherEmail" readonly></div>
+    <button class="btn green" id="importBtn" disabled>☁ Import to Library</button>
+  </div>
+  <div id="importStatus" class="status">Questions will be saved only after you press Import to Library.</div>
+</div>
+<div class="panel">
+  <div class="row" style="justify-content:space-between"><b>Student-style preview</b><span id="count" class="pill">0 questions</span></div>
+  <div id="previewList" class="preview-list" style="margin-top:12px"><div class="muted">No questions parsed yet.</div></div>
+</div>
+</div>
+<script>
+const cfg={apiKey:"AIzaSyAE7T5cToJKcoUQcj_-GZrQfBBF7Q_KMX0",authDomain:"physicsvault-80a10.firebaseapp.com",projectId:"physicsvault-80a10",storageBucket:"physicsvault-80a10.firebasestorage.app",messagingSenderId:"1043166507399",appId:"1:1043166507399:web:634efdac6f109273d42322"};
+const $=id=>document.getElementById(id), email=()=>String(localStorage.getItem("ExamVault_Teacher_Email")||"").trim().toLowerCase(), tid=e=>e.replace(/[^a-zA-Z0-9_-]/g,"_");
+let parsedQuestions=[],firebaseDb=null;
+$("teacherEmail").value=email()||"Not logged in";
+function status(id,msg,kind){const el=$(id);el.textContent=msg;el.className="status "+(kind||"");}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function normalizePath(v){return String(v||"").split("/").map(x=>x.trim()).filter(Boolean).join(" / ");}
+function normalizeQuestion(q,i,defaults){
+  if(!q||typeof q!=="object"||Array.isArray(q))throw Error("Question "+(i+1)+" must be an object.");
+  const text=String(q.question_text??q.qText??q.text??q.question??"").trim();
+  const optsRaw=q.options??q.choices??[];
+  const options=Array.isArray(optsRaw)?optsRaw.map((o)=>typeof o==="string"?o:String(o?.text??o?.value??"")):[];
+  const optionSvg=Array.isArray(optsRaw)?optsRaw.map(o=>typeof o==="object"&&o?String(o.svg??o.figure_svg??""):""):[];
+  const qSvg=String(q.svg??q.figure_svg??q.question_svg??"");
+  const explanation=String(q.explanation??q.solution??"");
+  const answer=String(q.answer??q.correct_answer??q.finalAnswer??"");
+  return {raw:q,no:String(q.qNo??q.question_number??i+1),text,options,optionSvg,qSvg,explanation,answer,
+    qType:String(q.qType??q.type??"mcq"),difficulty:String(q.difficulty??q.level??"Medium"),
+    subject:String(q.subject??defaults.subject??"Physics"),chapter:String(q.chapter??defaults.chapter??""),
+    topic:String(q.topic??q.subtopic??""),year:String(q.year??q.sourceYear??""),
+    source:String(q.source??q.sourceExam??""),isPYQ:Boolean(q.isPYQ??q.is_pyq??false)};
+}
+function extractQuestions(root){
+  if(Array.isArray(root))return root;
+  if(root&&Array.isArray(root.questions))return root.questions;
+  if(root&&root.data&&Array.isArray(root.data.questions))return root.data.questions;
+  if(root&&root.question)return [root];
+  throw Error('JSON must be an array or contain a "questions" array.');
+}
+function svgDataUri(svg){
+  if(!svg||!/<svg[\s>]/i.test(svg))return "";
+  const parser=new DOMParser(),doc=parser.parseFromString(svg,"image/svg+xml");
+  if(doc.querySelector("parsererror"))throw Error("An SVG figure could not be parsed.");
+  const root=doc.documentElement;
+  if(root.localName.toLowerCase()!=="svg")throw Error("Figure markup must start with <svg>.");
+  root.querySelectorAll("script,foreignObject,iframe,object,embed").forEach(n=>n.remove());
+  root.querySelectorAll("*").forEach(el=>{
+    [...el.attributes].forEach(a=>{
+      if(/^on/i.test(a.name))el.removeAttribute(a.name);
+      if((a.name==="href"||a.name==="xlink:href")&&!/^data:image\/(png|jpeg|gif|webp);base64,/i.test(a.value))el.removeAttribute(a.name);
+    });
+  });
+  [...root.attributes].forEach(a=>{if(/^on/i.test(a.name))root.removeAttribute(a.name);});
+  if(!root.getAttribute("xmlns"))root.setAttribute("xmlns","http://www.w3.org/2000/svg");
+  if(!root.getAttribute("viewBox")&&!root.getAttribute("width"))root.setAttribute("viewBox","0 0 800 450");
+  return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(new XMLSerializer().serializeToString(root));
+}
+function splitInlineSvg(text){
+  let clean=String(text||""),images=[];
+  clean=clean.replace(/<svg\b[\s\S]*?<\/svg>/gi,svg=>{
+    try{const uri=svgDataUri(svg);if(uri){images.push(uri);return "\n";}}catch(e){console.warn(e);}
+    return "\n[SVG figure could not be parsed]";
+  }).trim();
+  return {text:clean,images};
+}
+function normalize(q,i,defaults){
+  const n=normalizeQuestion(q,i,defaults),split=splitInlineSvg(n.text);
+  n.text=split.text;n.qSvgUri=n.qSvg?svgDataUri(n.qSvg):(split.images[0]||"");
+  n.optionImages=n.options.map((opt,j)=>{
+    const os=splitInlineSvg(opt);n.options[j]=os.text;
+    return n.optionSvg[j]?svgDataUri(n.optionSvg[j]):(os.images[0]||"");
+  });
+  return n;
+}
+function renderMath(s){return esc(s).replace(/\n/g,"<br>");}
+function renderPreview(){
+  $("count").textContent=parsedQuestions.length+" question"+(parsedQuestions.length===1?"":"s");
+  $("previewList").innerHTML=parsedQuestions.map((q,i)=>{
+    const opts=q.options.map((o,j)=>'<div class="option"><span class="letter">'+String.fromCharCode(65+j)+'.</span><div class="opt">'+renderMath(o)+(q.optionImages[j]?'<img class="optfigure" src="'+q.optionImages[j]+'" alt="Option '+String.fromCharCode(65+j)+' figure">':'')+'</div></div>').join("");
+    return '<article class="qcard"><div class="qhead"><span class="qno">Question '+(i+1)+' · '+esc(q.no)+'</span><span class="pill">'+esc(q.qType)+'</span></div><div class="qbody math-content">'+renderMath(q.text)+(q.qSvgUri?'<img class="qfigure" src="'+q.qSvgUri+'" alt="Question figure">':'')+'</div>'+(opts?'<div style="margin-top:10px">'+opts+'</div>':'')+(q.explanation?'<div class="explanation math-content"><b>Explanation:</b><div>'+renderMath(q.explanation)+'</div></div>':'')+'</article>';
+  }).join("");
+  if(window.MathJax?.typesetPromise){MathJax.typesetClear?.([$("previewList")]);MathJax.typesetPromise([$("previewList")]).catch(console.warn);}
+}
+async function loadFirebase(){
+  if(!firebase.apps.length)firebase.initializeApp(cfg);
+  if(!firebase.auth().currentUser)await firebase.auth().signInAnonymously();
+  firebaseDb=firebase.firestore();return firebaseDb;
+}
+function parseRoot(){
+  const raw=$("jsonInput").value.trim();if(!raw)throw Error("Upload a JSON file or paste JSON code first.");
+  const root=JSON.parse(raw),items=extractQuestions(root);
+  if(!items.length)throw Error("The JSON contains no questions.");
+  const defaults={subject:$("subject").value.trim(),chapter:$("chapter").value.trim()};
+  parsedQuestions=items.map((q,i)=>normalize(q,i,defaults));
+  const bad=parsedQuestions.findIndex(q=>!q.text&&!q.qSvgUri);
+  if(bad>=0)throw Error("Question "+(bad+1)+" has no question_text or question figure.");
+  renderPreview();$("importBtn").disabled=false;
+  status("parseStatus","✔ Parsed "+parsedQuestions.length+" question(s). Review the student-style preview below.","success");
+}
+$("jsonFile").addEventListener("change",async e=>{
+  const f=e.target.files?.[0];if(!f)return;
+  try{$("jsonInput").value=await f.text();parseRoot();}
+  catch(err){parsedQuestions=[];$("importBtn").disabled=true;status("parseStatus","❌ "+err.message,"error");}
+});
+$("parseBtn").onclick=()=>{try{parseRoot();}catch(e){parsedQuestions=[];$("importBtn").disabled=true;renderPreview();status("parseStatus","❌ "+e.message,"error");}};
+$("clearBtn").onclick=()=>{$("jsonInput").value="";$("jsonFile").value="";parsedQuestions=[];$("importBtn").disabled=true;renderPreview();status("parseStatus","Cleared.");status("importStatus","Nothing imported yet.");};
+function makePayload(q,i,em,mode,path){
+  const primary=q.qSvgUri||"";
+  const payload={
+    ownerEmail:em,creatorEmail:em,qNo:q.no||String(i+1),qText:q.text,question:q.text,
+    text:q.text,questionImage:primary,image:primary,figureImage:primary,
+    options:q.options,keepOptions:q.options.length>0,
+    optionImages:q.optionImages,
+    optAImg:q.optionImages[0]||"",optBImg:q.optionImages[1]||"",optCImg:q.optionImages[2]||"",optDImg:q.optionImages[3]||"",
+    keepOptionFigures:q.optionImages.some(Boolean),optionFigureRequired:q.optionImages.map(Boolean),
+    contentBlocks:primary?[{image:primary,anchor:""}]:[],
+    solution:q.explanation,explanation:q.explanation,answer:q.answer,finalAnswer:q.answer,
+    qType:q.qType,type:q.qType,level:q.difficulty,topic:q.topic,chapter:q.chapter||$("chapter").value.trim(),
+    subject:q.subject||$("subject").value.trim(),source:q.source,sourceExam:q.source,year:q.year,sourceYear:q.year,pyqYear:q.year,isPYQ:q.isPYQ,
+    libraryMode:mode,targetLibrary:mode,central:mode==="central",group:mode==="group",
+    libraryType:mode==="central"?"Central Library":mode==="group"?"Group Library":"Personal Library",
+    folderPath:path,folder:path.split(" / ")[0]||"",subfolder:path.split(" / ").slice(1).join(" / "),
+    questionKey:String(q.text||"").replace(/\s+/g," ").trim().toLowerCase().slice(0,500),
+    contentMode:primary?"both":"text",keepText:true,keepImage:!!primary,keepSourceLabel:true,
+    createdAt:new Date().toISOString(),importSource:"JSON Import"
+  };
+  const bytes=new Blob([JSON.stringify(payload)]).size;
+  if(bytes>850000)throw Error("Question "+(i+1)+" is too large for one Firestore document ("+Math.round(bytes/1024)+" KB). Reduce embedded SVG size.");
+  return payload;
+}
+async function saveFolderPath(db,mode,path,em){
+  const col=mode==="private"?"folder_configs_private":mode==="central"?"folder_configs_central":"folder_configs_group";
+  const id=mode==="private"?tid(em):mode==="central"?"global_central_tree":tid(em)+"_group";
+  const ref=db.collection(col).doc(id),snap=await ref.get(),data=snap.exists?snap.data():{};
+  let tree=Array.isArray(data.libraryTree)?data.libraryTree:(Array.isArray(data.mainFolders)?data.mainFolders.map(n=>({name:String(n),children:[]})):[]);
+  let nodes=tree;
+  path.split(" / ").filter(Boolean).forEach(part=>{
+    let node=nodes.find(n=>String(n.name||"").trim().toLowerCase()===part.toLowerCase());
+    if(!node){node={name:part,children:[]};nodes.push(node);}
+    if(!Array.isArray(node.children))node.children=[];nodes=node.children;
+  });
+  await ref.set({ownerEmail:em,libraryTree:tree,folderPdfs:data.folderPdfs||{},updatedAt:new Date().toISOString()},{merge:true});
+}
+$("importBtn").onclick=async()=>{
+  if(!parsedQuestions.length)return;
+  const em=email();if(!em){status("importStatus","❌ Teacher login missing. Sign in through Teacher Portal first.","error");return;}
+  const mode=$("libraryMode").value,path=normalizePath($("folderPath").value);
+  if(!path){status("importStatus","❌ Enter a folder path before importing.","error");return;}
+  $("importBtn").disabled=true;let saved=0,failed=[];
+  try{
+    const db=await loadFirebase();await saveFolderPath(db,mode,path,em);
+    for(let i=0;i<parsedQuestions.length;i++){
+      try{await db.collection("questions").add(makePayload(parsedQuestions[i],i,em,mode,path));saved++;}
+      catch(e){failed.push("Q"+(i+1)+": "+e.message);}
+      status("importStatus","Saving "+(i+1)+"/"+parsedQuestions.length+" · Saved "+saved+" · Failed "+failed.length);
+    }
+    if(failed.length)status("importStatus","⚠ Saved "+saved+"; failed "+failed.length+". "+failed.join(" | "),"error");
+    else status("importStatus","✔ Successfully imported "+saved+" question(s) into "+(mode==="private"?"Private":mode==="central"?"Central":"Group")+" Library.","success");
+  }catch(e){status("importStatus","❌ Import failed: "+e.message,"error");}
+  $("importBtn").disabled=false;
+};
+</script>
+</body></html>
