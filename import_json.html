@@ -431,7 +431,7 @@ window.setCurrentCorrectAnswer=function(index,value){
  const q=parsedQuestions[index];if(!q)return;const n=Number(value);
  if(value===""||n<0||!Number.isInteger(n)||n>=q.options.length){q.answer="";q.finalAnswer="";q.correctAnswerIndex=-1;q.answer_index=-1;}
  else{q.answer=String.fromCharCode(65+n);q.finalAnswer=q.answer;q.correctAnswer=q.answer;q.correctAnswerIndex=n;q.answer_index=n;}
- renderPreview();status("parseStatus",q.answer?"✓ Question "+q.no+" correct answer changed to "+q.answer+".":"Correct answer cleared for Question "+q.no+".","success");
+ renderPreview();if($("compareModal")?.style.display==="flex")openQuestionCompare(index);status("parseStatus",q.answer?"✓ Question "+q.no+" correct answer changed to "+q.answer+".":"Correct answer cleared for Question "+q.no+".","success");
 };
 function comparePane(title,q,side,index,isExisting){
  const txt=libraryTextForDuplicate(q)||q.text||q.question_text||"",opts=Array.isArray(q.options)?q.options:(Array.isArray(q.options_en)?q.options_en:(Array.isArray(q.choices)?q.choices:[])),answerIndex=compareAnswerIndex(q,opts),answer=String(q.answer??q.finalAnswer??q.correct_answer??q.correctAnswer??q.answerKey??q.correct_option??q.correctOption??"");
