@@ -21,7 +21,7 @@ label{font-size:12px;color:#cbd5e1;font-weight:800;display:block;margin-bottom:5
 input,select,textarea{width:100%;background:#07101f;color:#f8fafc;border:1px solid #334155;border-radius:7px;padding:10px;font:inherit}
 input[type=file]{max-width:100%}textarea{min-height:150px;resize:vertical;font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace}
 .field{flex:1 1 190px;min-width:170px}.btn{border:1px solid #475569;border-radius:8px;background:#172033;color:#e2e8f0;padding:10px 14px;font-weight:900;cursor:pointer}.btn:disabled{opacity:.45;cursor:not-allowed}.blue{background:#075985;border-color:#0ea5e9}.green{background:#047857;border-color:#10b981}.purple{background:#5b21b6;border-color:#a78bfa}
-.workflow-panel h2{color:#f8fafc}.workflow-steps{display:grid;gap:7px}.workflow-step{display:flex;align-items:flex-start;gap:12px;background:#07101f;border:1px solid #263449;border-radius:10px;padding:11px}.step-no{display:grid;place-items:center;flex:0 0 27px;height:27px;border-radius:50%;background:#075985;color:white;font-weight:900}.workflow-step p{margin:4px 0;color:#94a3b8;font-size:12px;line-height:1.5}.workflow-step a{display:inline-block;margin-top:3px}.flow-arrow{text-align:center;color:#38bdf8;font-size:20px;font-weight:900;line-height:1}.workflow-step .btn{margin-top:5px}.workflow-step .muted{margin-left:8px}.status{margin-top:8px;font-weight:800;color:#7dd3fc;overflow-wrap:anywhere}.error{color:#fca5a5}.success{color:#6ee7b7}
+.compact-flow{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font-size:12px;font-weight:900;color:#e2e8f0}.compact-flow span{background:#07101f;border:1px solid #334155;border-radius:7px;padding:7px 9px}.compact-flow i{font-style:normal;color:#38bdf8;font-size:17px}.process-toggle{display:block;margin:10px auto 0;background:#172033;border-color:#475569;font-size:12px;padding:7px 12px}.full-process{margin-top:12px}.workflow-steps{display:grid;gap:7px}.workflow-step{display:flex;align-items:flex-start;gap:12px;background:#07101f;border:1px solid #263449;border-radius:10px;padding:11px}.step-no{display:grid;place-items:center;flex:0 0 27px;height:27px;border-radius:50%;background:#075985;color:white;font-weight:900}.workflow-step p{margin:4px 0;color:#94a3b8;font-size:12px;line-height:1.5}.workflow-step a{display:inline-block;margin-top:3px}.flow-arrow{text-align:center;color:#38bdf8;font-size:20px;font-weight:900;line-height:1}.workflow-step .btn{margin-top:5px}.workflow-step .muted{margin-left:8px}.status{margin-top:8px;font-weight:800;color:#7dd3fc;overflow-wrap:anywhere}.error{color:#fca5a5}.success{color:#6ee7b7}
 .preview-list{display:grid;gap:12px}.qcard{background:#f8fafc;color:#111827;border-radius:10px;padding:14px;overflow:hidden}.qhead{display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid #cbd5e1;padding-bottom:8px;margin-bottom:10px}.qno{font-weight:900;color:#0369a1}.qbody{line-height:1.65;overflow-wrap:anywhere}.qbody svg,.opt svg{max-width:100%;height:auto}.qfigure,.optfigure{display:block;max-width:100%;max-height:340px;margin:10px auto;object-fit:contain;background:white}.option{border:1px solid #cbd5e1;border-radius:7px;padding:8px;margin:7px 0;display:flex;gap:8px;align-items:flex-start}.letter{font-weight:900;color:#0369a1;min-width:24px}.explanation{border-top:1px dashed #94a3b8;margin-top:10px;padding-top:10px}.pill{font-size:10px;background:#dbeafe;color:#1e40af;border-radius:999px;padding:3px 8px;font-weight:900}
 @media(max-width:600px){.wrap{margin:10px auto;padding:0 9px}.panel{padding:10px}.qcard{padding:10px}h1{font-size:19px}.btn{padding:9px 10px}}
 </style>
@@ -32,17 +32,16 @@ input[type=file]{max-width:100%}textarea{min-height:150px;resize:vertical;font:1
 <h1>📥 Import JSON</h1>
 <div class="muted">A separate importer for JSON. It does not modify or replace the existing PDF to Library workflow.</div>
 <div class="panel workflow-panel">
-  <h2 style="font-size:17px;margin:0 0 12px">📄 PDF to Separate Questions — Quick Workflow</h2>
-  <div class="workflow-steps">
-    <div class="workflow-step"><span class="step-no">1</span><div><b>Choose PDF File</b><p>Open your question paper PDF on your device.</p></div></div>
-    <div class="flow-arrow">↓</div>
-    <div class="workflow-step"><span class="step-no">2</span><div><b>Go to Claude</b><p>Open Claude, start a new chat and upload your PDF.</p><a href="https://claude.ai/new" target="_blank" rel="noopener">Open Claude ↗</a></div></div>
-    <div class="flow-arrow">↓</div>
-    <div class="workflow-step"><span class="step-no">3</span><div><b>Paste this command</b><p>Copy the command below and paste it into Claude after uploading the PDF.</p><button class="btn purple" id="copyPdfPrompt" type="button">⧉ Copy Command</button><span id="copyPromptStatus" class="muted" aria-live="polite"></span></div></div>
-    <div class="flow-arrow">↓</div>
-    <div class="workflow-step"><span class="step-no">4</span><div><b>Convert to JSON File</b><p>Ask Claude to create and provide a downloadable .json file containing all extracted questions. Download that file.</p></div></div>
-    <div class="flow-arrow">↓</div>
-    <div class="workflow-step"><span class="step-no">5</span><div><b>Choose JSON File below</b><p>Upload the downloaded JSON in the Import JSON section, preview the questions and import them into your Library.</p></div></div>
+  <div class="compact-flow"><span>📄 PDF</span><i>→</i><span>☁ Claude</span><i>→</i><span>📋 Paste command</span><i>→</i><span>⬇ JSON</span><i>→</i><span>📂 Choose JSON</span></div>
+  <button class="btn process-toggle" id="toggleProcess" type="button" aria-expanded="false">ⓘ Know the process completely</button>
+  <div id="fullProcess" class="full-process" hidden>
+    <div class="workflow-steps">
+      <div class="workflow-step"><span class="step-no">1</span><div><b>Choose PDF File</b><p>Select the question paper PDF from your device.</p></div></div>
+      <div class="workflow-step"><span class="step-no">2</span><div><b>Go to Claude</b><p>Open Claude, start a new chat and upload your PDF.</p><a href="https://claude.ai/new" target="_blank" rel="noopener">Open Claude ↗</a></div></div>
+      <div class="workflow-step"><span class="step-no">3</span><div><b>Paste this command</b><p>Copy the complete instruction and paste it into Claude after uploading the PDF.</p><button class="btn purple" id="copyPdfPrompt" type="button">⧉ Copy Command</button><span id="copyPromptStatus" class="muted" aria-live="polite"></span></div></div>
+      <div class="workflow-step"><span class="step-no">4</span><div><b>Convert to JSON File</b><p>Ask Claude to create a downloadable .json file containing all extracted questions, then download it.</p></div></div>
+      <div class="workflow-step"><span class="step-no">5</span><div><b>Choose JSON File below</b><p>Upload the downloaded JSON, preview the questions and import them into your Library.</p></div></div>
+    </div>
   </div>
 </div>
 <div class="panel">
@@ -121,6 +120,11 @@ const cfg={apiKey:"AIzaSyAE7T5cToJKcoUQcj_-GZrQfBBF7Q_KMX0",authDomain:"physicsv
 const $=id=>document.getElementById(id), email=()=>String(localStorage.getItem("ExamVault_Teacher_Email")||"").trim().toLowerCase(), tid=e=>e.replace(/[^a-zA-Z0-9_-]/g,"_");
 let parsedQuestions=[],firebaseDb=null;
 $("teacherEmail").value=email()||"Not logged in";
+$("toggleProcess").addEventListener("click",()=>{
+  const panel=$("fullProcess"),open=panel.hidden;
+  panel.hidden=!open;$("toggleProcess").setAttribute("aria-expanded",String(open));
+  $("toggleProcess").textContent=open?"⌃ Hide complete process":"ⓘ Know the process completely";
+});
 $("copyPdfPrompt").addEventListener("click",async()=>{
   const btn=$("copyPdfPrompt"),out=$("copyPromptStatus");
   try{
