@@ -249,13 +249,13 @@ function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&l
 function normalizePath(v){return String(v||"").split("/").map(x=>x.trim()).filter(Boolean).join(" / ");}
 function normalizeQuestion(q,i,defaults){
   if(!q||typeof q!=="object"||Array.isArray(q))throw Error("Question "+(i+1)+" must be an object.");
-  const text=String(q.question_text??q.qText??q.text??q.question??"").trim();
-  const optsRaw=q.options??q.choices??[];
+  const text=String(q.question_text??q.question_text_en??q.questionText??q.qText??q.text??q.question??"").trim();
+  const optsRaw=q.options??q.options_en??q.choices??q.answers??[];
   const options=Array.isArray(optsRaw)?optsRaw.map((o,j)=>{
     let value=typeof o==="string"?o:String(o?.text??o?.value??"");
     // Claude should omit option labels; defensively strip a duplicated leading A./B)/etc. label.
     const expected=String.fromCharCode(65+j);
-    const labelMatch=value.match(/^\\s*\\(?([A-D])\\)?(?:[.)\\]:])\\s*/i);
+    const labelMatch=value.match(/^\s*\(?([A-D])\)?(?:[.)\]:])\s*/i);
     if(labelMatch&&labelMatch[1].toUpperCase()===expected)value=value.slice(labelMatch[0].length);
     return value.trim();
   }):[];
