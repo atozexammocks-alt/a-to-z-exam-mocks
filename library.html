@@ -1672,7 +1672,7 @@ Topic: ${[q.subject, q.chapter, q.topic].filter(Boolean).join(" / ")}`;
           '<button class="tool-btn library-mini-btn" style="background:#991b1b;" onclick="deleteLibraryQuestion(\''+escapeHtml(q.id)+'\')">Delete</button>'+
           '</div></div>'+
           (img?'<div class="library-q-image" title="Open image" onclick="openQuestionImage('+i+')"><img src="'+escapeHtml(img)+'" alt="Question preview"></div>':'')+
-          (text?'<div class="library-q-text">'+renderLibraryText(text)+'</div>':'')+
+          (text?'<div class="library-q-text">'+renderLibraryText(text)+'</div>':'')+(q.tableHtml||q.table_html?'<div class="library-q-text library-q-table">'+renderLibraryText(q.tableHtml||q.table_html)+'</div>':'')+
           (opts.length?'<div class="library-q-options">'+opts.map((o,j)=>'<div><b>'+String.fromCharCode(65+j)+'.</b> '+renderLibraryText(o)+'</div>').join('')+'</div>':'')+
           '</div></div>';
       }).join('');
