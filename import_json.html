@@ -389,7 +389,7 @@ async function loadFirebase(){
   firebaseDb=firebase.firestore();return firebaseDb;
 }
 function parseRoot(){
-  let raw=$("jsonInput").value.replace(/^\\uFEFF/,"").trim();if(!raw)throw Error("Upload a JSON file or paste JSON code first.");
+  let raw=$("jsonInput").value.replace(/^\uFEFF/,"").trim();if(!raw)throw Error("Upload a JSON file or paste JSON code first.");
   // Accept JSON returned inside a Markdown code fence as well as a plain .json file.
   raw=raw.replace(/^\x60{3}(?:json)?\s*/i,"").replace(/\s*\x60{3}\s*$/,"").trim();
   const root=JSON.parse(raw),items=extractQuestions(root);
