@@ -928,8 +928,37 @@ window.MathJax = {
       return x;
     }
     function renderLibraryText(v){
-      var x=libraryMathMarkup(v);
-      return escapeHtml(x).replace(/&lt;/g,"<").replace(/&gt;/g,">");
+      // Keep question/option text as text. Unescaping angle brackets here allowed
+      // stray HTML from a question to break the question-card grid after that card.
+      return escapeHtml(libraryMathMarkup(v));
+    }
+    function renderLibraryTable(v){
+      // Tables are the only saved HTML allowed inside a question card. Parse and
+      // rebuild a small whitelist so malformed or pasted markup cannot escape the card.
+      const template=document.createElement("template");
+      template.innerHTML=String(v??"");
+      const allowed=new Set(["TABLE","THEAD","TBODY","TFOOT","TR","TH","TD","CAPTION","COLGROUP","COL"]);
+      const dangerous=new Set(["SCRIPT","STYLE","IFRAME","OBJECT","EMBED","SVG","MATH","FORM","INPUT","BUTTON"]);
+      function clean(node){
+        if(node.nodeType===Node.TEXT_NODE)return document.createTextNode(node.nodeValue||"");
+        if(node.nodeType!==Node.ELEMENT_NODE)return document.createDocumentFragment();
+        const tag=node.tagName;
+        if(dangerous.has(tag))return document.createDocumentFragment();
+        const children=Array.from(node.childNodes).map(clean);
+        if(!allowed.has(tag)){
+          const fragment=document.createDocumentFragment();children.forEach(ch=>fragment.appendChild(ch));return fragment;
+        }
+        const el=document.createElement(tag.toLowerCase());
+        Array.from(node.attributes||[]).forEach(attr=>{
+          const name=attr.name.toLowerCase(),value=attr.value;
+          if((name==="colspan"||name==="rowspan")&&/^\d{1,2}$/.test(value))el.setAttribute(name,value);
+          else if(name==="scope"&&/^(row|col|rowgroup|colgroup)$/i.test(value))el.setAttribute(name,value);
+        });
+        children.forEach(ch=>el.appendChild(ch));return el;
+      }
+      const holder=document.createElement("div");
+      Array.from(template.content.childNodes).map(clean).forEach(node=>holder.appendChild(node));
+      return holder.innerHTML;
     }
     function typesetLibraryMath(root){
       if(!window.MathJax||typeof MathJax.typesetPromise!=="function")return;
@@ -1672,7 +1701,7 @@ Topic: ${[q.subject, q.chapter, q.topic].filter(Boolean).join(" / ")}`;
           '<button class="tool-btn library-mini-btn" style="background:#991b1b;" onclick="deleteLibraryQuestion(\''+escapeHtml(q.id)+'\')">Delete</button>'+
           '</div></div>'+
           (img?'<div class="library-q-image" title="Open image" onclick="openQuestionImage('+i+')"><img src="'+escapeHtml(img)+'" alt="Question preview"></div>':'')+
-          (text?'<div class="library-q-text">'+renderLibraryText(text)+'</div>':'')+(q.tableHtml||q.table_html?'<div class="library-q-text library-q-table">'+renderLibraryText(q.tableHtml||q.table_html)+'</div>':'')+
+          (text?'<div class="library-q-text">'+renderLibraryText(text)+'</div>':'')+(q.tableHtml||q.table_html?'<div class="library-q-text library-q-table">'+renderLibraryTable(q.tableHtml||q.table_html)+'</div>':'')+
           (opts.length?'<div class="library-q-options">'+opts.map((o,j)=>'<div><b>'+String.fromCharCode(65+j)+'.</b> '+renderLibraryText(o)+'</div>').join('')+'</div>':'')+
           '</div></div>';
       }).join('');
