@@ -70,7 +70,7 @@ input[type=file]{max-width:100%}textarea{min-height:150px;resize:vertical;font:1
     <div class="folder-picker-head"><div><b>📚 Private Library — Folder Browser</b><div class="muted">यहाँ आपकी मुख्य Private Library के वही folders दिखेंगे। किसी folder को चुनें या नया folder बनाएँ।</div></div><button class="btn" id="refreshFoldersBtn" type="button">↻ Refresh</button></div>
     <div class="folder-breadcrumb" id="folderBreadcrumb">Private Library / All folders</div>
     <div class="folder-grid" id="folderGrid"><div class="muted">Loading Private Library folders…</div></div>
-    <div class="folder-create-row"><input id="newFolderName" placeholder="New folder name (e.g. Mechanics)"><button class="btn blue" id="createFolderBtn" type="button">＋ Create Folder</button></div>
+    <div class="folder-create-row"><input id="newFolderName" placeholder="New main folder name (e.g. Mechanics)"><button class="btn blue" id="createFolderBtn" type="button">＋ Create Folder</button></div><div class="muted" id="folderCreateHint" style="margin-top:6px">Library के root पर नया Main Folder बनेगा। किसी Main Folder के नाम पर क्लिक करके उसके अंदर जाएँ।</div><button class="btn" id="folderBackBtn" type="button" style="margin-top:8px;display:none">⬅ Back to parent folder</button>
     <div class="selected-path"><span>Selected folder path</span><b id="selectedFolderPath">Not selected</b><button class="btn" id="clearFolderPathBtn" type="button">Clear</button></div>
     <input id="folderPath" type="hidden">
   </div>
@@ -502,22 +502,37 @@ function flattenFolders(nodes,prefix=""){let out=[];(Array.isArray(nodes)?nodes:
 let folderExpandedPaths=new Set();
 function renderFolderBrowser(){
  const grid=$("folderGrid"),crumb=$("folderBreadcrumb");if(!grid)return;
- const selected=folderBrowserPath;
- crumb.innerHTML='<span style="color:#94a3b8">📚 Private Library</span>'+(selected?' <span style="color:#64748b">›</span> <span class="folder-tree-path">'+esc(selected.split(" / ").join(" › "))+'</span>':' <span style="color:#64748b">›</span> All folders');
+ const selected=folderBrowserPath,parts=selected?selected.split(" / "):[];
+ const currentNodes=parts.reduce((nodes,part)=>{const node=(Array.isArray(nodes)?nodes:[]).find(n=>String(n.name||"").trim().toLowerCase()===part.toLowerCase());return node&&Array.isArray(node.children)?node.children:[];},folderTree);
+ crumb.innerHTML='<span style="color:#94a3b8;cursor:pointer" onclick="folderBrowserBackToRoot()">📚 Private Library</span>'+(selected?' <span style="color:#64748b">›</span> <span class="folder-tree-path">'+esc(selected.split(" / ").join(" › "))+'</span>':' <span style="color:#64748b">›</span> Main folders');
+ $("createFolderBtn").textContent=selected?'＋ Create Subfolder':'＋ Create Folder';
+ $("newFolderName").placeholder=selected?'New subfolder name (e.g. Mechanics)':'New main folder name (e.g. Physics)';
+ $("folderCreateHint").textContent=selected?'आप "'+selected+'" के अंदर हैं। यहाँ नया Subfolder बनेगा।':'Library के root पर नया Main Folder बनेगा। किसी Main Folder के नाम पर क्लिक करके उसके अंदर जाएँ।';
+ $("folderBackBtn").style.display=selected?'inline-block':'none';
  function draw(nodes,prefix=""){
   return (Array.isArray(nodes)?nodes:[]).map(n=>{
    const path=prefix?prefix+" / "+String(n.name||""):String(n.name||"");
-   const children=Array.isArray(n.children)?n.children:[],has=children.length>0,expanded=folderExpandedPaths.has(path),isSelected=selected===path;
-   return '<div class="folder-tree-row'+(isSelected?' selected':'')+'"><button class="folder-tree-arrow" type="button" '+(!has?'disabled':'')+' aria-label="'+(expanded?'Collapse':'Expand')+'" onclick="toggleImportFolder(\''+esc(path)+'\')">'+(has?(expanded?'▾':'▸'):'·')+'</button><button class="folder-tree-name" type="button" onclick="folderBrowserOpen(\''+esc(path)+'\')">📁 '+esc(n.name)+'<small>'+(has?children.length+' subfolder(s) · Select this folder to save':'Select this folder to save')+'</small></button></div>'+(has&&expanded?'<div class="folder-tree-children">'+draw(children,path)+'</div>':'');
+   const children=Array.isArray(n.children)?n.children:[];
+   return '<div class="folder-tree-row"><button class="folder-tree-arrow" type="button" '+(!children.length?'disabled':'')+' onclick="folderBrowserOpen(\''+encodeURIComponent(path)+'\')">'+(children.length?'▸':'·')+'</button><button class="folder-tree-name" type="button" onclick="folderBrowserOpen(\''+encodeURIComponent(path)+'\')">📁 '+esc(n.name)+'<small>'+(children.length?children.length+' subfolder(s) · Open folder':'Open folder')+'</small></button></div>';
   }).join("");
  }
- grid.innerHTML=folderTree.length?draw(folderTree):'<div class="muted">No folders yet. Create your first folder below.</div>';
+ grid.innerHTML=currentNodes.length?draw(currentNodes,selected):'<div class="muted">'+(selected?'यह folder अभी खाली है। ऊपर से Create Subfolder दबाएँ।':'No main folders yet. Create your first folder below.')+'</div>';
+ $("selectedFolderPath").textContent=selected?selected.split(" / ").join("  ›  "):"Library root";
+ $("folderPath").value=selected;
 }
-window.toggleImportFolder=function(path){if(folderExpandedPaths.has(path))folderExpandedPaths.delete(path);else folderExpandedPaths.add(path);renderFolderBrowser();};
-window.folderBrowserOpen=function(path){folderBrowserPath=normalizePath(path);$("folderPath").value=folderBrowserPath;$("selectedFolderPath").textContent=folderBrowserPath.split(" / ").join("  ›  ");const parts=folderBrowserPath.split(" / ");for(let i=1;i<=parts.length;i++)folderExpandedPaths.add(parts.slice(0,i).join(" / "));renderFolderBrowser();};
-window.folderBrowserBackToRoot=function(){folderBrowserPath="";$("folderPath").value="";$("selectedFolderPath").textContent="Not selected";renderFolderBrowser();};
+window.folderBrowserOpen=function(encodedPath){folderBrowserPath=normalizePath(decodeURIComponent(encodedPath));renderFolderBrowser();};
+window.folderBrowserBackToRoot=function(){const parts=folderBrowserPath?folderBrowserPath.split(" / "):[];parts.pop();folderBrowserPath=parts.join(" / ");renderFolderBrowser();};
 async function refreshFolderBrowser(){const em=email();if(!em){$("folderGrid").innerHTML='<div class="muted">Teacher login नहीं मिला। पहले Teacher Portal में login करें।</div>';return;}try{const db=await loadFirebase(),snap=await folderConfigRef(db,"private",em).get(),data=snap.exists?snap.data():{};folderTree=treeFromConfig(data);renderFolderBrowser();}catch(e){$("folderGrid").innerHTML='<div class="error">Private Library load नहीं हुई: '+esc(e.message)+'</div>';}}
-window.createImportFolder=async function(){const name=$("newFolderName").value.trim();if(!name)return alert("Folder name लिखें।");const em=email();if(!em)return alert("Teacher Portal में login करें।");const parentPath=folderBrowserPath,parts=parentPath?parentPath.split(" / "):[];let nodes=folderTree;for(const part of parts){const node=nodes.find(n=>String(n.name||"").toLowerCase()===part.toLowerCase());if(!node)return alert("Selected parent folder नहीं मिला।");node.children=Array.isArray(node.children)?node.children:[];nodes=node.children;}if(nodes.some(n=>String(n.name||"").toLowerCase()===name.toLowerCase()))return alert("इस location पर यह folder पहले से मौजूद है।");nodes.push({id:"f_"+Date.now(),name,type:"folder",children:[]});try{const db=await loadFirebase();await folderConfigRef(db,"private",em).set({ownerEmail:em,libraryTree:folderTree,updatedAt:new Date().toISOString()},{merge:true});$("newFolderName").value="";window.folderBrowserOpen(parentPath?parentPath+" / "+name:name);status("importStatus","✔ New folder created in your main Private Library.","success");}catch(e){nodes.pop();status("importStatus","❌ Folder create failed: "+e.message,"error");}}
+window.createImportFolder=async function(){
+ const name=$("newFolderName").value.trim();if(!name)return alert("Folder name लिखें।");
+ const em=email();if(!em)return alert("Teacher Portal में login करें।");
+ const parentPath=folderBrowserPath,parts=parentPath?parentPath.split(" / "):[];let nodes=folderTree;
+ for(const part of parts){const node=nodes.find(n=>String(n.name||"").trim().toLowerCase()===part.toLowerCase());if(!node)return alert("Parent folder नहीं मिला। Refresh करके दोबारा खोलें।");node.children=Array.isArray(node.children)?node.children:[];nodes=node.children;}
+ if(nodes.some(n=>String(n.name||"").trim().toLowerCase()===name.toLowerCase()))return alert("इस location पर यह folder पहले से मौजूद है।");
+ nodes.push({id:"f_"+Date.now()+"_"+Math.random().toString(36).slice(2,7),name,type:"folder",children:[]});
+ try{const db=await loadFirebase();await folderConfigRef(db,"private",em).set({ownerEmail:em,libraryTree:folderTree,updatedAt:new Date().toISOString()},{merge:true});$("newFolderName").value="";folderBrowserPath=parentPath?parentPath+" / "+name:name;renderFolderBrowser();status("importStatus",parentPath?"✔ Subfolder created inside "+parentPath+".":"✔ Main folder created in Private Library.","success");}
+ catch(e){nodes.pop();renderFolderBrowser();status("importStatus","❌ Folder create failed: "+e.message,"error");}
+};
 $("refreshFoldersBtn").addEventListener("click",refreshFolderBrowser);$("createFolderBtn").addEventListener("click",createImportFolder);$("clearFolderPathBtn").addEventListener("click",()=>{$("folderPath").value="";$("selectedFolderPath").textContent="Not selected";});
 refreshFolderBrowser();
 $("importBtn").onclick=async()=>{
