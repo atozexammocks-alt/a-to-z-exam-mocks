@@ -98,6 +98,13 @@ COMPLETE-PDF EXTRACTION — ONE FINAL JSON FILE ONLY
 - Output language: ENGLISH ONLY. When the source prints Hindi and English versions side by side, extract only the English question, options and explanation. Treat the Hindi translation as the same question, not an additional question. Do not stop to ask me about language.
 
 GENERAL QUESTION EXTRACTION
+TABLES AND MATCH-THE-FOLLOWING — IMPORTANT
+- Whenever a question contains a table, matching list, column-matching exercise, matrix, tabular data or rows/columns, preserve it as a real table. Never flatten it into a paragraph or comma-separated text.
+- Put the complete table in the question object's "table_html" field as valid HTML using only <table>, <thead>, <tbody>, <tr>, <th> and <td>. Preserve exact row/column order, headings, labels, numbering, symbols and values.
+- For Match the Following, keep both matching columns side by side in the same table, one item per row where possible. Preserve any separate answer-code/options table too. Never solve or pair the columns yourself.
+- Keep explanatory sentences in "question_text". Do not move MCQ options into the table unless they are visibly part of it.
+- If HTML cannot be generated, provide "table_data":{"headers":[...],"rows":[[...],...]} with every cell preserved. Do not omit the table.
+- Include "table_html":"" and "table_data":null when no table exists.
 1. Read every page in order. Extract EVERY question from EVERY page as a separate object. Do not skip, merge, summarize, reorder or duplicate questions.
 2. Preserve the exact original wording, question number, sub-parts, options and their order, mathematical expressions, symbols, units, tables, values and punctuation.
 3. Keep each MCQ option in its own array item, in original order. The option text must NOT repeat its letter label because the importer adds A., B., C., D. automatically. For example, if the PDF shows "A. {1 mg}", store only "{1 mg}" in options[0], NOT "A. {1 mg}" and NOT "A {1 mg}". Apply the same rule to B/C/D and all option formats such as A), (A), A., A: or (a). Strip only the leading option label; preserve the actual option content, braces, units, symbols and punctuation. Do not create missing options.
@@ -161,8 +168,8 @@ Treat every scientific diagram, graph, circuit, ray diagram, geometry figure and
 
 8. FIGURE AND JSON FIELDS
 For every question include these fields:
-- svg: self-contained SVG markup if a faithful SVG can be produced; otherwise empty string.
-- figure_image: original extracted figure image only if genuinely available; otherwise empty string.
+- svg: direct, complete, self-contained SVG markup as a JSON string (not Markdown fences or a description) for every question with a figure/graph/diagram. Include a viewBox and all required paths/text. Never leave it empty when a figure exists; use empty string only when there is no figure.
+- figure_image: original extracted figure image as a data:image/... base64 URL if genuinely available; otherwise empty string.
 - figure_description: concise description of the original figure and its meaningful elements.
 - figure_verified: true only after actual comparison; otherwise false.
 - needs_manual_verification: true if any text/figure detail is uncertain or could not be validated.
@@ -191,6 +198,8 @@ Return exactly one top-level object with a questions array. Use this schema for 
       "options_en": [],
       "options_hi": [],
       "question_text": "Full original question text with LaTeX",
+      "table_html": "",
+      "table_data": null,
       "options": ["Option A", "Option B", "Option C", "Option D"],
       "answer": "",
       "explanation": "",
