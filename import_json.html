@@ -326,7 +326,7 @@ function normalize(q,i,defaults){
   });
   return n;
 }
-function renderMath(s){return esc(s).replace(/&lt;(\\/?)(b|i|strong|em)&gt;/gi,"<$1$2>").replace(/\n/g,"<br>");}
+function renderMath(s){return esc(s).replace(/&lt;(\/?)(b|i|strong|em)&gt;/gi,"<$1$2>").replace(/\n/g,"<br>");}
 
 function editorField(i,key,label,value){
  const id="edit_"+key+"_"+i;
