@@ -1107,7 +1107,9 @@ window.MathJax = {
         const qt=$id('question').value.trim();if(!qt)return alert('Question text cannot be empty.');
         const answer=$id('answer').value.trim(),solution=$id('solution').value;
         const marks=Number($id('marks').value||1);
-        const payload={qText:qt,text:qt,question:qt,questionText:qt,question_text:qt,options:opts,keepOptions:opts.length>0,answer,finalAnswer:answer,correct_answer:answer,explanation:solution,solution,subject:$id('subject').value.trim(),topic:$id('topic').value.trim(),marks:Number.isFinite(marks)?marks:1,updatedAt:new Date().toISOString(),updatedBy:teacherEmailKey()};
+        const oldOptions=Array.isArray(q.options)?q.options:(Array.isArray(q.choices)?q.choices:(Array.isArray(q.answerOptions)?q.answerOptions:[]));
+        const storedOptions=opts.map((o,i)=>{const value=typeof o==='object'?(o.text??o.value??o.label??''):String(o??'');const previous=oldOptions[i];return previous&&typeof previous==='object'?{...previous,text:String(value)}:(typeof o==='object'?o:String(value));});
+        const payload={qText:qt,text:qt,question:qt,questionText:qt,question_text:qt,options:storedOptions,keepOptions:storedOptions.length>0,answer,finalAnswer:answer,correct_answer:answer,explanation:solution,solution,subject:$id('subject').value.trim(),topic:$id('topic').value.trim(),marks:Number.isFinite(marks)?marks:1,updatedAt:new Date().toISOString(),updatedBy:teacherEmailKey()};
         const btn=$id('save');btn.disabled=true;btn.textContent='⏳ Saving…';$id('status').textContent='Saving changes to Firebase…';
         try{
           await window.updateDoc(window.doc(window.db,'questions',String(q.id)),payload);
