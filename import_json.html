@@ -25,7 +25,7 @@ input[type=file]{max-width:100%}textarea{min-height:150px;resize:vertical;font:1
 .preview-list{display:grid;gap:12px}.qcard{background:#f8fafc;color:#111827;border-radius:10px;padding:14px;overflow:hidden}.qhead{display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid #cbd5e1;padding-bottom:8px;margin-bottom:10px}.qhead-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.remove-q-btn{border:1px solid #dc2626;background:#fee2e2;color:#991b1b;border-radius:7px;padding:5px 9px;font-size:11px;font-weight:900;cursor:pointer}.qcard.invalid-q{outline:2px solid #f59e0b}.qno{font-weight:900;color:#0369a1}.qbody{line-height:1.65;overflow-wrap:anywhere}.qbody svg,.opt svg{max-width:100%;height:auto}.qfigure,.optfigure{display:block;max-width:100%;max-height:340px;margin:10px auto;object-fit:contain;background:white}.option{border:1px solid #cbd5e1;border-radius:7px;padding:8px;margin:7px 0;display:flex;gap:8px;align-items:flex-start}.letter{font-weight:900;color:#0369a1;min-width:24px}.explanation{border-top:1px dashed #94a3b8;margin-top:10px;padding-top:10px}.pill{font-size:10px;background:#dbeafe;color:#1e40af;border-radius:999px;padding:3px 8px;font-weight:900}
 @media(max-width:600px){.wrap{margin:10px auto;padding:0 9px}.panel{padding:10px}.qcard{padding:10px}h1{font-size:19px}.btn{padding:9px 10px}}
 
-.duplicate-status{font-size:10px;font-weight:900;border-radius:6px;padding:5px 7px;display:inline-block;margin-top:6px}.dup-none{background:#dcfce7;color:#166534}.dup-low{background:#fef3c7;color:#92400e}.dup-high{background:#fee2e2;color:#991b1b}.compare-q-btn{border:1px solid #2563eb;background:#dbeafe;color:#1d4ed8;border-radius:7px;padding:6px 9px;font-size:11px;font-weight:900;cursor:pointer}.compare-modal{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:99999;display:none;align-items:center;justify-content:center;padding:12px}.compare-shell{width:min(1400px,100%);height:min(94vh,100%);background:#0b1120;border:1px solid #334155;border-radius:12px;display:flex;flex-direction:column;overflow:hidden}.compare-head{padding:11px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #334155;color:#f8fafc}.compare-columns{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px;overflow:auto;min-height:0}.compare-pane{background:#f8fafc;color:#111827;border-radius:9px;padding:14px;overflow:auto;min-width:0;line-height:1.6}.compare-pane h3{font-size:13px;color:#0369a1;border-bottom:1px solid #cbd5e1;padding-bottom:8px;margin-bottom:10px}.compare-pane .compare-options{margin-top:12px}.compare-pane .compare-options div{padding:7px;border:1px solid #cbd5e1;border-radius:6px;margin:5px 0}.compare-pane img{max-width:100%;max-height:280px;object-fit:contain;display:block;margin:8px auto}.compare-meta{font-size:11px;color:#64748b;margin-top:10px;border-top:1px solid #cbd5e1;padding-top:8px}@media(max-width:650px){.compare-columns{grid-template-columns:1fr}.compare-modal{padding:5px}.compare-shell{height:96vh}}
+.figure-source-box{margin-top:10px;padding:9px;border:1px dashed #94a3b8;border-radius:8px;background:#eff6ff;color:#1e293b;font-size:11px}.figure-source-line{line-height:1.5;margin-bottom:7px}.figure-source-actions{display:flex;gap:7px;flex-wrap:wrap}.figure-source-actions .btn{font-size:11px;padding:7px 9px}.figure-source-actions input[type=file]{display:none}.figure-choice-note{font-size:10px;color:#475569;margin-top:6px}.duplicate-status{font-size:10px;font-weight:900;border-radius:6px;padding:5px 7px;display:inline-block;margin-top:6px}.dup-none{background:#dcfce7;color:#166534}.dup-low{background:#fef3c7;color:#92400e}.dup-high{background:#fee2e2;color:#991b1b}.compare-q-btn{border:1px solid #2563eb;background:#dbeafe;color:#1d4ed8;border-radius:7px;padding:6px 9px;font-size:11px;font-weight:900;cursor:pointer}.compare-modal{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:99999;display:none;align-items:center;justify-content:center;padding:12px}.compare-shell{width:min(1400px,100%);height:min(94vh,100%);background:#0b1120;border:1px solid #334155;border-radius:12px;display:flex;flex-direction:column;overflow:hidden}.compare-head{padding:11px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #334155;color:#f8fafc}.compare-columns{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px;overflow:auto;min-height:0}.compare-pane{background:#f8fafc;color:#111827;border-radius:9px;padding:14px;overflow:auto;min-width:0;line-height:1.6}.compare-pane h3{font-size:13px;color:#0369a1;border-bottom:1px solid #cbd5e1;padding-bottom:8px;margin-bottom:10px}.compare-pane .compare-options{margin-top:12px}.compare-pane .compare-options div{padding:7px;border:1px solid #cbd5e1;border-radius:6px;margin:5px 0}.compare-pane img{max-width:100%;max-height:280px;object-fit:contain;display:block;margin:8px auto}.compare-meta{font-size:11px;color:#64748b;margin-top:10px;border-top:1px solid #cbd5e1;padding-top:8px}@media(max-width:650px){.compare-columns{grid-template-columns:1fr}.compare-modal{padding:5px}.compare-shell{height:96vh}}
 </style>
 </head>
 <body>
@@ -81,48 +81,36 @@ input[type=file]{max-width:100%}textarea{min-height:150px;resize:vertical;font:1
 </div>
 </div>
 <script>
-const PDF_TO_JSON_PROMPT = `I have uploaded a question-paper PDF. Extract EVERY question from the PDF as a separate question object for my A to Z Exam Mocks question library.
+const PDF_TO_JSON_PROMPT = `Extract EVERY question from the uploaded PDF into one downloadable, valid JSON file for A to Z Exam Mocks. Preserve original order and exact wording, question numbering, sub-parts, options, equations, symbols, units, tables and supplied answers. Never guess missing content or answers.
 
-IMPORTANT INSTRUCTIONS:
-1. Read every page and extract all questions in their original order. Do not skip, merge, summarize, or duplicate questions.
-2. Preserve the exact wording, question numbers, sub-parts, mathematical expressions, symbols, units, tables and numerical values.
-3. Put each MCQ option in its own array item, preserving labels/order. Include all options that appear.
-4. Preserve diagrams, graphs and figures. If possible, represent each figure as clean, self-contained SVG in the question object's "svg" field. Do not invent a diagram. If a figure cannot be represented faithfully, describe it accurately in "figure_description" and clearly flag it for manual review.
-5. Keep equations in valid LaTeX using \\( ... \\) for inline math and \\[ ... \\] for display math.
-6. Extract answer and explanation only if they are present in the PDF. Otherwise use empty strings. Never guess answers.
-7. Capture exam/source name, year and shift if visible. Use subject Physics unless the PDF clearly belongs to another subject.
-8. Set qType to "mcq" for multiple-choice questions. Keep difficulty as "Medium" unless clearly identifiable.
-9. Check the extracted list page by page against the PDF. Report any unreadable or uncertain question numbers separately.
+SCIENTIFIC FIGURE ACCURACY:
+- Reproduce every graph/diagram faithfully. Preserve exact coordinates, endpoints, axis scales/ticks, labels, proportions, slopes, intersections, angles, arrows, open/filled points and zero-value intervals.
+- Preserve thick/thin line weights and solid/dashed/dotted styles. Do not beautify, simplify, shift, or approximate any scientific feature. Example: if force is zero from t=0 to t=3, the horizontal segment must span exactly 0 to 3. If a graph ends at x=8, it must end exactly at 8.
+- Provide a self-contained SVG in "svg" when possible. Also preserve the original figure in "figure_image" only if genuinely extractable; never pretend a recreated SVG is the original.
+- If uncertain, set figure_verified=false, needs_manual_verification=true and explain in figure_issues. Never claim verification unless compared with the PDF.
 
-RETURN A DOWNLOADABLE VALID JSON FILE, not merely JSON text in the chat. The file must use exactly this top-level structure:
+SOURCE LOCATION FOR EACH QUESTION:
+- Record the exact uploaded PDF filename as source_pdf_name.
+- Record the physical PDF page where the question begins as source_page_number (1-based). If printed page numbering differs, record it in printed_page_number.
+- Record the question number exactly as printed as source_question_number.
+- These are teacher-only reference fields. Do not put source details in question_text, options, or any student-facing content. If uncertain, leave blank; never invent.
+
+Use LaTeX: \\( ... \\) inline and \\[ ... \\] display. Extract answers/explanations only if supplied. Capture subject, chapter/topic, exam/source and year if visible.
+
+Return one valid downloadable JSON file with this structure:
 {
-  "questions": [
-    {
-      "qNo": "1",
-      "question_text": "Full question text with LaTeX",
-      "options": ["Option A", "Option B", "Option C", "Option D"],
-      "answer": "",
-      "explanation": "",
-      "subject": "Physics",
-      "chapter": "",
-      "topic": "",
-      "year": "",
-      "source": "",
-      "isPYQ": true,
-      "qType": "mcq",
-      "difficulty": "Medium",
-      "svg": "",
-      "figure_description": ""
-    }
-  ]
+  "questions": [{
+    "qNo":"1", "question_text":"...", "options":[],
+    "answer":"", "explanation":"", "subject":"Physics", "chapter":"", "topic":"",
+    "year":"", "source":"", "isPYQ":true, "qType":"mcq", "difficulty":"Medium",
+    "svg":"", "figure_image":"", "figure_description":"",
+    "figure_verified":false, "needs_manual_verification":false, "figure_issues":"",
+    "source_pdf_name":"uploaded-file.pdf", "source_page_number":1,
+    "printed_page_number":"", "source_question_number":"1"
+  }]
 }
 
-FINAL CHECKS:
-- Every question must be a separate object inside the questions array.
-- Ensure valid JSON syntax, correct escaping and no trailing commas.
-- Do not put Markdown fences around the JSON inside the file.
-- Include all questions from all pages in one complete JSON file. If the paper is too large for one response, process it in batches internally and combine them into one final downloadable JSON file.
-- Tell me the total number of questions extracted and list any questions needing manual figure/text verification.`;
+Include every question from every page. Validate JSON syntax, and report total extracted questions plus uncertain text/figures. No Markdown fences. Deliver a downloadable JSON file, not only chat text.`;
 const cfg={apiKey:"AIzaSyAE7T5cToJKcoUQcj_-GZrQfBBF7Q_KMX0",authDomain:"physicsvault-80a10.firebaseapp.com",projectId:"physicsvault-80a10",storageBucket:"physicsvault-80a10.firebasestorage.app",messagingSenderId:"1043166507399",appId:"1:1043166507399:web:634efdac6f109273d42322"};
 const $=id=>document.getElementById(id), email=()=>String(localStorage.getItem("ExamVault_Teacher_Email")||"").trim().toLowerCase(), tid=e=>e.replace(/[^a-zA-Z0-9_-]/g,"_");
 let parsedQuestions=[],firebaseDb=null;
@@ -159,7 +147,12 @@ function normalizeQuestion(q,i,defaults){
     qType:String(q.qType??q.type??"mcq"),difficulty:String(q.difficulty??q.level??"Medium"),
     subject:String(q.subject??defaults.subject??"Physics"),chapter:String(q.chapter??defaults.chapter??""),
     topic:String(q.topic??q.subtopic??""),year:String(q.year??q.sourceYear??""),
-    source:String(q.source??q.sourceExam??""),isPYQ:Boolean(q.isPYQ??q.is_pyq??false)};
+    source:String(q.source??q.sourceExam??""),isPYQ:Boolean(q.isPYQ??q.is_pyq??false),
+    sourcePdfName:String(q.source_pdf_name??q.sourcePdfName??q.pdf_name??q.pdfName??""),
+    sourcePageNumber:String(q.source_page_number??q.sourcePageNumber??q.pdf_page_number??""),printedPageNumber:String(q.printed_page_number??q.printedPageNumber??""),
+    sourceQuestionNumber:String(q.source_question_number??q.sourceQuestionNumber??q.qNo??""),figureDescription:String(q.figure_description??q.figureDescription??""),
+    figureIssues:String(q.figure_issues??q.figureIssues??""),figureVerified:Boolean(q.figure_verified??q.figureVerified??false),needsManualVerification:Boolean(q.needs_manual_verification??q.needsManualVerification??false),
+    originalFigureImage:String(q.figure_image??q.figureImage??""),figureChoice:"generated",selectedFigureSrc:""};
 }
 function extractQuestions(root){
   if(Array.isArray(root))return root;
@@ -197,6 +190,7 @@ function splitInlineSvg(text){
 function normalize(q,i,defaults){
   const n=normalizeQuestion(q,i,defaults),split=splitInlineSvg(n.text);
   n.text=split.text;n.qSvgUri=n.qSvg?svgDataUri(n.qSvg):(split.images[0]||"");
+  n.selectedFigureSrc=n.originalFigureImage||n.qSvgUri;n.figureChoice=n.originalFigureImage?"original-embedded":"generated";
   n.optionImages=n.options.map((opt,j)=>{
     const os=splitInlineSvg(opt);n.options[j]=os.text;
     return n.optionSvg[j]?svgDataUri(n.optionSvg[j]):(os.images[0]||"");
@@ -214,7 +208,9 @@ function renderPreview(){
   $("previewList").innerHTML=parsedQuestions.map((q,i)=>{
     const opts=q.options.map((o,j)=>'<div class="option"><span class="letter">'+String.fromCharCode(65+j)+'.</span><div class="opt">'+renderMath(o)+(q.optionImages[j]?'<img class="optfigure" src="'+q.optionImages[j]+'" alt="Option '+String.fromCharCode(65+j)+' figure">':'')+'</div></div>').join("");
     const invalid=!q.text&&!q.qSvgUri;
-    return '<article class="qcard '+(invalid?'invalid-q':'')+'"><div class="qhead"><span class="qno">Question '+(i+1)+' · '+esc(q.no)+(invalid?' · ⚠ Missing question text':'')+'</span><div class="qhead-actions"><span class="pill">'+esc(q.qType)+'</span><button class="remove-q-btn" type="button" onclick="removeParsedQuestion('+i+')">✕ Remove</button></div></div><div id="dupStatus'+i+'">'+duplicateStatusHtml(q)+'</div><div class="qbody math-content">'+renderMath(q.text)+(q.qSvgUri?'<img class="qfigure" src="'+q.qSvgUri+'" alt="Question figure">':'')+'</div>'+(opts?'<div style="margin-top:10px">'+opts+'</div>':'')+(q.explanation?'<div class="explanation math-content"><b>Explanation:</b><div>'+renderMath(q.explanation)+'</div></div>':'')+'</article>';
+    const sourceBits=[q.sourcePdfName?'PDF: '+q.sourcePdfName:'',q.sourcePageNumber?'Page: '+q.sourcePageNumber:'',q.sourceQuestionNumber?'Question No.: '+q.sourceQuestionNumber:''].filter(Boolean);
+    const figureTools=(q.qSvgUri||q.originalFigureImage||q.sourcePageNumber||q.sourcePdfName)?'<div class="figure-source-box"><div class="figure-source-line"><b>Teacher reference (not shown to students):</b> '+(sourceBits.length?esc(sourceBits.join(' · ')):'Source page/question not supplied by Claude')+'</div><div class="figure-source-actions"><button class="btn blue" type="button" onclick="document.getElementById(\'figureCrop'+i+'\').click()">📎 Choose Original Figure Crop</button><input id="figureCrop'+i+'" type="file" accept="image/*" onchange="useFigureCrop('+i+',this)">'+(q.qSvgUri?'<button class="btn" type="button" onclick="restoreGeneratedFigure('+i+')">↶ Use Claude SVG</button>':'')+'</div><div class="figure-choice-note">'+(q.figureChoice==='original-crop'?'✓ Original PDF crop selected for import.':'Generated figure is selected. Choose an image cropped from your PDF if needed.')+'</div></div>':'';
+    return '<article class="qcard '+(invalid?'invalid-q':'')+'"><div class="qhead"><span class="qno">Question '+(i+1)+' · '+esc(q.no)+(invalid?' · ⚠ Missing question text':'')+'</span><div class="qhead-actions"><span class="pill">'+esc(q.qType)+'</span><button class="remove-q-btn" type="button" onclick="removeParsedQuestion('+i+')">✕ Remove</button></div></div><div id="dupStatus'+i+'">'+duplicateStatusHtml(q)+'</div><div class="qbody math-content">'+renderMath(q.text)+(q.selectedFigureSrc?'<img class="qfigure" src="'+q.selectedFigureSrc+'" alt="Question figure">':'')+'</div>'+figureTools+(opts?'<div style="margin-top:10px">'+opts+'</div>':'')+(q.explanation?'<div class="explanation math-content"><b>Explanation:</b><div>'+renderMath(q.explanation)+'</div></div>':'')+'</article>';
   }).join("");
   $("importBtn").disabled=false;
   if(window.MathJax?.typesetPromise){MathJax.typesetClear?.([$("previewList")]);MathJax.typesetPromise([$("previewList")]).catch(console.warn);}
@@ -252,6 +248,14 @@ function comparePane(title,q,isExisting){
 window.openQuestionCompare=function(index){const q=parsedQuestions[index],m=q&&q.duplicateMatch;if(!q||!m)return;$('compareTitle').textContent='Compare questions · '+m.score+'% similarity';$('compareColumns').innerHTML=comparePane('LEFT — NEW JSON QUESTION',{qText:q.text,options:q.options,answer:q.answer,explanation:q.explanation,questionImage:q.qSvgUri},false)+comparePane('RIGHT — EXISTING LIBRARY QUESTION',m.old,true);$('compareModal').style.display='flex';if(window.MathJax?.typesetPromise)MathJax.typesetPromise([$('compareColumns')]).catch(console.warn);};
 window.closeQuestionCompare=function(){$('compareModal').style.display='none';$('compareColumns').innerHTML='';};
 
+async function compressFigureFile(file){
+  if(!file||!file.type.startsWith("image/"))throw Error("Please choose an image cropped from the PDF.");
+  const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(Error("Could not read image."));reader.readAsDataURL(file);});
+  const img=await new Promise((resolve,reject)=>{const el=new Image();el.onload=()=>resolve(el);el.onerror=()=>reject(Error("Image could not be opened."));el.src=data;});
+  const scale=Math.min(1,1400/Math.max(img.naturalWidth,img.naturalHeight)),canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);return canvas.toDataURL("image/jpeg",0.82);
+}
+window.useFigureCrop=async function(index,input){const q=parsedQuestions[index],file=input.files&&input.files[0];if(!q||!file)return;try{const data=await compressFigureFile(file);q.selectedFigureSrc=data;q.originalFigureImage=data;q.figureChoice="original-crop";renderPreview();status("parseStatus","✓ Original PDF crop selected for Question "+q.no+".","success");}catch(err){status("parseStatus","Could not use selected figure: "+err.message,"error");}};
+window.restoreGeneratedFigure=function(index){const q=parsedQuestions[index];if(!q)return;q.selectedFigureSrc=q.qSvgUri;q.figureChoice="generated";renderPreview();};
 window.removeParsedQuestion=function(index){
   if(!Number.isInteger(index)||index<0||index>=parsedQuestions.length)return;
   parsedQuestions.splice(index,1);
@@ -282,7 +286,7 @@ $("jsonFile").addEventListener("change",async e=>{
 $("parseBtn").onclick=()=>{try{parseRoot();}catch(e){parsedQuestions=[];$("importBtn").disabled=true;renderPreview();status("parseStatus","❌ "+e.message,"error");}};
 $("clearBtn").onclick=()=>{$("jsonInput").value="";$("jsonFile").value="";parsedQuestions=[];$("importBtn").disabled=true;renderPreview();status("parseStatus","Cleared.");status("importStatus","Nothing imported yet.");};
 function makePayload(q,i,em,mode,path){
-  const primary=q.qSvgUri||"";
+  const primary=q.selectedFigureSrc||q.qSvgUri||"";
   const payload={
     ownerEmail:em,creatorEmail:em,qNo:q.no||String(i+1),qText:q.text,question:q.text,
     text:q.text,questionImage:primary,image:primary,figureImage:primary,
@@ -291,6 +295,9 @@ function makePayload(q,i,em,mode,path){
     optAImg:q.optionImages[0]||"",optBImg:q.optionImages[1]||"",optCImg:q.optionImages[2]||"",optDImg:q.optionImages[3]||"",
     keepOptionFigures:q.optionImages.some(Boolean),optionFigureRequired:q.optionImages.map(Boolean),
     contentBlocks:primary?[{image:primary,anchor:""}]:[],
+    // Teacher-only reference/archive fields. Student-facing renderers must ignore these fields.
+    teacherSourceReference:{pdfName:q.sourcePdfName||"",pdfPageNumber:q.sourcePageNumber||"",printedPageNumber:q.printedPageNumber||"",questionNumber:q.sourceQuestionNumber||q.no||"",figureVerified:q.figureVerified,needsManualVerification:q.needsManualVerification,figureIssues:q.figureIssues||"",figureDescription:q.figureDescription||""},
+    teacherFigureArchive:{generatedSvg:q.qSvg||"",originalFigureImage:q.originalFigureImage||"",selectedFigureSource:q.figureChoice||"generated"},
     solution:q.explanation,explanation:q.explanation,answer:q.answer,finalAnswer:q.answer,
     qType:q.qType,type:q.qType,level:q.difficulty,topic:q.topic,chapter:q.chapter||$("chapter").value.trim(),
     subject:q.subject||$("subject").value.trim(),source:q.source,sourceExam:q.source,year:q.year,sourceYear:q.year,pyqYear:q.year,isPYQ:q.isPYQ,
