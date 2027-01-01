@@ -416,7 +416,7 @@ async function scanDuplicateQuestions(){
 function compareAnswerIndex(q,opts){
  const raw=q.answer??q.finalAnswer??q.correct_answer??q.correctAnswer??q.answerKey??q.correct_option??q.correctOption??q.correctAnswerIndex??q.answer_index??"";
  if(raw===null||raw===undefined||raw==="")return -1;
- if(typeof raw==="number")return raw>=0&&raw<opts.length?raw:(raw>=1&&raw<=opts.length?raw-1:-1);
+ if(typeof raw==="number"){const explicit=q.correctAnswerIndex??q.answer_index??q.answerIndex;if(explicit!==undefined)return Number(explicit)>=0&&Number(explicit)<opts.length?Number(explicit):-1;return raw>=1&&raw<=opts.length?raw-1:-1;}
  const s=String(raw).trim(),letter=s.replace(/[().]/g,"").match(/^([A-D])$/i);
  if(letter)return letter[1].toUpperCase().charCodeAt(0)-65;
  const n=s.match(/^(?:option\\s*)?([1-4])$/i);if(n)return Number(n[1])-1;
@@ -428,7 +428,7 @@ function comparePane(title,q,side,index,isExisting){
  const optionHtml=opts.length?'<div class="compare-options"><b>Options — Student View</b>'+opts.map((o,i)=>'<div class="'+(i===answerIndex?'compare-correct':'')+'"><b>'+String.fromCharCode(65+i)+'.</b> '+esc(typeof o==="object"?(o.text||o.value||o.label||""):o)+(i===answerIndex?' <strong>✓ Correct Answer</strong>':'')+'</div>').join("")+'</div>':'<div class="compare-options"><b>Options:</b> Not provided</div>';
  const answerHtml=answerIndex>=0?'<div class="compare-answer">Correct answer: '+String.fromCharCode(65+answerIndex)+'. '+esc(typeof opts[answerIndex]==="object"?(opts[answerIndex].text||opts[answerIndex].value||""):opts[answerIndex])+'</div>':'<div class="compare-answer">Correct answer: '+esc(answer||"Blank / not provided")+'</div>';
  const figure=image?'<img src="'+esc(image)+'" alt="Question figure">':"";
- const tableHtml=table?'<div class="question-table-wrap">'+(String(table).trim().startsWith("<table")?table:renderMath(table))+'</div>':"";
+ const tableHtml=table?'<div class="question-table-wrap">'+safeQuestionMarkup(table)+'</div>':"";
  const deleteBtn=isExisting?'<button class="compare-delete-btn" type="button" onclick="deleteComparedLibraryQuestion(\''+esc(q.id||"")+'\')">🗑 Delete this old question</button>':'<button class="compare-delete-btn" type="button" onclick="removeComparedNewQuestion('+index+')">🗑 Remove this new question</button>';
  return '<section class="compare-pane"><h3>'+title+'</h3><div class="compare-student-label">Student View — question as displayed</div><div class="compare-student-question">'+renderMath(txt||"No question text")+'</div>'+tableHtml+figure+optionHtml+answerHtml+'<div class="compare-meta"><b>Explanation / Solution:</b><div style="white-space:pre-wrap">'+esc(q.explanation??q.solution??"Not provided")+'</div>'+(isExisting?'<br><b>Library:</b> '+esc(q.libraryType||q.libraryMode||"Selected library")+'<br><b>Folder:</b> '+esc(q.folderPath||q.folder||""):"")+'</div>'+deleteBtn+'</section>';
 }
