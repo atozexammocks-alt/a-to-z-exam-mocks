@@ -930,7 +930,7 @@ window.MathJax = {
       var targets=[];
       if(root) targets=[root];
       else targets=Array.from(document.querySelectorAll(".library-q-text,.library-q-options,.sqv-text,.sqv-option,.sqv-figure,#library-ai-solution-preview"));
-      var run=function(){return MathJax.typesetPromise(targets).catch(function(e){console.warn("MathJax typeset failed:",e);});};
+      var run=function(){try{if(MathJax.typesetClear)MathJax.typesetClear(targets);}catch(e){} return MathJax.typesetPromise(targets).catch(function(e){console.warn("MathJax typeset failed:",e);});};
       if(MathJax.startup&&MathJax.startup.promise) MathJax.startup.promise.then(run).catch(function(){}); else run();
     }
 
@@ -1061,18 +1061,66 @@ window.MathJax = {
       }catch(e){console.error('[A2Z Library] Folder recycle failed:',e);alert('Could not complete folder deletion: '+(e.message||String(e))+'\nCheck Recycle Bin before retrying.');await loadLibraryStateForCurrentMode();await loadPickerQuestions();renderLibraryBrowser();}
     };
 
+    // Edit every saved question directly in the Library, including text-only questions.
     window.editLibraryQuestion=function(id){
       const q=libraryQuestions.find(x=>String(x.id)===String(id));
-      const img=questionImage(q||{});
-      if(!q||!img) return alert('No question image is available for Editor Studio.');
-      localStorage.setItem('AZ_LIBRARY_EDIT_ID',String(id));
-      localStorage.setItem('Temp_Editor_Image',img);
-      localStorage.setItem('Temp_QText',q.qText||q.text||'');
-      const opts=questionOptions(q);
-      ['A','B','C','D'].forEach((l,i)=>localStorage.setItem('Temp_Opt_'+l,opts[i]||''));
-      const modal=document.getElementById('library-editor-modal');
-      const iframe=document.getElementById('library-editor-iframe');
-      if(modal&&iframe){iframe.src='editor.html?libraryEdit=1';modal.style.display='block';}
+      if(!q)return alert('Question not found.');
+      let modal=document.getElementById('library-question-edit-modal');
+      if(!modal){
+        modal=document.createElement('div');
+        modal.id='library-question-edit-modal';
+        modal.style.cssText='position:fixed;inset:0;z-index:160000;background:rgba(0,0,0,.9);display:none;align-items:center;justify-content:center;padding:12px;';
+        modal.innerHTML='<div style="width:min(900px,100%);max-height:96vh;overflow:auto;background:#0b1120;border:1px solid #334155;border-radius:14px;padding:16px;color:#f8fafc;">'+
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;"><h3 style="color:#38bdf8;font-size:17px;">✏️ Edit Question</h3><button type="button" id="lqe-close" class="tool-btn">✕ Close</button></div>'+
+          '<label style="display:block;font-size:12px;color:#94a3b8;font-weight:800;margin:8px 0 5px;">Question text (LaTeX supported)</label><textarea id="lqe-question" class="pdf-input" rows="5" style="font-size:14px;line-height:1.55;"></textarea>'+
+          '<label style="display:block;font-size:12px;color:#94a3b8;font-weight:800;margin:10px 0 5px;">Options — JSON array of strings</label><textarea id="lqe-options" class="pdf-input" rows="5" style="font-size:13px;"></textarea>'+
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;"><div><label style="display:block;font-size:12px;color:#94a3b8;font-weight:800;margin:10px 0 5px;">Correct answer</label><input id="lqe-answer" class="pdf-input" placeholder="A / B / C / D or answer text"></div><div><label style="display:block;font-size:12px;color:#94a3b8;font-weight:800;margin:10px 0 5px;">Marks</label><input id="lqe-marks" class="pdf-input" type="number" min="0" step="0.5"></div></div>'+
+          '<label style="display:block;font-size:12px;color:#94a3b8;font-weight:800;margin:10px 0 5px;">Explanation / Solution (LaTeX supported)</label><textarea id="lqe-solution" class="pdf-input" rows="5" style="font-size:13px;line-height:1.55;"></textarea>'+
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;"><div><label style="display:block;font-size:12px;color:#94a3b8;font-weight:800;margin:10px 0 5px;">Subject</label><input id="lqe-subject" class="pdf-input"></div><div><label style="display:block;font-size:12px;color:#94a3b8;font-weight:800;margin:10px 0 5px;">Topic / Chapter</label><input id="lqe-topic" class="pdf-input"></div></div>'+
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;"><button type="button" id="lqe-preview-btn" class="tool-btn" style="background:#0e7490;">👁 Preview</button><button type="button" id="lqe-save" class="tool-btn" style="background:#059669;">💾 Save Changes</button></div>'+
+          '<div style="margin-top:12px;padding:14px;background:#fff;color:#111827;border-radius:9px;"><div style="font-size:11px;color:#64748b;font-weight:800;margin-bottom:8px;">STUDENT PREVIEW</div><div id="lqe-preview"></div></div>'+
+          '<div id="lqe-status" style="font-size:12px;color:#94a3b8;margin-top:10px;"></div></div>';
+        document.body.appendChild(modal);
+        modal.querySelector('#lqe-close').onclick=()=>{modal.style.display='none';};
+        modal.addEventListener('click',e=>{if(e.target===modal)modal.style.display='none';});
+      }
+      const $id=x=>modal.querySelector('#lqe-'+x);
+      $id('question').value=questionText(q)||'';
+      $id('options').value=JSON.stringify(questionOptions(q),null,2);
+      $id('answer').value=String(q.answer??q.finalAnswer??q.correct_answer??q.correctAnswer??'');
+      $id('marks').value=String(q.marks??q.mark??1);
+      $id('solution').value=String(q.explanation??q.solution??'');
+      $id('subject').value=String(q.subject??'');
+      $id('topic').value=String(q.topic??q.chapter??'');
+      const preview=()=>{
+        let opts=[];try{opts=JSON.parse($id('options').value||'[]');if(!Array.isArray(opts))throw Error();}catch(e){$id('status').textContent='Options JSON is invalid. Use an array, e.g. ["Option A","Option B"].';return false;}
+        const qt=$id('question').value, sol=$id('solution').value;
+        const safeOpts=opts.map((o,i)=>'<div style="margin:6px 0;padding:7px;border:1px solid #e5e7eb;border-radius:6px;"><b>'+String.fromCharCode(65+i)+'.</b> '+renderLibraryText(typeof o==='object'?(o.text||o.value||''):String(o??''))+'</div>').join('');
+        $id('preview').innerHTML='<div style="white-space:pre-wrap;line-height:1.6;">'+renderLibraryText(qt)+'</div>'+safeOpts+(sol?'<hr style="margin:10px 0;"><b>Solution:</b><div style="white-space:pre-wrap;">'+renderLibraryText(sol)+'</div>':'');
+        typesetLibraryMath($id('preview'));
+        return true;
+      };
+      $id('preview-btn').onclick=preview;
+      $id('question').oninput=preview;$id('options').oninput=preview;$id('solution').oninput=preview;
+      $id('save').onclick=async()=>{
+        let opts;try{opts=JSON.parse($id('options').value||'[]');if(!Array.isArray(opts))throw Error();}catch(e){return alert('Options must be a valid JSON array.');}
+        const qt=$id('question').value.trim();if(!qt)return alert('Question text cannot be empty.');
+        const answer=$id('answer').value.trim(),solution=$id('solution').value;
+        const marks=Number($id('marks').value||1);
+        const payload={qText:qt,text:qt,question:qt,questionText:qt,question_text:qt,options:opts,keepOptions:opts.length>0,answer,finalAnswer:answer,correct_answer:answer,explanation:solution,solution,subject:$id('subject').value.trim(),topic:$id('topic').value.trim(),marks:Number.isFinite(marks)?marks:1,updatedAt:new Date().toISOString(),updatedBy:teacherEmailKey()};
+        const btn=$id('save');btn.disabled=true;btn.textContent='⏳ Saving…';$id('status').textContent='Saving changes to Firebase…';
+        try{
+          await window.updateDoc(window.doc(window.db,'questions',String(q.id)),payload);
+          Object.assign(q,payload);
+          $id('status').textContent='✔ Changes saved successfully.';
+          showToast('✔ Question updated.');
+          await loadPickerQuestions();renderLibraryBrowser();
+          setTimeout(()=>{modal.style.display='none';},450);
+        }catch(e){$id('status').textContent='❌ Save failed: '+(e.message||String(e));}
+        finally{btn.disabled=false;btn.textContent='💾 Save Changes';}
+      };
+      modal.style.display='flex';
+      preview();
     };
     window.closeLibraryEditor=function(){
       const modal=document.getElementById('library-editor-modal');
@@ -1595,6 +1643,7 @@ Topic: ${[q.subject, q.chapter, q.topic].filter(Boolean).join(" / ")}`;
         return;
       }
       list.className='library-questions-grid';
+      try{if(window.MathJax&&MathJax.typesetClear)MathJax.typesetClear([list]);}catch(e){}
       list.innerHTML=rows.map((q,i)=>{
         const text=questionText(q);
         const opts=questionOptions(q);
@@ -1610,7 +1659,7 @@ Topic: ${[q.subject, q.chapter, q.topic].filter(Boolean).join(" / ")}`;
           '<button class="tool-btn library-mini-btn" style="background:#059669;" onclick="openSavedQuestionView(\''+escapeHtml(q.id)+'\')">View</button>'+
           '<button class="tool-btn library-mini-btn" style="background:'+(hasSol?'#047857':'#7c3aed')+';" onclick="openLibraryAISolution(\''+escapeHtml(q.id)+'\')">'+(hasSol?'✓ AI Solution':'🧠 AI Solution')+'</button>'+
           '<button class="tool-btn library-mini-btn" style="background:#0e7490;" onclick="openLibrarySimilarQuestions(\''+escapeHtml(q.id)+'\')">✨ Similar Qs</button>'+
-          (img?'<button class="tool-btn library-mini-btn" style="background:#7c3aed;" onclick="editLibraryQuestion(\''+escapeHtml(q.id)+'\')">Edit</button>':'')+
+          '<button class="tool-btn library-mini-btn" style="background:#7c3aed;" onclick="editLibraryQuestion(\''+escapeHtml(q.id)+'\')">✏️ Edit</button>'+
           '<button class="tool-btn library-mini-btn" style="background:#2563eb;" onclick="moveLibraryQuestion(\''+escapeHtml(q.id)+'\')">Move</button>'+
           '<button class="tool-btn library-mini-btn" style="background:#991b1b;" onclick="deleteLibraryQuestion(\''+escapeHtml(q.id)+'\')">Delete</button>'+
           '</div></div>'+
