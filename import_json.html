@@ -478,6 +478,7 @@ async function saveFolderPath(db,mode,path,em){
 $("libraryMode").addEventListener("change",()=>{if(parsedQuestions.length)scanDuplicateQuestions();});
 $("importBtn").onclick=async()=>{
   if(!parsedQuestions.length)return;
+  parsedQuestions.forEach((_,i)=>saveQuestionEditsSilent(i));
   const em=email();if(!em){status("importStatus","❌ Teacher login missing. Sign in through Teacher Portal first.","error");return;}
   const mode=$("libraryMode").value,path=normalizePath($("folderPath").value);
   if(!path){status("importStatus","❌ Enter a folder path before importing.","error");return;}
