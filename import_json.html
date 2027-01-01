@@ -447,7 +447,7 @@ function makePayload(q,i,em,mode,path){
     contentBlocks:primary?[{image:primary,anchor:""}]:[],
     // Teacher-only reference/archive fields. Student-facing renderers must ignore these fields.
     teacherSourceReference:{pdfName:q.sourcePdfName||"",pdfPageNumber:q.sourcePageNumber||"",printedPageNumber:q.printedPageNumber||"",questionNumber:q.sourceQuestionNumber||q.no||"",figureVerified:q.figureVerified,needsManualVerification:q.needsManualVerification,figureIssues:q.figureIssues||"",figureDescription:q.figureDescription||""},
-    teacherFigureArchive:{generatedSvg:q.qSvg||"",originalFigureImage:(q.originalFigureImage&&q.selectedFigureSrc!==q.originalFigureImage)?q.originalFigureImage:"",selectedFigureSource:q.figureChoice||"generated"},
+    teacherFigureArchive:{generatedSvg:q.qSvg||"",originalFigureImage:q.originalFigureImage||"",selectedFigureSource:q.figureChoice||"generated"},
     solution:q.explanation,explanation:q.explanation,answer:q.answer,finalAnswer:q.answer,
     qType:q.qType,type:q.qType,level:q.difficulty,topic:q.topic,chapter:q.chapter||$("chapter").value.trim(),
     subject:q.subject||$("subject").value.trim(),source:q.source,sourceExam:q.source,year:q.year,sourceYear:q.year,pyqYear:q.year,isPYQ:q.isPYQ,
