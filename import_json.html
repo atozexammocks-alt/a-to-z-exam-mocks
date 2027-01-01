@@ -81,36 +81,129 @@ input[type=file]{max-width:100%}textarea{min-height:150px;resize:vertical;font:1
 </div>
 </div>
 <script>
-const PDF_TO_JSON_PROMPT = `Extract EVERY question from the uploaded PDF into one downloadable, valid JSON file for A to Z Exam Mocks. Preserve original order and exact wording, question numbering, sub-parts, options, equations, symbols, units, tables and supplied answers. Never guess missing content or answers.
+const PDF_TO_JSON_PROMPT = `I have uploaded a question-paper PDF. Extract EVERY question from EVERY page into one complete, downloadable, valid JSON file for A to Z Exam Mocks.
 
-SCIENTIFIC FIGURE ACCURACY:
-- Reproduce every graph/diagram faithfully. Preserve exact coordinates, endpoints, axis scales/ticks, labels, proportions, slopes, intersections, angles, arrows, open/filled points and zero-value intervals.
-- Preserve thick/thin line weights and solid/dashed/dotted styles. Do not beautify, simplify, shift, or approximate any scientific feature. Example: if force is zero from t=0 to t=3, the horizontal segment must span exactly 0 to 3. If a graph ends at x=8, it must end exactly at 8.
-- Provide a self-contained SVG in "svg" when possible. Also preserve the original figure in "figure_image" only if genuinely extractable; never pretend a recreated SVG is the original.
-- If uncertain, set figure_verified=false, needs_manual_verification=true and explain in figure_issues. Never claim verification unless compared with the PDF.
+GENERAL QUESTION EXTRACTION
+1. Read every page in order. Extract every question as a separate object. Do not skip, merge, summarize, reorder or duplicate questions.
+2. Preserve the exact original wording, question number, sub-parts, options and their order, mathematical expressions, symbols, units, tables, values and punctuation.
+3. Keep each MCQ option in its own array item. Preserve option labels/order. Do not create missing options.
+4. Preserve equations in valid LaTeX: use \\( ... \\) for inline math and \\[ ... \\] for display math.
+5. Extract answers and explanations only when they are actually supplied in the PDF. Otherwise use empty strings. Never guess an answer or explanation.
+6. Capture subject, chapter, topic, exam/source name, year and shift only when visible or reliably identifiable. Do not invent metadata.
 
-SOURCE LOCATION FOR EACH QUESTION:
-- Record the exact uploaded PDF filename as source_pdf_name.
-- Record the physical PDF page where the question begins as source_page_number (1-based). If printed page numbering differs, record it in printed_page_number.
-- Record the question number exactly as printed as source_question_number.
-- These are teacher-only reference fields. Do not put source details in question_text, options, or any student-facing content. If uncertain, leave blank; never invent.
+CRITICAL SCIENTIFIC FIGURE PRESERVATION RULES
+Treat every scientific diagram, graph, circuit, ray diagram, geometry figure and illustration as part of the original question. Visual and scientific accuracy is mandatory. Do not sacrifice scientific accuracy for visual neatness.
 
-Use LaTeX: \\( ... \\) inline and \\[ ... \\] display. Extract answers/explanations only if supplied. Capture subject, chapter/topic, exam/source and year if visible.
+1. PRESERVE ORIGINAL GEOMETRY
+- Preserve exact coordinates, proportions, positions, endpoints, intersections, angles, distances and relative placement.
+- Never shift graph endpoints, even slightly.
+- Preserve exact axis scales, tick positions and numerical values.
+- Do not approximate a value such as x=8 as 7.5 or 8.1.
+- Do not stretch, compress or distort the figure non-uniformly.
 
-Return one valid downloadable JSON file with this structure:
+2. PRESERVE LINE THICKNESS AND STYLES
+- Distinguish thick, medium and thin lines and reproduce their relative visual weights.
+- Preserve solid, dashed and dotted lines exactly.
+- Preserve arrows, arrowheads, bold boundaries, highlighted regions and line caps.
+- Never convert a thick line into a thin line or vice versa.
+- Do not simplify multiple separate lines into one line.
+
+3. PRESERVE SCIENTIFIC MEANING
+- Preserve open circles, filled circles, hollow points, solid points, discontinuities, graph boundaries and all special markers.
+- Preserve zero-value intervals and constant-value sections exactly.
+- Example: if force remains zero from t=0 to t=3, the horizontal zero-force segment must extend precisely from 0 to 3 on the original time scale.
+- Preserve whether endpoints are included or excluded.
+- Never change a diagram in a way that changes its mathematical or scientific interpretation.
+
+4. GRAPH ACCURACY
+- Reproduce X/Y axes, origin, scale, labels, units, gridlines, tick marks, data points and plotted values.
+- Preserve exact starting and ending positions of every plotted segment.
+- Preserve vertical/horizontal segments, curves, slopes, corners, intersections and discontinuities.
+- Keep all labels attached to the correct axes, points, curves and components.
+- Do not add gridlines, ticks, labels or values that are not present in the source.
+
+5. ORIGINAL FIGURE RETENTION
+- If the original figure image can genuinely be extracted from the PDF, retain it separately in figure_image.
+- Generate SVG as an additional editable representation, not as a replacement for the original figure.
+- Never claim a recreated SVG is the original PDF image.
+- Never discard or overwrite an available original figure image.
+- If the PDF extraction method cannot provide the original image, leave figure_image empty. Do not fabricate it.
+- If exact SVG reproduction is uncertain, retain the best available original figure image and flag the SVG for manual verification.
+
+6. NO GUESSING
+- Never invent missing labels, values, coordinates, endpoints, line styles, symbols or visual elements.
+- If any part of a figure is unclear, incomplete, clipped or ambiguous, set needs_manual_verification=true.
+- Report exactly which part could not be reproduced confidently in figure_issues.
+- If there is no figure, leave figure fields empty and do not flag a missing figure.
+
+7. FIGURE QUALITY VALIDATION
+- Before finalizing each figure, compare the generated SVG with the original PDF figure, not merely with your own description.
+- Check line thickness, line styles, coordinates, endpoints, labels, axes, arrows, symbols, proportions, scale and scientific meaning.
+- Set figure_verified=true only if you actually performed this comparison and are confident the figure matches.
+- If you cannot perform a reliable comparison, set figure_verified=false and needs_manual_verification=true.
+- Do not silently repair, reinterpret or redraw an unclear source figure.
+
+8. FIGURE AND JSON FIELDS
+For every question include these fields:
+- svg: self-contained SVG markup if a faithful SVG can be produced; otherwise empty string.
+- figure_image: original extracted figure image only if genuinely available; otherwise empty string.
+- figure_description: concise description of the original figure and its meaningful elements.
+- figure_verified: true only after actual comparison; otherwise false.
+- needs_manual_verification: true if any text/figure detail is uncertain or could not be validated.
+- figure_issues: specific uncertainty or mismatch; otherwise empty string.
+- source_pdf_name: exact uploaded PDF filename.
+- source_page_number: physical PDF page number where the question begins, counted from 1.
+- printed_page_number: printed page number if visible and different; otherwise empty string.
+- source_question_number: exact question number as printed in the PDF.
+
+SOURCE LOCATION — TEACHER-ONLY REFERENCE
+- Record the PDF filename, physical page number and printed question number for EVERY question, including questions without figures.
+- For a figure belonging to a question, use the page and question number of that question.
+- If a question continues onto another page, keep source_page_number as the page where it begins; mention additional figure/page location in figure_description or figure_issues if relevant.
+- If a page number or question number cannot be identified confidently, leave that field empty. Never guess.
+- These source fields are internal teacher reference metadata only. Do not append them to question_text, options, explanation or any student-facing content. Do not create visible captions such as "PDF page", "source question" or filename inside the question itself.
+
+JSON OUTPUT FORMAT
+Return exactly one top-level object with a questions array. Use this schema for every question (empty strings/arrays are acceptable when information is genuinely unavailable):
 {
-  "questions": [{
-    "qNo":"1", "question_text":"...", "options":[],
-    "answer":"", "explanation":"", "subject":"Physics", "chapter":"", "topic":"",
-    "year":"", "source":"", "isPYQ":true, "qType":"mcq", "difficulty":"Medium",
-    "svg":"", "figure_image":"", "figure_description":"",
-    "figure_verified":false, "needs_manual_verification":false, "figure_issues":"",
-    "source_pdf_name":"uploaded-file.pdf", "source_page_number":1,
-    "printed_page_number":"", "source_question_number":"1"
-  }]
+  "questions": [
+    {
+      "qNo": "1",
+      "question_text": "Full original question text with LaTeX",
+      "options": ["Option A", "Option B", "Option C", "Option D"],
+      "answer": "",
+      "explanation": "",
+      "subject": "Physics",
+      "chapter": "",
+      "topic": "",
+      "year": "",
+      "source": "",
+      "isPYQ": true,
+      "qType": "mcq",
+      "difficulty": "Medium",
+      "svg": "",
+      "figure_image": "",
+      "figure_description": "",
+      "figure_verified": false,
+      "needs_manual_verification": false,
+      "figure_issues": "",
+      "source_pdf_name": "uploaded-file.pdf",
+      "source_page_number": 1,
+      "printed_page_number": "",
+      "source_question_number": "1"
+    }
+  ]
 }
 
-Include every question from every page. Validate JSON syntax, and report total extracted questions plus uncertain text/figures. No Markdown fences. Deliver a downloadable JSON file, not only chat text.`;
+FINAL VALIDATION BEFORE DELIVERY
+- Check that every question on every PDF page is included exactly once and in original order.
+- Check question numbering, options, symbols, equations, units and values.
+- Validate JSON syntax, escaping, quotes, commas and data types. Do not wrap the JSON file in Markdown fences.
+- Ensure source page/question references are present where identifiable and never guessed.
+- Review each figure against the original PDF and accurately report all unverified figures.
+- Report total questions extracted, pages processed and the question numbers needing manual text/figure verification.
+- Create and provide one downloadable .json file, not merely JSON text in the chat.
+`;
 const cfg={apiKey:"AIzaSyAE7T5cToJKcoUQcj_-GZrQfBBF7Q_KMX0",authDomain:"physicsvault-80a10.firebaseapp.com",projectId:"physicsvault-80a10",storageBucket:"physicsvault-80a10.firebasestorage.app",messagingSenderId:"1043166507399",appId:"1:1043166507399:web:634efdac6f109273d42322"};
 const $=id=>document.getElementById(id), email=()=>String(localStorage.getItem("ExamVault_Teacher_Email")||"").trim().toLowerCase(), tid=e=>e.replace(/[^a-zA-Z0-9_-]/g,"_");
 let parsedQuestions=[],firebaseDb=null;
