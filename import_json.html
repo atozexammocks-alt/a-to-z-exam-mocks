@@ -83,27 +83,15 @@ input[type=file]{max-width:100%}textarea{min-height:150px;resize:vertical;font:1
 <script>
 const PDF_TO_JSON_PROMPT = `I have uploaded a question-paper PDF. Extract EVERY question from EVERY page into one complete, downloadable, valid JSON file for A to Z Exam Mocks.
 
-CRITICAL LARGE-PDF PREFLIGHT — DO NOT SKIP
-- First determine the exact physical page count of the uploaded PDF before extracting questions.
-- IMPORTANT CLAUDE.AI LIMIT: PDFs of 100 pages or fewer can be analyzed for both text AND visual elements. PDFs from 101 to 1000 pages are processed as TEXT ONLY; visual elements such as diagrams, graphs and figures are not analyzed. Therefore, if this uploaded PDF has MORE THAN 100 pages, DO NOT begin extraction and do NOT claim that figures were inspected. Tell me clearly that this PDF must be split into smaller PDF files to preserve visual analysis. Recommend chunks of 10–20 physical pages each (never more than 100 pages per file), with page ranges and filenames such as Part_01_Pages_001-020.pdf. Wait for me to upload the first part.
-- Even when a PDF is 100 pages or fewer, do not try to extract a very long paper in one response. Process it in explicit page-range batches of 5–10 pages, keeping the original physical page numbers. Do not silently stop after the first few pages.
-- At the beginning, create a coverage ledger with every physical page number and status: NOT STARTED / IN PROGRESS / COMPLETED / NEEDS REVIEW. Never mark a page completed until every question on that page has been checked.
-- Process batches sequentially from first page to last page. At the end of each batch, report the exact page range completed, question numbers/count for each page, batch question total, and the next page range. If response/output limits prevent continuing, STOP cleanly and tell me the exact next page to process. Do not say the whole PDF is complete.
-- Keep a cumulative question register across batches so question numbers are not lost or duplicated. At the end, merge all batch records into ONE valid JSON file, preserving original order. The final total must equal the sum of all completed page counts.
-- If the chat cannot retain the cumulative data reliably, create one downloadable JSON file per batch and, only after all batches are processed, merge those files into one final JSON. Never fabricate missing batches or pretend a partial file is complete.
-
-MANDATORY LANGUAGE SELECTION — ASK BEFORE EXTRACTING ANYTHING
-Before reading/extracting the questions, ask me exactly which language output I want:
-1. English only (DEFAULT if I do not explicitly choose another option)
-2. Hindi only
-3. Both English and Hindi (bilingual)
-Wait for my answer before starting extraction. Do not assume bilingual just because the PDF contains both languages.
-- English only: extract only the English version of each question, options, instructions and explanation. Ignore the Hindi translation/duplicate printed alongside it.
-- Hindi only: extract only the Hindi version. Ignore the English translation/duplicate.
-- Both: include both language versions for each question, clearly separated in the same question object using question_text_en, question_text_hi, options_en, options_hi; do not duplicate the question as two separate questions. Keep answer/options aligned.
-- If the PDF genuinely contains only one language (for example, an SS paper printed only in Hindi), preserve that language faithfully; do not invent a translation. If the requested language is absent, tell me and ask whether to retain the available language or translate.
-- Add output_language to the top-level JSON ("English", "Hindi", or "Both") and keep the selected language consistent throughout.
-- For English-only output, question_text/options/explanation must be English only. For Hindi-only output, they must be Hindi only. For bilingual output, populate both *_en and *_hi fields, and use question_text/options as the selected primary version only if I specify which should be primary; otherwise use English as primary when available.
+COMPLETE-PDF EXTRACTION — ONE FINAL JSON FILE ONLY
+- Read and process the ENTIRE uploaded PDF from the first physical page through the final physical page. Do not stop after a sample, chapter, first few pages, or arbitrary page limit.
+- Do NOT split the work into batches or parts. Do NOT ask me to type "continue". Do NOT create separate part-wise JSON files. Work through the complete source in one continuous task using the available document/file-processing tools and produce ONE final downloadable .json file.
+- Maintain an internal page-coverage checklist so no physical page is skipped. Check every page for questions, including pages where a question begins on a previous page or continues onto the next page.
+- Keep all questions in original order and preserve the original question numbers. Do not restart numbering at chapter boundaries unless the source itself restarts numbering.
+- If the PDF is very large, use efficient internal extraction/processing and write the final JSON as a file artifact rather than printing the entire JSON in chat. Do not reduce the extraction to fit a chat response.
+- Never claim completion unless every physical page has been processed and reconciled against the extracted questions.
+- If a genuine platform/file-size/context limit prevents full processing, do not silently return a partial JSON or pretend it is complete. State exactly what could not be processed and why; do not label a partial file as final.
+- Output language: ENGLISH ONLY. When the source prints Hindi and English versions side by side, extract only the English question, options and explanation. Treat the Hindi translation as the same question, not an additional question. Do not stop to ask me about language.
 
 GENERAL QUESTION EXTRACTION
 1. Read every page in order. Extract EVERY question from EVERY page as a separate object. Do not skip, merge, summarize, reorder or duplicate questions.
@@ -226,15 +214,15 @@ Return exactly one top-level object with a questions array. Use this schema for 
 
 FINAL VALIDATION BEFORE DELIVERY
 - Count the questions on EACH PDF page before extraction, then reconcile the extracted list against that page-by-page count. EVERY printed question must be present.
-- Do NOT impose a question limit, sample only some pages, stop after a convenient number, or reduce the number of questions to save time/tokens. Follow the large-PDF preflight and explicit page-range batching rules above. Do not claim completion until every physical page is marked COMPLETED or NEEDS REVIEW in the coverage ledger.
-- Report page-wise question counts and total questions found versus total questions exported. These totals MUST match. If any question cannot be read, include a placeholder object with its page/question reference and explain the issue; never silently omit it.
-- Confirm the selected output language and ensure bilingual/parallel translations are not mistakenly counted as separate questions.
+- Do NOT impose a question limit, sample only some pages, stop after a convenient number of questions, or reduce the number of questions to save time/tokens. Do not split the source or output into batches or fragments.
+- Report the total physical pages processed, total questions found and total questions exported. Reconcile these totals before delivery. If any question cannot be read, include a clearly marked placeholder object with its source page/question reference and explain the issue; never silently omit it.
+- Ensure parallel Hindi translations are not mistakenly counted as separate questions; the final output must be English only.
 - Check question numbering, options, symbols, equations, units and values.
 - Validate JSON syntax, escaping, quotes, commas and data types. Do not wrap the JSON file in Markdown fences.
 - Ensure source page/question references are present where identifiable and never guessed.
 - Review each figure against the original PDF and accurately report all unverified figures.
 - Report total questions extracted, pages processed and the question numbers needing manual text/figure verification.
-- Create and provide one downloadable .json file, not merely JSON text in the chat.
+- Create and provide exactly ONE downloadable .json file, not merely JSON text in the chat.
 `;
 const cfg={apiKey:"AIzaSyAE7T5cToJKcoUQcj_-GZrQfBBF7Q_KMX0",authDomain:"physicsvault-80a10.firebaseapp.com",projectId:"physicsvault-80a10",storageBucket:"physicsvault-80a10.firebasestorage.app",messagingSenderId:"1043166507399",appId:"1:1043166507399:web:634efdac6f109273d42322"};
 const $=id=>document.getElementById(id), email=()=>String(localStorage.getItem("ExamVault_Teacher_Email")||"").trim().toLowerCase(), tid=e=>e.replace(/[^a-zA-Z0-9_-]/g,"_");
@@ -401,7 +389,9 @@ async function loadFirebase(){
   firebaseDb=firebase.firestore();return firebaseDb;
 }
 function parseRoot(){
-  const raw=$("jsonInput").value.trim();if(!raw)throw Error("Upload a JSON file or paste JSON code first.");
+  let raw=$("jsonInput").value.replace(/^\\uFEFF/,"").trim();if(!raw)throw Error("Upload a JSON file or paste JSON code first.");
+  // Accept JSON returned inside a Markdown code fence as well as a plain .json file.
+  raw=raw.replace(/^\x60{3}(?:json)?\s*/i,"").replace(/\s*\x60{3}\s*$/,"").trim();
   const root=JSON.parse(raw),items=extractQuestions(root);
   if(!items.length)throw Error("The JSON contains no questions.");
   const defaults={subject:$("subject").value.trim(),chapter:$("chapter").value.trim()};
