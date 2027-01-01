@@ -9,10 +9,20 @@
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
 import{getFirestore,collection,doc,setDoc,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 import{getAuth,signInAnonymously}from"https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-import{getStorage,ref,uploadBytes,getDownloadURL}from"https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js";
+// File storage is handled by Supabase through a server-created signed upload URL.
 const cfg={apiKey:"AIzaSyAE7T5cToJKcoUQcj_-GZrQfBBF7Q_KMX0",authDomain:"physicsvault-80a10.firebaseapp.com",projectId:"physicsvault-80a10",storageBucket:"physicsvault-80a10.firebasestorage.app",messagingSenderId:"1043166507399",appId:"1:1043166507399:web:634efdac6f109273d42322"};
-const app=initializeApp(cfg),db=getFirestore(app),auth=getAuth(app),storage=getStorage(app);
+const app=initializeApp(cfg),db=getFirestore(app),auth=getAuth(app);
 const $=id=>document.getElementById(id),say=t=>$("status").textContent=t,progress=n=>$("progress").style.width=Math.max(0,Math.min(100,n))+"%";
+async function uploadPyqFile(path,file,contentType){
+ const signRes=await fetch("/api/pyq-storage-sign",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({path,contentType})});
+ const signData=await signRes.json().catch(()=>({}));
+ if(!signRes.ok)throw new Error(signData.error||"Could not prepare Supabase upload.");
+ const uploadUrl=signData.uploadUrl;
+ if(!uploadUrl||!signData.token)throw new Error("Supabase did not return a signed upload token.");
+ const putRes=await fetch(uploadUrl,{method:"PUT",headers:{"Content-Type":contentType,"x-upsert":"true"},body:file});
+ if(!putRes.ok){const detail=await putRes.text().catch(()=>"");throw new Error("Supabase upload failed ("+putRes.status+"): "+detail.slice(0,250));}
+ return signData.publicUrl;
+}
 if(!localStorage.getItem("ExamVault_Teacher_Email")){say("Teacher login not detected. Please sign in from Teacher Portal first.");$("upload").disabled=true}
 pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js";
 $("upload").onclick=async()=>{
@@ -20,13 +30,13 @@ $("upload").onclick=async()=>{
  if(!exam||!year||!file){say("Please enter exam name, year and select a PDF.");return}
  if(file.type!=="application/pdf"&&!file.name.toLowerCase().endsWith(".pdf")){say("Only PDF files are supported.");return}
  if(file.size>25*1024*1024){say("PDF is larger than 25 MB. Please compress it and upload again.");return}
- const btn=$("upload");btn.disabled=true;let paperRef=null;
+ const btn=$("upload");btn.disabled=true;
  try{
   await signInAnonymously(auth);
   const paperId=doc(collection(db,"pyq_papers")).id,teacher=(localStorage.getItem("ExamVault_Teacher_Email")||"").toLowerCase();
-  say("1/4 Uploading original PDF to Firebase Storage…");progress(5);
+  say("1/4 Uploading original PDF to Supabase Storage…");progress(5);
   const pdfPath="pyq-papers/"+paperId+"/"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-  const pdfRef=ref(storage,pdfPath);await uploadBytes(pdfRef,file,{contentType:"application/pdf",customMetadata:{exam,year:String(year),subject}});const pdfUrl=await getDownloadURL(pdfRef);
+  const pdfUrl=await uploadPyqFile(pdfPath,file,"application/pdf");
   say("2/4 Reading PDF pages…");const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
   if(pdf.numPages>120)throw new Error("This PDF has "+pdf.numPages+" pages. Maximum supported in one upload is 120.");
   const questions=[],pageImages={};let extractedPages=0;
@@ -40,7 +50,7 @@ $("upload").onclick=async()=>{
    const data=await response.json(),items=Array.isArray(data.items)?data.items:[];
    if(items.length){
     if(!pageImages[n]){
-     const blob=await(await fetch(imageDataUrl)).blob(),imgRef=ref(storage,"pyq-papers/"+paperId+"/pages/page-"+n+".jpg");await uploadBytes(imgRef,blob,{contentType:"image/jpeg"});pageImages[n]=await getDownloadURL(imgRef);
+     const blob=await(await fetch(imageDataUrl)).blob();pageImages[n]=await uploadPyqFile("pyq-papers/"+paperId+"/pages/page-"+n+".jpg",blob,"image/jpeg");
     }
     for(const item of items){
      const opts=[item.optA,item.optB,item.optC,item.optD].filter(x=>String(x??"").trim());
