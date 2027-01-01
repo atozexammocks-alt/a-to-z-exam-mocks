@@ -911,7 +911,13 @@ window.MathJax = {
     function libraryMathMarkup(v){
       var x=String(v??"");
       if(!x)return "";
-      if(/\\\(|\\\[|\\\)|\\\]/.test(x) || /(^|[^$])\$[^$]+\$(?!$)/.test(x)) return x;
+      // Normalize dollar-wrapped LaTeX from JSON imports.
+      x=x.replace(/\\\$/g,"$");
+      x=x.replace(/\$\$([\s\S]+?)\$\$/g,"\\\\[$1\\\\]");
+      x=x.replace(/(^|[^\\])\$([^$\n]+)\$(?!\$)/g,function(full,prefix,body){
+        return /\\[A-Za-z]+|[\^_{}]|[=<>]/.test(body) ? prefix+"\\\\("+body+"\\\\)" : full;
+      });
+      if(/\\\(|\\\[|\\\)|\\\]/.test(x)) return x;
       if(/\\(?:frac|dfrac|tfrac|sqrt|int|iint|iiint|iiiint|oint|sum|prod|partial|nabla|Delta|delta|alpha|beta|gamma|theta|lambda|mu|nu|pi|sigma|omega|phi|psi|rho|tau|left|right|begin|end|mathbf|mathrm|text|overline|underline|vec|hat|dot|lim|log|ln|sin|cos|tan|cot|sec|csc|infty)\b/.test(x)
         || /(?:[A-Za-z0-9\}])\^\{[^}]+\}/.test(x)
         || /(?:[A-Za-z0-9\}])_\{[^}]+\}/.test(x)
