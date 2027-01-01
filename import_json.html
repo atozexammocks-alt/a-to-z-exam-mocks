@@ -21,7 +21,7 @@ label{font-size:12px;color:#cbd5e1;font-weight:800;display:block;margin-bottom:5
 input,select,textarea{width:100%;background:#07101f;color:#f8fafc;border:1px solid #334155;border-radius:7px;padding:10px;font:inherit}
 input[type=file]{max-width:100%}textarea{min-height:150px;resize:vertical;font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace}
 .field{flex:1 1 190px;min-width:170px}.btn{border:1px solid #475569;border-radius:8px;background:#172033;color:#e2e8f0;padding:10px 14px;font-weight:900;cursor:pointer}.btn:disabled{opacity:.45;cursor:not-allowed}.blue{background:#075985;border-color:#0ea5e9}.green{background:#047857;border-color:#10b981}.purple{background:#5b21b6;border-color:#a78bfa}
-.status{margin-top:8px;font-weight:800;color:#7dd3fc;overflow-wrap:anywhere}.error{color:#fca5a5}.success{color:#6ee7b7}
+.workflow-panel h2{color:#f8fafc}.workflow-steps{display:grid;gap:7px}.workflow-step{display:flex;align-items:flex-start;gap:12px;background:#07101f;border:1px solid #263449;border-radius:10px;padding:11px}.step-no{display:grid;place-items:center;flex:0 0 27px;height:27px;border-radius:50%;background:#075985;color:white;font-weight:900}.workflow-step p{margin:4px 0;color:#94a3b8;font-size:12px;line-height:1.5}.workflow-step a{display:inline-block;margin-top:3px}.flow-arrow{text-align:center;color:#38bdf8;font-size:20px;font-weight:900;line-height:1}.workflow-step .btn{margin-top:5px}.workflow-step .muted{margin-left:8px}.status{margin-top:8px;font-weight:800;color:#7dd3fc;overflow-wrap:anywhere}.error{color:#fca5a5}.success{color:#6ee7b7}
 .preview-list{display:grid;gap:12px}.qcard{background:#f8fafc;color:#111827;border-radius:10px;padding:14px;overflow:hidden}.qhead{display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid #cbd5e1;padding-bottom:8px;margin-bottom:10px}.qno{font-weight:900;color:#0369a1}.qbody{line-height:1.65;overflow-wrap:anywhere}.qbody svg,.opt svg{max-width:100%;height:auto}.qfigure,.optfigure{display:block;max-width:100%;max-height:340px;margin:10px auto;object-fit:contain;background:white}.option{border:1px solid #cbd5e1;border-radius:7px;padding:8px;margin:7px 0;display:flex;gap:8px;align-items:flex-start}.letter{font-weight:900;color:#0369a1;min-width:24px}.explanation{border-top:1px dashed #94a3b8;margin-top:10px;padding-top:10px}.pill{font-size:10px;background:#dbeafe;color:#1e40af;border-radius:999px;padding:3px 8px;font-weight:900}
 @media(max-width:600px){.wrap{margin:10px auto;padding:0 9px}.panel{padding:10px}.qcard{padding:10px}h1{font-size:19px}.btn{padding:9px 10px}}
 </style>
@@ -31,6 +31,20 @@ input[type=file]{max-width:100%}textarea{min-height:150px;resize:vertical;font:1
 <div class="wrap">
 <h1>📥 Import JSON</h1>
 <div class="muted">A separate importer for JSON. It does not modify or replace the existing PDF to Library workflow.</div>
+<div class="panel workflow-panel">
+  <h2 style="font-size:17px;margin:0 0 12px">📄 PDF to Separate Questions — Quick Workflow</h2>
+  <div class="workflow-steps">
+    <div class="workflow-step"><span class="step-no">1</span><div><b>Choose PDF File</b><p>Open your question paper PDF on your device.</p></div></div>
+    <div class="flow-arrow">↓</div>
+    <div class="workflow-step"><span class="step-no">2</span><div><b>Go to Claude</b><p>Open Claude, start a new chat and upload your PDF.</p><a href="https://claude.ai/new" target="_blank" rel="noopener">Open Claude ↗</a></div></div>
+    <div class="flow-arrow">↓</div>
+    <div class="workflow-step"><span class="step-no">3</span><div><b>Paste this command</b><p>Copy the command below and paste it into Claude after uploading the PDF.</p><button class="btn purple" id="copyPdfPrompt" type="button">⧉ Copy Command</button><span id="copyPromptStatus" class="muted" aria-live="polite"></span></div></div>
+    <div class="flow-arrow">↓</div>
+    <div class="workflow-step"><span class="step-no">4</span><div><b>Convert to JSON File</b><p>Ask Claude to create and provide a downloadable .json file containing all extracted questions. Download that file.</p></div></div>
+    <div class="flow-arrow">↓</div>
+    <div class="workflow-step"><span class="step-no">5</span><div><b>Choose JSON File below</b><p>Upload the downloaded JSON in the Import JSON section, preview the questions and import them into your Library.</p></div></div>
+  </div>
+</div>
 <div class="panel">
   <div class="row">
     <div class="field"><label>Upload .json file</label><input id="jsonFile" type="file" accept=".json,application/json"></div>
@@ -61,10 +75,63 @@ input[type=file]{max-width:100%}textarea{min-height:150px;resize:vertical;font:1
 </div>
 </div>
 <script>
+const PDF_TO_JSON_PROMPT = `I have uploaded a question-paper PDF. Extract EVERY question from the PDF as a separate question object for my A to Z Exam Mocks question library.
+
+IMPORTANT INSTRUCTIONS:
+1. Read every page and extract all questions in their original order. Do not skip, merge, summarize, or duplicate questions.
+2. Preserve the exact wording, question numbers, sub-parts, mathematical expressions, symbols, units, tables and numerical values.
+3. Put each MCQ option in its own array item, preserving labels/order. Include all options that appear.
+4. Preserve diagrams, graphs and figures. If possible, represent each figure as clean, self-contained SVG in the question object's "svg" field. Do not invent a diagram. If a figure cannot be represented faithfully, describe it accurately in "figure_description" and clearly flag it for manual review.
+5. Keep equations in valid LaTeX using \\( ... \\) for inline math and \\[ ... \\] for display math.
+6. Extract answer and explanation only if they are present in the PDF. Otherwise use empty strings. Never guess answers.
+7. Capture exam/source name, year and shift if visible. Use subject Physics unless the PDF clearly belongs to another subject.
+8. Set qType to "mcq" for multiple-choice questions. Keep difficulty as "Medium" unless clearly identifiable.
+9. Check the extracted list page by page against the PDF. Report any unreadable or uncertain question numbers separately.
+
+RETURN A DOWNLOADABLE VALID JSON FILE, not merely JSON text in the chat. The file must use exactly this top-level structure:
+{
+  "questions": [
+    {
+      "qNo": "1",
+      "question_text": "Full question text with LaTeX",
+      "options": ["Option A", "Option B", "Option C", "Option D"],
+      "answer": "",
+      "explanation": "",
+      "subject": "Physics",
+      "chapter": "",
+      "topic": "",
+      "year": "",
+      "source": "",
+      "isPYQ": true,
+      "qType": "mcq",
+      "difficulty": "Medium",
+      "svg": "",
+      "figure_description": ""
+    }
+  ]
+}
+
+FINAL CHECKS:
+- Every question must be a separate object inside the questions array.
+- Ensure valid JSON syntax, correct escaping and no trailing commas.
+- Do not put Markdown fences around the JSON inside the file.
+- Include all questions from all pages in one complete JSON file. If the paper is too large for one response, process it in batches internally and combine them into one final downloadable JSON file.
+- Tell me the total number of questions extracted and list any questions needing manual figure/text verification.`;
 const cfg={apiKey:"AIzaSyAE7T5cToJKcoUQcj_-GZrQfBBF7Q_KMX0",authDomain:"physicsvault-80a10.firebaseapp.com",projectId:"physicsvault-80a10",storageBucket:"physicsvault-80a10.firebasestorage.app",messagingSenderId:"1043166507399",appId:"1:1043166507399:web:634efdac6f109273d42322"};
 const $=id=>document.getElementById(id), email=()=>String(localStorage.getItem("ExamVault_Teacher_Email")||"").trim().toLowerCase(), tid=e=>e.replace(/[^a-zA-Z0-9_-]/g,"_");
 let parsedQuestions=[],firebaseDb=null;
 $("teacherEmail").value=email()||"Not logged in";
+$("copyPdfPrompt").addEventListener("click",async()=>{
+  const btn=$("copyPdfPrompt"),out=$("copyPromptStatus");
+  try{
+    if(navigator.clipboard&&window.isSecureContext) await navigator.clipboard.writeText(PDF_TO_JSON_PROMPT);
+    else{
+      const temp=document.createElement("textarea");temp.value=PDF_TO_JSON_PROMPT;temp.style.position="fixed";temp.style.opacity="0";document.body.appendChild(temp);temp.focus();temp.select();
+      const ok=document.execCommand("copy");temp.remove();if(!ok)throw Error("Copy not available in this browser.");
+    }
+    out.textContent="✓ Command copied. Paste it into Claude.";
+  }catch(err){out.textContent="Copy failed. Please select and copy manually.";console.error(err);}
+});
 function status(id,msg,kind){const el=$(id);el.textContent=msg;el.className="status "+(kind||"");}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function normalizePath(v){return String(v||"").split("/").map(x=>x.trim()).filter(Boolean).join(" / ");}
