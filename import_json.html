@@ -417,7 +417,7 @@ function compareAnswerIndex(q,opts){
  const raw=q.answer??q.finalAnswer??q.correct_answer??q.correctAnswer??q.answerKey??q.correct_option??q.correctOption??q.correctAnswerIndex??q.answer_index??"";
  if(raw===null||raw===undefined||raw==="")return -1;
  if(typeof raw==="number")return raw>=0&&raw<opts.length?raw:(raw>=1&&raw<=opts.length?raw-1:-1);
- const s=String(raw).trim(),letter=s.match(/^\\(?([A-D])\\)?[.)]?$/i);
+ const s=String(raw).trim(),letter=s.replace(/[().]/g,"").match(/^([A-D])$/i);
  if(letter)return letter[1].toUpperCase().charCodeAt(0)-65;
  const n=s.match(/^(?:option\\s*)?([1-4])$/i);if(n)return Number(n[1])-1;
  return opts.findIndex(o=>String(typeof o==="object"?(o.text??o.value??o.label??""):o).trim().toLowerCase()===s.toLowerCase());
