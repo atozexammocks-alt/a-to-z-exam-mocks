@@ -1677,16 +1677,17 @@ Topic: ${[q.subject, q.chapter, q.topic].filter(Boolean).join(" / ")}`;
         for(let start=0;start<rows.length;start+=18){
           const batch=rows.slice(start,start+18).map((q,i)=>({
             id:String(q.id),
+            subject:String(q.subject||''),
             question:questionText(q).slice(0,3500),
             options:questionOptions(q),
             answer:String(q.answer||q.finalAnswer||q.correct_answer||'').slice(0,500),
             solution:String(q.solution||q.explanation||'').slice(0,1200),
             existingTopic:String(q.topic||'')
           }));
-          const prompt=`You are an expert Indian school/college Physics question classifier.
+          const prompt=`You are an expert Indian curriculum question classifier. Classify questions in the subject indicated by their subject metadata and the folder path. This may be Physics, Mathematics, Chemistry, Biology, or another school/college subject; do not assume Physics unless the metadata supports it.
 The questions below all belong to the same existing unit folder: "${unitPath}".
 Identify the most precise standard syllabus TOPIC for each question, using its actual concept, not merely keywords.
-Group questions that test the same topic under one consistent short folder name. Prefer established textbook/syllabus topic names. Do not create a separate topic for every question. Do not use the Unit name as the topic. If a question genuinely spans topics, choose its primary tested concept. If uncertain, use "Needs Review".
+Group questions that test the same topic under one consistent short folder name. Prefer established textbook/syllabus topic names for the identified subject and learner level. Do not create a separate topic for every question. Do not use the Unit name as the topic. If a question genuinely spans topics, choose its primary tested concept. If uncertain, use "Needs Review".
 Return ONLY valid JSON in this exact shape: {"assignments":[{"id":"exact supplied id","topic":"Topic folder name"}]}.
 Every supplied id must appear exactly once. Do not alter IDs.
 Questions:${JSON.stringify(batch)}`;
