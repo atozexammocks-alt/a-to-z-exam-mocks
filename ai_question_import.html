@@ -401,7 +401,7 @@ function formatQuestionText(s){
 function uint8ToBase64(bytes){var CHUNK=0x8000,out="";for(var i=0;i<bytes.length;i+=CHUNK){out+=String.fromCharCode.apply(null,bytes.subarray(i,Math.min(i+CHUNK,bytes.length)));}return btoa(out);}
 function normalizeAngstromText(s){
   var x=String(s||"").replace(/[Å]/g,"Å");
-  x=x.replace(/(\b\d+(?:\.\d+)?)\s*(?:A\s*A|AA|A\u00b0|A°|angstroms?|angstr[oö]ms?)\b/gi,"$1 Å");
+  x=x.replace(/(\b\d+(?:\.\d+)?)\s*(?:A\s*A|AA|A\u00b0|A°|angstroms?|angstr[oö]ms?)(?=\s|$|[),.;])/gi,"$1 Å");
   x=x.replace(/(\b\d+(?:\.\d+)?)\s+double\s*e\b/gi,"$1 Å");
   x=x.replace(/\\text\s*\{\s*(?:angstroms?|Å|Å)\s*\}/gi,"\\text{Å}");
   return x;
