@@ -1392,10 +1392,10 @@ window.MathJax = {
       "gemini-2.0-flash"
     ];
 
-    async function libraryGemini(prompt){
+    async function libraryGemini(promptText){
       let key = String(localStorage.getItem("A2Z_GEMINI_API_KEY") || "").trim();
       if(!key){
-        const entered = prompt("Google Gemini API Key is required. Please paste your Gemini API Key:");
+        const entered = window.prompt("Google Gemini API Key is required. Please paste your Gemini API Key:");
         if(entered && entered.trim()){
           key = entered.trim();
           localStorage.setItem("A2Z_GEMINI_API_KEY", key);
@@ -1411,7 +1411,7 @@ window.MathJax = {
             method: "POST",
             headers: {"Content-Type": "application/json"},
             body: JSON.stringify({
-              contents: [{role: "user", parts: [{text: prompt}]}],
+              contents: [{role: "user", parts: [{text: promptText}]}],
               generationConfig: {
                 temperature: 0.1,
                 responseMimeType: "application/json",
@@ -1710,7 +1710,7 @@ Questions:${JSON.stringify(batch)}`;
           '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;"><h3 style="color:#c4b5fd;font-size:17px;">🧠 Topic-wise Arrangement Preview</h3><button class="tool-btn" onclick="document.getElementById(\'topic-arrange-preview-modal\')?.remove()">✕ Close</button></div>'+
           '<p style="font-size:12px;color:#94a3b8;margin:9px 0 12px;">AI ने हर सवाल के लिए Topic चुना है। चाहो तो नीचे Topic का नाम बदल सकते हो। Confirm करने पर ही folders बनेंगे और सवाल move होंगे।</p>'+
           '<div style="font-size:12px;color:#a7f3d0;margin-bottom:10px;">Unit: '+escapeHtml(unitPath)+' · Questions: '+rows.length+' · Topics: '+topicOptions.length+'</div>'+
-          '<div style="display:flex;flex-direction:column;gap:7px;" id="topic-arrange-preview-rows">'+rows.map((q,i)=>'<div style="display:grid;grid-template-columns:42px:minmax(0,1fr) minmax(150px,260px);gap:8px;align-items:center;padding:9px;background:#111827;border:1px solid #273449;border-radius:8px;"><b style="color:#94a3b8;font-size:11px;">Q'+(i+1)+'</b><div style="font-size:12px;line-height:1.45;max-height:58px;overflow:auto;">'+escapeHtml(questionText(q).slice(0,260)||'Image-based question')+'</div><input class="pdf-input topic-arrange-name" data-qid="'+escapeHtml(q.id)+'" value="'+escapeHtml(byId.get(String(q.id)))+'" list="topic-arrange-options" aria-label="Topic for question '+(i+1)+'"></div>').join('')+'</div>'+
+          '<div style="display:flex;flex-direction:column;gap:7px;" id="topic-arrange-preview-rows">'+rows.map((q,i)=>'<div style="display:grid;grid-template-columns:42px minmax(0,1fr) minmax(150px,260px);gap:8px;align-items:center;padding:9px;background:#111827;border:1px solid #273449;border-radius:8px;"><b style="color:#94a3b8;font-size:11px;">Q'+(i+1)+'</b><div style="font-size:12px;line-height:1.45;max-height:58px;overflow:auto;">'+escapeHtml(questionText(q).slice(0,260)||'Image-based question')+'</div><input class="pdf-input topic-arrange-name" data-qid="'+escapeHtml(q.id)+'" value="'+escapeHtml(byId.get(String(q.id)))+'" list="topic-arrange-options" aria-label="Topic for question '+(i+1)+'"></div>').join('')+'</div>'+
           '<datalist id="topic-arrange-options">'+topicOptions.map(t=>'<option value="'+escapeHtml(t)+'"></option>').join('')+'</datalist>'+
           '<div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:14px;"><button class="tool-btn" onclick="document.getElementById(\'topic-arrange-preview-modal\')?.remove()">Cancel</button><button id="confirm-topic-arrange-btn" class="tool-btn" style="background:#047857;padding:9px 14px;" onclick="confirmTopicWiseArrangement()">✔ Confirm & Move Questions</button></div>'+
           '<div id="topic-arrange-status" style="font-size:12px;color:#94a3b8;margin-top:9px;"></div></div>';
