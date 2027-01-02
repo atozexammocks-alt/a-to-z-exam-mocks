@@ -458,8 +458,9 @@ window.MathJax = {
       </div>
 
       <div id="library-questions-section" style="display:none;background:transparent;border:0;border-radius:0;padding:4px 0 6px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap;">
           <h4 style="color:#10b981;font-size:14px;">📝 Questions in this Folder</h4>
+          <button id="auto-topic-arrange-btn" class="tool-btn" style="background:#7c3aed;" onclick="autoArrangeCurrentUnitByTopic()">🧠 Auto Arrange by Topic</button>
         </div>
         <div id="library-questions-list"></div>
       </div>
@@ -1658,6 +1659,107 @@ Topic: ${[q.subject, q.chapter, q.topic].filter(Boolean).join(" / ")}`;
         document.getElementById("library-ai-status").textContent = "❌ Save failed: " + (e.message || String(e));
       } finally {
         btn.disabled = false;
+      }
+    };
+
+    // AI topic-wise arrangement for the currently open Unit folder.
+    window.autoArrangeCurrentUnitByTopic = async function(){
+      const unitPath=normalizeFolderPath(currentFolderPath);
+      if(!unitPath) return alert("पहले वह Unit folder खोलो जिसके सवाल arrange करने हैं।");
+      const rows=libraryQuestions.filter(q=>getQuestionFolderPath(q)===unitPath);
+      if(!rows.length) return alert("इस Unit folder में कोई question नहीं मिला।");
+      if(!confirm('AI इस Unit के '+rows.length+' सवालों को पढ़कर Topic-wise folders का preview बनाएगा। अभी कोई सवाल move नहीं होगा। Continue?')) return;
+      const btn=document.getElementById('auto-topic-arrange-btn');
+      const original=btn?.textContent;
+      if(btn){btn.disabled=true;btn.textContent='⏳ AI analysing…';}
+      try{
+        const assignments=[];
+        for(let start=0;start<rows.length;start+=18){
+          const batch=rows.slice(start,start+18).map((q,i)=>({
+            id:String(q.id),
+            question:questionText(q).slice(0,3500),
+            options:questionOptions(q),
+            answer:String(q.answer||q.finalAnswer||q.correct_answer||'').slice(0,500),
+            solution:String(q.solution||q.explanation||'').slice(0,1200),
+            existingTopic:String(q.topic||'')
+          }));
+          const prompt=`You are an expert Indian school/college Physics question classifier.
+The questions below all belong to the same existing unit folder: "${unitPath}".
+Identify the most precise standard syllabus TOPIC for each question, using its actual concept, not merely keywords.
+Group questions that test the same topic under one consistent short folder name. Prefer established textbook/syllabus topic names. Do not create a separate topic for every question. Do not use the Unit name as the topic. If a question genuinely spans topics, choose its primary tested concept. If uncertain, use "Needs Review".
+Return ONLY valid JSON in this exact shape: {"assignments":[{"id":"exact supplied id","topic":"Topic folder name"}]}.
+Every supplied id must appear exactly once. Do not alter IDs.
+Questions:${JSON.stringify(batch)}`;
+          const raw=await libraryGemini(prompt);
+          const out=parseLibraryJSON(raw);
+          if(!Array.isArray(out.assignments)) throw Error("AI response did not contain assignments.");
+          assignments.push(...out.assignments);
+        }
+        const byId=new Map();
+        assignments.forEach(a=>{
+          const id=String(a.id||'').trim();
+          let topic=String(a.topic||'').trim().replace(/[\\/]+/g,' - ').replace(/\s+/g,' ').slice(0,90);
+          if(id && rows.some(q=>String(q.id)===id)) byId.set(id,topic||'Needs Review');
+        });
+        if(byId.size!==rows.length) throw Error("AI ने सभी सवालों की सही mapping नहीं दी। कोई बदलाव नहीं किया गया।");
+        const modal=document.createElement('div');
+        modal.id='topic-arrange-preview-modal';
+        modal.style.cssText='position:fixed;inset:0;z-index:190000;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:12px;';
+        const topicOptions=[...new Set([...byId.values()])].sort((a,b)=>a.localeCompare(b));
+        modal.innerHTML='<div style="width:min(900px,100%);max-height:94vh;overflow:auto;background:#0b1120;border:1px solid #7c3aed;border-radius:14px;padding:16px;color:#f8fafc;">'+
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;"><h3 style="color:#c4b5fd;font-size:17px;">🧠 Topic-wise Arrangement Preview</h3><button class="tool-btn" onclick="document.getElementById(\'topic-arrange-preview-modal\')?.remove()">✕ Close</button></div>'+
+          '<p style="font-size:12px;color:#94a3b8;margin:9px 0 12px;">AI ने हर सवाल के लिए Topic चुना है। चाहो तो नीचे Topic का नाम बदल सकते हो। Confirm करने पर ही folders बनेंगे और सवाल move होंगे।</p>'+
+          '<div style="font-size:12px;color:#a7f3d0;margin-bottom:10px;">Unit: '+escapeHtml(unitPath)+' · Questions: '+rows.length+' · Topics: '+topicOptions.length+'</div>'+
+          '<div style="display:flex;flex-direction:column;gap:7px;" id="topic-arrange-preview-rows">'+rows.map((q,i)=>'<div style="display:grid;grid-template-columns:42px:minmax(0,1fr) minmax(150px,260px);gap:8px;align-items:center;padding:9px;background:#111827;border:1px solid #273449;border-radius:8px;"><b style="color:#94a3b8;font-size:11px;">Q'+(i+1)+'</b><div style="font-size:12px;line-height:1.45;max-height:58px;overflow:auto;">'+escapeHtml(questionText(q).slice(0,260)||'Image-based question')+'</div><input class="pdf-input topic-arrange-name" data-qid="'+escapeHtml(q.id)+'" value="'+escapeHtml(byId.get(String(q.id)))+'" list="topic-arrange-options" aria-label="Topic for question '+(i+1)+'"></div>').join('')+'</div>'+
+          '<datalist id="topic-arrange-options">'+topicOptions.map(t=>'<option value="'+escapeHtml(t)+'"></option>').join('')+'</datalist>'+
+          '<div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:14px;"><button class="tool-btn" onclick="document.getElementById(\'topic-arrange-preview-modal\')?.remove()">Cancel</button><button id="confirm-topic-arrange-btn" class="tool-btn" style="background:#047857;padding:9px 14px;" onclick="confirmTopicWiseArrangement()">✔ Confirm & Move Questions</button></div>'+
+          '<div id="topic-arrange-status" style="font-size:12px;color:#94a3b8;margin-top:9px;"></div></div>';
+        document.body.appendChild(modal);
+        window._pendingTopicArrange={unitPath,questionIds:rows.map(q=>String(q.id))};
+      }catch(e){alert("Topic arrangement failed: "+(e.message||String(e)));}
+      finally{if(btn){btn.disabled=false;btn.textContent=original||'🧠 Auto Arrange by Topic';}}
+    };
+    window.confirmTopicWiseArrangement=async function(){
+      const pending=window._pendingTopicArrange;
+      const modal=document.getElementById('topic-arrange-preview-modal');
+      if(!pending||!modal)return;
+      const inputs=[...modal.querySelectorAll('.topic-arrange-name')];
+      const changes=inputs.map(el=>({id:String(el.dataset.qid),topic:String(el.value||'').trim()}));
+      if(changes.some(x=>!x.topic))return alert("हर सवाल के लिए Topic का नाम होना जरूरी है।");
+      const status=document.getElementById('topic-arrange-status'),btn=document.getElementById('confirm-topic-arrange-btn');
+      if(!confirm('Confirm करें? '+changes.length+' सवाल अपने नए Topic folders में move होंगे।'))return;
+      if(btn){btn.disabled=true;btn.textContent='⏳ Saving…';}
+      if(status)status.textContent='Creating topic folders and moving questions…';
+      try{
+        const tree=getCurrentActiveTree();
+        const topicPaths=new Map();
+        changes.forEach(x=>{
+          const clean=x.topic.replace(/[\\/]+/g,' - ').replace(/\s+/g,' ').trim().slice(0,90)||'Needs Review';
+          const path=pending.unitPath+' / '+clean;
+          treeInsertPath(tree,path);
+          topicPaths.set(x.id,{topic:clean,path});
+        });
+        if(!await saveLibraryStateForCurrentMode())throw Error("Topic folders could not be saved. Questions were not moved.");
+        let moved=0;
+        for(const x of changes){
+          const q=pickerQuestions.find(z=>String(z.id)===x.id);
+          if(!q)continue;
+          const dest=topicPaths.get(x.id);
+          await window.updateDoc(window.doc(window.db,'questions',x.id),{
+            folderPath:dest.path,path:dest.path,folder:pending.unitPath.split(' / ').pop(),
+            subfolder:dest.topic,topic:dest.topic,updatedAt:new Date().toISOString()
+          });
+          Object.assign(q,{folderPath:dest.path,path:dest.path,folder:pending.unitPath.split(' / ').pop(),subfolder:dest.topic,topic:dest.topic});
+          moved++;
+        }
+        modal.remove();window._pendingTopicArrange=null;
+        await loadPickerQuestions();renderLibraryBrowser();
+        showToast('✔ '+moved+' questions arranged topic-wise!');
+        alert('Done! '+moved+' questions moved into '+new Set(changes.map(x=>topicPaths.get(x.id).topic)).size+' Topic folders.');
+      }catch(e){
+        if(status)status.textContent='❌ '+(e.message||String(e));
+        if(btn){btn.disabled=false;btn.textContent='✔ Retry Save';}
+        alert("कुछ सवाल move होने के बाद error आया हो सकता है। Library refresh करके folders और questions check करें।\n"+(e.message||String(e)));
       }
     };
 
